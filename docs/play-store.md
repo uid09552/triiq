@@ -11,7 +11,7 @@ Issue #110.
 | Target API 36 | updates since 31 Aug 2026 | `android/app/build.gradle.kts` pins `targetSdk`/`compileSdk` to at least 36; the release workflow fails below 36 (`tool/check_android_release.sh`) |
 | 16 KB page size | updates from 1 Feb 2027 | Checked on every release build by `tool/check_android_release.sh` (warns per native library). `sqlite3_flutter_libs` is the most likely offender; update it when the check warns |
 | Edge-to-edge (no opt-out on API 36) | now | Flutter ≥ 3.27 draws edge-to-edge; Scaffold handles bars; every bottom sheet sets `useSafeArea: true`. Still to verify on an Android 16 device at 360 dp |
-| Predictive back | now | No `WillPopScope` left; routes use `PopScope` |
+| Predictive back | now | No `WillPopScope` left; routes use `PopScope`; the manifest sets `enableOnBackInvokedCallback` |
 
 ## Data safety form
 
