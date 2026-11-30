@@ -12,7 +12,7 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     # Generated Intervals.icu API client
-    - lib/client/intervalls/src/model/*.g.dart
+    - lib/client/intervalls/**
     - build/**
     - android/**
     - ios/**

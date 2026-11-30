@@ -4,7 +4,6 @@ import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/data/models/local_event.dart';
 import 'package:triiq/data/models/local_wellness.dart';
 import 'package:triiq/data/repositories/wellness_repository.dart';
-import 'package:triiq/evaluation/session_streams.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/plan/plan_models.dart';
 import 'package:triiq/screens/activities/brick_card.dart';
@@ -16,7 +15,6 @@ import 'package:triiq/season/health_actions.dart';
 import 'package:triiq/season/illness_mode.dart';
 import 'package:triiq/season/race_predictor.dart';
 import 'package:triiq/season/season_service.dart';
-import 'package:triiq/season/season_timeline.dart';
 
 Widget wrap(Widget child) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
