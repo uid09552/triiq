@@ -20,6 +20,8 @@ import 'sync_service.dart';
 import 'sync_settings.dart';
 import '../../notifications/push_budget.dart';
 import '../../util/clock.dart';
+import 'sync_support.dart';
+import '../../diagnostics/error_log.dart';
 
 /// How one background run ended. The `name` is what Settings shows as the
 /// last result.
@@ -274,18 +276,25 @@ class BackgroundSyncRunner {
     try {
       await sync();
       await syncEvents?.call();
-    } on DioException catch (error) {
+    } on DioException catch (error, stack) {
+      logCaught('background-sync', error, stack);
       final status = error.response?.statusCode;
       if (status == 401 || status == 403) return _authRejected();
       return _failed();
-    } catch (error) {
+    } on SyncException catch (error, stack) {
+      logCaught('background-sync', error, stack);
+      if (error.kind == SyncFailureKind.unauthorized) return _authRejected();
+      return _failed();
+    } catch (error, stack) {
       debugPrint('BackgroundSyncRunner: sync failed: $error');
+      logCaught('background-sync', error, stack);
       return _failed();
     }
     try {
       await afterSuccess?.call();
-    } catch (error) {
+    } catch (error, stack) {
       debugPrint('BackgroundSyncRunner: after-sync hook failed: $error');
+      logCaught('background-sync', error, stack);
     }
     final outcome = await _record(BackgroundSyncOutcome.success);
     await _notifyIfNew(before);
@@ -296,8 +305,9 @@ class BackgroundSyncRunner {
     if (snapshot == null || notifyChanges == null) return null;
     try {
       return await snapshot!();
-    } catch (error) {
+    } catch (error, stack) {
       debugPrint('BackgroundSyncRunner: snapshot failed: $error');
+      logCaught('background-sync', error, stack);
       return null;
     }
   }
@@ -311,8 +321,9 @@ class BackgroundSyncRunner {
     if (!changes.any) return;
     try {
       await notifyChanges!(changes);
-    } catch (error) {
+    } catch (error, stack) {
       debugPrint('BackgroundSyncRunner: new-data notification failed: $error');
+      logCaught('background-sync', error, stack);
     }
   }
 

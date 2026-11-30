@@ -6,6 +6,8 @@ import '../agent/openai_connection.dart';
 import '../data/intervals_session.dart';
 import '../data/sync/sync_scope.dart';
 import '../data/sync/sync_service.dart';
+import '../data/sync/sync_support.dart';
+import '../widgets/sync_progress_line.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/settings/ai_consent.dart';
 import '../widgets/intervals_login.dart';
@@ -108,6 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // Sync history.
   SyncScope _scope = SyncScope.year;
   _Data _data = _Data.idle;
+  SyncException? _dataError;
   SetupFindings _findings = const SetupFindings();
   SyncResult? _dataResult;
 
@@ -287,6 +290,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _syncData() async {
     setState(() {
       _data = _Data.syncing;
+      _dataError = null;
       _dataResult = null;
     });
     try {
@@ -307,8 +311,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _findings = found;
         _data = _Data.done;
       });
-    } catch (_) {
-      if (mounted) setState(() => _data = _Data.failed);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _data = _Data.failed;
+          _dataError = e is SyncException ? e : SyncException.from(e);
+        });
+      }
     }
   }
 
@@ -637,6 +646,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (busy) ...[
           const SizedBox(height: 12),
           const LinearProgressIndicator(),
+          const SyncProgressLine(),
         ],
         if (result != null) ...[
           const SizedBox(height: 12),
@@ -652,6 +662,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (_data == _Data.failed) ...[
           const SizedBox(height: 12),
           Text(l10n.obSyncDataFailed),
+          if (_dataError != null && _dataError!.kind != SyncFailureKind.unknown)
+            Text(
+              _dataError!.message(l10n),
+              key: const ValueKey('onboarding-sync-error'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
         ],
         if (_findings.stravaActivities > 0) ...[
           const SizedBox(height: 12),

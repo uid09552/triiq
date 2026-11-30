@@ -1,3 +1,7 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../client/intervalls/intervalls_client.dart';
 import '../intervals_session.dart';
 import '../pending_writes.dart';
 import '../models/local_activity.dart';
@@ -8,8 +12,10 @@ import '../repositories/events_repository.dart';
 import '../repositories/sync_state_repository.dart';
 import '../repositories/wellness_repository.dart';
 import 'sync_scope.dart';
+import 'sync_support.dart';
 import 'sync_settings.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 class SyncResult {
   const SyncResult({
@@ -34,7 +40,13 @@ class SyncService {
     EventsRepository? eventsRepository,
     SyncStateRepository? syncStateRepository,
     Future<bool> Function()? copyEvents,
-  }) : _copyEvents = copyEvents ?? SyncSettings.readCopyIntervalsEvents,
+    SyncRateLimiter? limiter,
+    RetryPolicy retryPolicy = const RetryPolicy(),
+    Future<void> Function(Duration)? sleep,
+  }) : _limiter = limiter ?? _sharedLimiter,
+       _retryPolicy = retryPolicy,
+       _sleep = sleep,
+       _copyEvents = copyEvents ?? SyncSettings.readCopyIntervalsEvents,
        _session = session ?? IntervalsSession.instance,
        _wellnessRepository = wellnessRepository ?? WellnessRepository(),
        _activitiesRepository = activitiesRepository ?? ActivitiesRepository(),
@@ -44,6 +56,13 @@ class SyncService {
   /// Whether planned events are copied from Intervals.icu (Settings → Calendar).
   final Future<bool> Function() _copyEvents;
   final IntervalsSession _session;
+  final SyncRateLimiter _limiter;
+  final RetryPolicy _retryPolicy;
+  final Future<void> Function(Duration)? _sleep;
+
+  /// One limiter for the whole app: the 10 calls/s budget is per IP, not per
+  /// service instance.
+  static final SyncRateLimiter _sharedLimiter = SyncRateLimiter();
   final WellnessRepository _wellnessRepository;
   final ActivitiesRepository _activitiesRepository;
   final EventsRepository _eventsRepository;
@@ -88,7 +107,79 @@ class SyncService {
     return future.whenComplete(() => _inFlight.remove(key));
   }
 
+  /// Window size for long ranges: one request per type per 90 days keeps
+  /// each response small enough to arrive inside the receive timeout.
+  static const chunkDays = 90;
+
+  /// A history sync stops once this many consecutive windows (~2 years) held
+  /// nothing at all, instead of walking back to the year 2000 request by
+  /// request.
+  static const emptyChunksBeforeStop = 8;
+
+  /// A resume marker older than this is ignored and the sync starts over.
+  static const resumeMaxAge = Duration(days: 7);
+
+  static const _cursorKey = 'sync.resume_cursor';
+
+  /// The resume marker: `<target oldest>|<oldest day completed>|<millis>`.
+  Future<({String target, String done, DateTime at})?> _readCursor() async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_cursorKey);
+      final parts = raw?.split('|');
+      if (parts == null || parts.length != 3) return null;
+      return (
+        target: parts[0],
+        done: parts[1],
+        at: DateTime.fromMillisecondsSinceEpoch(int.parse(parts[2])),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeCursor(String? target, String? done) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (target == null || done == null) {
+        await prefs.remove(_cursorKey);
+      } else {
+        await prefs.setString(
+          _cursorKey,
+          '$target|$done|${clockNow().millisecondsSinceEpoch}',
+        );
+      }
+    } catch (error) {
+      debugPrint('Sync: cannot save the resume marker: $error');
+    }
+  }
+
+  /// Progress of the long sync running now, or null. Shared app-wide like
+  /// the sync queue itself.
+  static final ValueNotifier<SyncProgress?> progress = ValueNotifier(null);
+
+  Future<T> _send<T>(Future<T> Function() request) => sendWithRetry(
+    request,
+    limiter: _limiter,
+    policy: _retryPolicy,
+    sleep: _sleep,
+  );
+
   Future<SyncResult> _fetchRange(DateTime oldest, DateTime newest) async {
+    try {
+      return await _fetchRangeUnwrapped(oldest, newest);
+    } catch (error, stack) {
+      final failure = SyncException.from(error);
+      logCaught('sync', failure, stack);
+      throw failure;
+    } finally {
+      progress.value = null;
+    }
+  }
+
+  Future<SyncResult> _fetchRangeUnwrapped(
+    DateTime oldest,
+    DateTime newest,
+  ) async {
     final client = _session.client;
     final athleteId = _session.athleteId;
     if (client == null || athleteId == null) {
@@ -99,24 +190,121 @@ class SyncService {
     // already reflect it.
     await PendingWritesService.instance.flush();
 
+    // Not fetched means not known to be fresh: turning copying back on
+    // then syncs these dates instead of trusting a stale cache.
+    final copyEvents = await _copyEvents();
+    final windows = chunkRange(oldest, newest, days: chunkDays);
+    final long = windows.length > 1;
     final oldestStr = _formatDate(oldest);
-    final newestStr = _formatDate(newest);
 
-    final wellnessResponse = await client.getWellnessApi().listWellnessRecords(
-      id: athleteId,
-      ext: '',
-      oldest: oldestStr,
-      newest: newestStr,
+    // Resume an interrupted long sync from the last completed window.
+    var start = 0;
+    if (long) {
+      final cursor = await _readCursor();
+      if (cursor != null &&
+          cursor.target == oldestStr &&
+          clockNow().difference(cursor.at) < resumeMaxAge) {
+        final done = windows.indexWhere(
+          (w) => _formatDate(w.$1).compareTo(cursor.done) < 0,
+        );
+        if (done > 0) start = done;
+      }
+    }
+
+    var wellness = 0;
+    var activities = 0;
+    var events = 0;
+    var emptyInARow = 0;
+    var stoppedEarly = false;
+    for (var i = start; i < windows.length; i++) {
+      final (from, to) = windows[i];
+      progress.value = SyncProgress(
+        chunkOldest: from,
+        chunkNewest: to,
+        done: i,
+        total: windows.length,
+        rangeOldest: oldest,
+        rangeNewest: newest,
+      );
+      final counts = await _fetchWindow(
+        client,
+        athleteId,
+        from,
+        to,
+        copyEvents,
+      );
+      wellness += counts.wellness;
+      activities += counts.activities;
+      events += counts.events;
+      if (long) {
+        await _writeCursor(oldestStr, _formatDate(from));
+        emptyInARow = counts.wellness + counts.activities + counts.events == 0
+            ? emptyInARow + 1
+            : 0;
+        if (emptyInARow >= emptyChunksBeforeStop && i < windows.length - 1) {
+          stoppedEarly = true;
+          break;
+        }
+      }
+    }
+    if (long) await _writeCursor(null, null);
+    if (stoppedEarly) {
+      // Nothing exists before this point: the whole requested span is known.
+      await _recordCovered(oldest, oldest, copyEvents);
+    }
+
+    return SyncResult(
+      wellnessCount: wellness,
+      activitiesCount: activities,
+      eventsCount: events,
+    );
+  }
+
+  Future<void> _recordCovered(
+    DateTime from,
+    DateTime to,
+    bool copyEvents,
+  ) async {
+    final f = _formatDate(from);
+    final t = _formatDate(to);
+    await _syncStateRepository.recordSync('wellness', oldest: f, newest: t);
+    await _syncStateRepository.recordSync('activities', oldest: f, newest: t);
+    if (copyEvents) {
+      await _syncStateRepository.recordSync('events', oldest: f, newest: t);
+    }
+  }
+
+  /// One window: three requests, each stored as it arrives, then the
+  /// per-type high-water marks advanced.
+  Future<({int wellness, int activities, int events})> _fetchWindow(
+    IntervallsClient client,
+    String athleteId,
+    DateTime from,
+    DateTime to,
+    bool copyEvents,
+  ) async {
+    final oldestStr = _formatDate(from);
+    final newestStr = _formatDate(to);
+
+    final wellnessResponse = await _send(
+      () => client.getWellnessApi().listWellnessRecords(
+        id: athleteId,
+        ext: '',
+        oldest: oldestStr,
+        newest: newestStr,
+      ),
     );
     final wellnessRecords = (wellnessResponse.data ?? const [])
         .map(LocalWellness.fromApi)
         .toList();
     await _wellnessRepository.upsertAll(wellnessRecords);
 
-    final activitiesResponse = await client.getAktivittenApi().listActivities(
-      id: athleteId,
-      oldest: oldestStr,
-      newest: newestStr,
+    final activitiesResponse = await _send(
+      () => client.getAktivittenApi().listActivities(
+        id: athleteId,
+        oldest: oldestStr,
+        newest: newestStr,
+      ),
     );
     final activityRecords = (activitiesResponse.data ?? const [])
         .map(LocalActivity.fromApi)
@@ -127,14 +315,15 @@ class SyncService {
     // then the cached ones are left as they are (hidden, not deleted).
     // `format` completes the `/events{format}` path; empty means the
     // default JSON representation.
-    final copyEvents = await _copyEvents();
     var eventRecords = const <LocalEvent>[];
     if (copyEvents) {
-      final eventsResponse = await client.getVeranstaltungenApi().listEvents(
-        id: athleteId,
-        format: '',
-        oldest: oldestStr,
-        newest: newestStr,
+      final eventsResponse = await _send(
+        () => client.getVeranstaltungenApi().listEvents(
+          id: athleteId,
+          format: '',
+          oldest: oldestStr,
+          newest: newestStr,
+        ),
       );
       final waitingDeletes = await PendingWritesService.instance
           .pendingDeleteIds();
@@ -145,30 +334,12 @@ class SyncService {
       await _eventsRepository.replaceRange(oldestStr, newestStr, eventRecords);
     }
 
-    await _syncStateRepository.recordSync(
-      'wellness',
-      oldest: oldestStr,
-      newest: newestStr,
-    );
-    await _syncStateRepository.recordSync(
-      'activities',
-      oldest: oldestStr,
-      newest: newestStr,
-    );
-    // Not fetched means not known to be fresh: turning copying back on
-    // then syncs these dates instead of trusting a stale cache.
-    if (copyEvents) {
-      await _syncStateRepository.recordSync(
-        'events',
-        oldest: oldestStr,
-        newest: newestStr,
-      );
-    }
+    await _recordCovered(from, to, copyEvents);
 
-    return SyncResult(
-      wellnessCount: wellnessRecords.length,
-      activitiesCount: activityRecords.length,
-      eventsCount: eventRecords.length,
+    return (
+      wellness: wellnessRecords.length,
+      activities: activityRecords.length,
+      events: eventRecords.length,
     );
   }
 
@@ -194,11 +365,13 @@ class SyncService {
     final today = clockNow();
     final oldest = _formatDate(today.subtract(eventsLookBack));
     final newest = _formatDate(today.add(eventsLookAhead));
-    final response = await client.getVeranstaltungenApi().listEvents(
-      id: athleteId,
-      format: '',
-      oldest: oldest,
-      newest: newest,
+    final response = await _send(
+      () => client.getVeranstaltungenApi().listEvents(
+        id: athleteId,
+        format: '',
+        oldest: oldest,
+        newest: newest,
+      ),
     );
     final waitingDeletes = await PendingWritesService.instance
         .pendingDeleteIds();

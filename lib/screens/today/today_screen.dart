@@ -16,6 +16,7 @@ import '../../data/repositories/plans_repository.dart';
 import '../../data/repositories/wellness_repository.dart';
 import '../../data/sync/auto_sync_service.dart';
 import '../../data/sync/sync_service.dart';
+import '../../data/sync/sync_support.dart';
 import '../../data/sync/sync_settings.dart';
 import '../../data/threshold_suggestions_service.dart';
 import '../../evaluation/fatigue_warning.dart';
@@ -326,12 +327,17 @@ class _TodayScreenState extends State<TodayScreen> {
         _weekPlannedLoad = weekEvents
             .where((e) => e.isTraining)
             .fold<int>(0, (sum, event) => sum + (event.plannedLoad ?? 0));
-        _error = syncError?.toString();
+        _error = syncError == null
+            ? null
+            : describeSyncError(AppLocalizations.of(context)!, syncError);
       });
     } catch (e) {
       if (!mounted) return fetched;
       setState(() {
-        _error = (syncError ?? e).toString();
+        _error = describeSyncError(
+          AppLocalizations.of(context)!,
+          syncError ?? e,
+        );
       });
     }
     // Independent of each other: a slow one never holds the others back.

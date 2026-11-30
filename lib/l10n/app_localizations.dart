@@ -11816,6 +11816,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick an activity on the left.'**
   String get actPickOne;
+
+  /// No description provided for @syncErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals.icu took too long to answer, even after retrying. Check your connection and try again.'**
+  String get syncErrorTimeout;
+
+  /// No description provided for @syncErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to Intervals.icu. Check your network and try again.'**
+  String get syncErrorOffline;
+
+  /// No description provided for @syncErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals.icu is limiting requests right now. Wait a minute and try again.'**
+  String get syncErrorRateLimited;
+
+  /// No description provided for @syncErrorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals.icu is having problems (server error). Try again later.'**
+  String get syncErrorServer;
+
+  /// No description provided for @syncErrorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals.icu rejected your login. Connect again in Settings.'**
+  String get syncErrorUnauthorized;
+
+  /// No description provided for @syncErrorNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to Intervals.icu.'**
+  String get syncErrorNotConnected;
+
+  /// No description provided for @syncErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String syncErrorUnknown(String error);
+
+  /// No description provided for @syncProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {year} of {from}–{to}'**
+  String syncProgress(int year, int from, int to);
+
+  /// No description provided for @diagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagTitle;
+
+  /// No description provided for @diagBody.
+  ///
+  /// In en, this message translates to:
+  /// **'TriIQ keeps a small error log on this device only. Keys, tokens, AI prompts and health values are removed from it. Share it if you report a problem; nothing is sent unless you do.'**
+  String get diagBody;
+
+  /// No description provided for @diagShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share diagnostics'**
+  String get diagShare;
+
+  /// No description provided for @diagShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics ready to share.'**
+  String get diagShared;
+
+  /// No description provided for @diagSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics saved to {path}'**
+  String diagSaved(String path);
+
+  /// No description provided for @diagFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export diagnostics: {error}'**
+  String diagFailed(String error);
 }
 
 class _AppLocalizationsDelegate

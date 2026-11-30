@@ -9,6 +9,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'notification_taps.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// Local notifications for sync completion, agent replies, and a daily
 /// training reminder.
@@ -265,9 +266,12 @@ class _MobileNotificationService implements NotificationService {
             launch!.notificationResponse?.payload,
           );
         }
-      } catch (_) {}
-    } catch (error) {
+      } catch (error, stack) {
+        logCaught('notifications', error, stack);
+      }
+    } catch (error, stack) {
       debugPrint('NotificationService: init failed: $error');
+      logCaught('notifications', error, stack);
     }
   }
 

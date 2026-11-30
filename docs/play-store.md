@@ -28,6 +28,7 @@ tiles), at the user's request. Declare it conservatively:
 | Location (approximate, from routes) | Route maps request tiles from OpenStreetMap; GPS tracks stay on device | No | App functionality | Yes |
 | Personal info (name, picture) | Read from Intervals.icu | No | App functionality | No |
 | App activity, diagnostics, identifiers | No | No | — | — |
+<!-- The local error log never leaves the device unless the athlete shares it from Settings; a remote crash reporter would change this row. -->
 
 - Data is encrypted in transit: yes (https; plain http only to a local
   server the user sets up, with a warning).

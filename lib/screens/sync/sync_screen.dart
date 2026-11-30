@@ -4,12 +4,14 @@ import '../../data/intervals_session.dart';
 import '../../data/repositories/sync_state_repository.dart';
 import '../../data/sync/sync_scope.dart';
 import '../../data/sync/sync_service.dart';
+import '../../data/sync/sync_support.dart';
 import '../../l10n/app_localizations.dart';
 import '../../navigation/shell_tab.dart';
 import '../../widgets/pending_changes_card.dart';
 import '../../notifications/notification_service.dart';
 import '../../notifications/notification_settings.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/sync_progress_line.dart';
 
 /// Lets the user pull a range of Intervals.icu history into the local
 /// SQLite cache: today (usually automatic), this month, this year, or a
@@ -69,7 +71,7 @@ class _SyncScreenState extends State<SyncScreen> {
       if (!mounted) return;
       setState(() {
         _running = null;
-        _lastMessage = l10n.syncFailedMessage(e.toString());
+        _lastMessage = l10n.syncFailedMessage(describeSyncError(l10n, e));
       });
     }
   }
@@ -116,6 +118,7 @@ class _SyncScreenState extends State<SyncScreen> {
             ),
             const SizedBox(height: 10),
           ],
+          const SyncProgressLine(),
           if (_lastMessage != null) ...[
             const SizedBox(height: 8),
             Text(_lastMessage!, style: Theme.of(context).textTheme.bodySmall),

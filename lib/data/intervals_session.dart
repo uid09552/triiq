@@ -58,7 +58,7 @@ class IntervalsSession extends ChangeNotifier {
   }
 
   void _setConnectedForTesting(bool connected) {
-    _client = connected ? IntervallsClient() : null;
+    _client = connected ? newClient() : null;
   }
 
   /// Flips a [forTesting] session between connected and not, notifying
@@ -68,6 +68,19 @@ class IntervalsSession extends ChangeNotifier {
     _setConnectedForTesting(connected);
     notifyListeners();
   }
+
+  /// A client with timeouts suited to syncing (the generated defaults —
+  /// 5 s connect, 3 s receive — are too short for a multi-month response).
+  /// The generated client itself stays untouched.
+  static IntervallsClient newClient() => IntervallsClient(
+    dio: Dio(
+      BaseOptions(
+        baseUrl: IntervallsClient.basePath,
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 30),
+      ),
+    ),
+  );
 
   static final _apiKeyStore = SecureKeyStore('intervals_api_key');
   static final _tokenStore = SecureKeyStore('intervals_oauth_token');
@@ -197,7 +210,7 @@ class IntervalsSession extends ChangeNotifier {
   /// success is the client kept connected and the key handed to the vault
   /// for next launch.
   Future<void> connect(String apiKey) async {
-    final client = IntervallsClient();
+    final client = newClient();
     client.setBasicAuth('APIKey', 'API_KEY', apiKey);
     final athlete = await _verify(client);
 
@@ -208,7 +221,7 @@ class IntervalsSession extends ChangeNotifier {
 
   /// The same, for the access token of "Log in with Intervals.icu".
   Future<void> connectWithToken(String accessToken) async {
-    final client = IntervallsClient();
+    final client = newClient();
     client.setBearerAuth(_bearerScheme, accessToken);
     final athlete = await _verify(client);
 

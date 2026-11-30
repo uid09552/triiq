@@ -13,9 +13,9 @@
     },
     "component": {
       "type": "application",
-      "bom-ref": "pkg:pub/triiq@0.9.6+1",
+      "bom-ref": "pkg:pub/triiq@1.0.0+1",
       "name": "triiq",
-      "version": "0.9.6+1"
+      "version": "1.0.0+1"
     }
   },
   "components": [

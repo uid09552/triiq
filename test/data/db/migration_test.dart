@@ -113,9 +113,9 @@ void main() {
     expect((await db.query('sync_state')).single['scope'], 'activities');
 
     // v7's columns exist on the (v3-shaped) plan_sessions table.
-    final cols = (await db.rawQuery('PRAGMA table_info(plan_sessions)'))
-        .map((r) => r['name'])
-        .toSet();
+    final cols = (await db.rawQuery(
+      'PRAGMA table_info(plan_sessions)',
+    )).map((r) => r['name']).toSet();
     expect(cols, containsAll(<String>['short_description', 'technique_focus']));
 
     await database.close();

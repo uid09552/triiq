@@ -55,5 +55,5 @@ jobs:
       # Live Intervals.icu tests skip without INTERVALS_API_KEY. Known flaky
       # tests are tracked in docs/flaky-tests.md rather than skipped.
       - run: >-
-          flutter test --timeout 120s --trace off
+          flutter test --timeout 120s
           --total-shards 4 --shard-index $((${{ matrix.shard }} - 1))

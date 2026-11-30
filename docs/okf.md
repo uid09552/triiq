@@ -94,6 +94,7 @@ athlete can:
 | Home-screen widget (Android) | ✅ Implemented, not yet device-tested — today's planned sessions (two lines, "+N"), completed TSS, form and CTL/ATL, and a ring per sport with a weekly target (swim/ride/run, percent and hours done of the target; the ring stops at 100 %); resizable from 4×1 (one row: session + form) and 2×2 (session + form) up to 4×2 (adds the details) and 4×3+ (adds the target rings), with a layout chosen per size; tap opens the app; refreshed at start, after syncs, on plan changes and after the nightly background sync |
 | Trainer memory (More → Trainer memory) | ✅ Implemented — standing preferences ("no hard sessions on Fridays", "swim only mornings") kept on the device and added to the trainer's context every turn; add/remove them in the app, or the trainer saves/removes one via `remember_preference` / `forget_preference` only when you ask it to (marked "saved by the trainer"). Prompt-level: the plan engine does not enforce them |
 | Backup (Settings → Data & privacy → Backup) | ✅ Implemented — export synced data, plans, knowledge library and settings as one JSON file (share sheet on phones, save dialog on desktop), restore on another device; secrets are never included |
+| Diagnostics (Settings → Data & privacy → Backup) | ✅ Implemented — `runWithErrorCapture` (`lib/diagnostics/error_handlers.dart`) writes uncaught Flutter, platform and zone errors, and `logCaught(...)` the caught ones in sync, background sync, notifications and the widget, to a size-capped rotating log on the device (`ErrorLog`, 2 × 256 KiB). `Redactor` strips API keys, OAuth tokens, LLM prompt text, health values, e-mail addresses, athlete ids and long opaque tokens before anything is written. **Share diagnostics** exports version, platform, schema version, last sync state and the log (share sheet on Android, save dialog on Windows). Nothing is transmitted by the app; a remote reporter (e.g. opt-in Sentry) is not included, and would need the Play Data safety form and privacy docs updated first |
 | Season (More → Season) | ✅ Implemented — **fitness forecast** (CTL/ATL/form projected from the planned sessions, with "form on race day" per race), **season timeline** (build / taper / race / recovery blocks across all `RACE_A/B/C` events and the goal's event date, with a conflict check), the **illness / injury mode** card, and the **race predictor** |
 | Race predictor | ✅ Implemented — finish time per leg from the pace curves (Riegel) and power curve (race-intensity fraction + physics model), a CTL / race-day-form allowance, a pacing plan and a fuelling plan; swim/ride/run presets from 5 km to 140.6 |
 | Illness / injury mode | ✅ Implemented — a `SICK` / `INJURED` Intervals.icu event reshapes the plan: rest (sick) or cross-training (injury), then a graded return ramp; shown on Today and Season, applied only after confirming |
@@ -320,6 +321,24 @@ registry. Info is a More entry (`more.info`, anchor *About / Info and the SBOM*)
   cache for the next load. A throttled-away refresh is not an error: it
   returns `false`, the screen re-reads the cache, and nothing is announced
   to the other tabs.
+- **Chunked, retrying, rate-limited fetches** (`lib/data/sync/sync_support.dart`).
+  Ranges longer than 90 days are fetched in 90-day windows, newest to oldest,
+  and the per-type high-water mark (`sync_state`) advances after each window,
+  so an interrupted sync leaves a contiguous recent range. A resume marker
+  (SharedPreferences `sync.resume_cursor`, valid 7 days) lets the next run of
+  the same range continue from the last finished window; a history sync stops
+  after 8 consecutive empty windows (~2 years) instead of walking back to
+  2000. Every request goes through `sendWithRetry`: a shared `SyncRateLimiter`
+  (≥125 ms between starts, i.e. ≤ 8/s against Intervals.icu's 10/s per IP)
+  and a `RetryPolicy` (4 attempts, exponential backoff with jitter on
+  timeouts, connection errors, 5xx and 429, honouring `Retry-After`). The
+  session's Dio uses 10 s connect / 30 s receive timeouts
+  (`IntervalsSession.newClient`; the generated client is untouched). Failures
+  surface as `SyncException` with a `SyncFailureKind` (timeout, offline,
+  rate-limited, server, unauthorized, not connected, unknown), localized EN/DE
+  by `describeSyncError`. `SyncService.progress` feeds the "Synced 2023 of
+  2018–2026" line (`SyncProgressLine`) in onboarding and on the Sync screen.
+  Tests: `test/data/sync_resilience_test.dart`.
 - **No two syncs run at once.** Every screen holds its own `SyncService`,
   so `syncRange()` coordinates through static state: a request for a range
   already in flight joins that fetch instead of issuing a second one, and a

@@ -20,6 +20,7 @@ import '../util/dates.dart';
 import 'notification_service.dart';
 import 'notification_settings.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 class BriefingContent {
   const BriefingContent({required this.title, required this.body});
@@ -173,12 +174,16 @@ class MorningBriefingScheduler {
       if (isToday) {
         try {
           readiness = (await _readiness.load()).readiness;
-        } catch (_) {}
+        } catch (error, stack) {
+          logCaught('briefing', error, stack);
+        }
       }
       FatigueWarning? fatigue;
       try {
         fatigue = await _fatigue.load();
-      } catch (_) {}
+      } catch (error, stack) {
+        logCaught('briefing', error, stack);
+      }
 
       LocalWellness? latest;
       final recent = await _wellness.getRange(
@@ -218,8 +223,9 @@ class MorningBriefingScheduler {
         title: content.title,
         body: content.body,
       );
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('MorningBriefingScheduler: $e');
+      logCaught('briefing', e, stack);
     }
   }
 }
