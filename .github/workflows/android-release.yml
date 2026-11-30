@@ -37,7 +37,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Tests and analysis must pass before anything is built or published.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: ci
     # A merge to main releases unless its commit message says otherwise.
     if: >-
       github.ref_type == 'tag' ||
