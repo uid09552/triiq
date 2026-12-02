@@ -2140,5 +2140,19 @@
   "agendaPlannedItem": "geplant {name}",
   "agendaDoneItem": "erledigt {name}",
   "agendaWeekTotals": "KW {week} · geplant {planned} h · erledigt {done} h",
-  "actPickOne": "Wähle links eine Aktivität."
+  "actPickOne": "Wähle links eine Aktivität.",
+  "syncErrorTimeout": "Intervals.icu hat auch nach mehreren Versuchen zu lange gebraucht. Prüfe deine Verbindung und versuche es erneut.",
+  "syncErrorOffline": "Keine Verbindung zu Intervals.icu. Prüfe dein Netzwerk und versuche es erneut.",
+  "syncErrorRateLimited": "Intervals.icu begrenzt gerade die Anfragen. Warte eine Minute und versuche es erneut.",
+  "syncErrorServer": "Intervals.icu hat Probleme (Serverfehler). Versuche es später erneut.",
+  "syncErrorUnauthorized": "Intervals.icu hat deine Anmeldung abgelehnt. Verbinde dich in den Einstellungen neu.",
+  "syncErrorNotConnected": "Nicht mit Intervals.icu verbunden.",
+  "syncErrorUnknown": "Synchronisierung fehlgeschlagen: {error}",
+  "syncProgress": "{year} von {from}–{to} synchronisiert",
+  "diagTitle": "Diagnose",
+  "diagBody": "TriIQ führt ein kleines Fehlerprotokoll, das nur auf diesem Gerät liegt. Schlüssel, Tokens, KI-Prompts und Gesundheitswerte werden entfernt. Teile es, wenn du ein Problem meldest; ohne dein Zutun wird nichts gesendet.",
+  "diagShare": "Diagnose teilen",
+  "diagShared": "Diagnose zum Teilen bereit.",
+  "diagSaved": "Diagnose gespeichert unter {path}",
+  "diagFailed": "Diagnose konnte nicht exportiert werden: {error}"
 }

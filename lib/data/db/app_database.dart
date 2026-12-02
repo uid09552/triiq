@@ -23,6 +23,9 @@ class AppDatabase {
   /// touch the real cache. Each call is an independent handle.
   factory AppDatabase.atPath(String path) => AppDatabase._(path: path);
 
+  /// The schema version [_open] creates or upgrades to.
+  static const schemaVersion = 8;
+
   String? _overridePath;
 
   Database? _db;
@@ -96,7 +99,7 @@ class AppDatabase {
 
     return openDatabase(
       path,
-      version: 8,
+      version: schemaVersion,
       onUpgrade: (db, oldVersion, newVersion) async {
         // v2 added planned calendar entries. Existing caches only held what
         // already happened, so the table is simply created empty and filled

@@ -1,0 +1,59 @@
+# Quality gate: static analysis + the full test suite.
+#
+# Runs on every pull request and every push to `main`, and is reused by the
+# Android release workflow (`workflow_call`) so a release cannot be published
+# from a commit whose tests fail. To make it block merges, require the
+# "Analyze" and "Test" checks in branch protection.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - run: flutter pub get
+      # Errors and warnings fail the build; infos are allowed (the generated
+      # client emits constant_identifier_names lints).
+      - run: flutter analyze --no-fatal-infos
+
+  test:
+    name: Test (shard ${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - run: flutter pub get
+      # Live Intervals.icu tests skip without INTERVALS_API_KEY. Known flaky
+      # tests are tracked in docs/flaky-tests.md rather than skipped.
+      - run: >-
+          flutter test --timeout 120s
+          --total-shards 4 --shard-index $((${{ matrix.shard }} - 1))

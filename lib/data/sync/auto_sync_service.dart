@@ -8,6 +8,7 @@ import 'sync_scope.dart';
 import 'sync_service.dart';
 import 'sync_settings.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// While the app is in the foreground, periodically re-syncs the current
 /// month from Intervals.icu — throttled to
@@ -106,8 +107,9 @@ class AutoSyncService with WidgetsBindingObserver, ChangeNotifier {
       // Deliberately not `_lastSyncAt`: that throttles the month sync, which
       // today alone doesn't satisfy.
       notifyListeners();
-    } catch (error) {
+    } catch (error, stack) {
       debugPrint('AutoSyncService: today sync failed: $error');
+      logCaught('auto-sync', error, stack);
     } finally {
       _syncingToday = false;
     }
@@ -151,7 +153,8 @@ class AutoSyncService with WidgetsBindingObserver, ChangeNotifier {
       await _syncService.syncScope(SyncScope.month);
       _lastSyncAt = clockNow();
       notifyListeners();
-    } catch (_) {
+    } catch (error, stack) {
+      logCaught('auto-sync', error, stack);
       // Best-effort background refresh — screen-level syncs already surface
       // their own errors, so a silent skip here just means "try again next
       // tick".

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/intervals_session.dart';
 import '../../data/sync/sync_service.dart';
+import '../../data/sync/sync_support.dart';
 import '../../data/sync/sync_settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../plan/plan_service.dart';
@@ -90,7 +91,9 @@ class CalendarSettingsSection extends StatelessWidget {
       await (_syncRange ?? _defaultSync)(first, last);
     } catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.syncFailedMessage('$error'))),
+        SnackBar(
+          content: Text(l10n.syncFailedMessage(describeSyncError(l10n, error))),
+        ),
       );
     }
   }

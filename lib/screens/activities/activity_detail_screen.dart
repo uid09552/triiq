@@ -784,7 +784,6 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final figures = [
       if (activity.movingTime != null) formatDurationSecs(activity.movingTime!),
       if (activity.distance != null && activity.distance! > 0)

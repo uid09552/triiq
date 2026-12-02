@@ -9,6 +9,7 @@ import '../../data/backup/backup_files.dart';
 import '../../data/backup/backup_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../plan/plan_changes.dart';
+import 'diagnostics_section.dart';
 import '../../data/sync/auto_sync_service.dart';
 
 /// Settings → Backup: export everything to a JSON file, restore it
@@ -132,6 +133,7 @@ class _BackupSettingsSectionState extends State<BackupSettingsSection> {
             ),
           ],
         ),
+        const DiagnosticsSettingsSection(),
       ],
     );
   }

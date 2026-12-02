@@ -19,6 +19,7 @@ import '../evaluation/form_zone.dart';
 import '../l10n/app_localizations.dart';
 import '../locale_controller.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// What the Android home-screen widget shows, as plain strings and numbers
 /// (the native side only lays them out).
@@ -227,7 +228,8 @@ class HomeWidgetUpdater {
           orElse: () => const Locale('en'),
         ),
       );
-    } catch (_) {
+    } catch (error, stack) {
+      logCaught('widget', error, stack);
       return null;
     }
   }
@@ -283,8 +285,9 @@ class HomeWidgetUpdater {
         await HomeWidget.saveWidgetData<String>(e.key, e.value);
       }
       await HomeWidget.updateWidget(androidName: androidName);
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('HomeWidgetUpdater: $e');
+      logCaught('widget', e, stack);
     }
   }
 }

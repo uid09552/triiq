@@ -255,6 +255,27 @@ void main() {
   });
 
   group('week load', () {
+    test('an applied adjustment is not offered again', () {
+      // Applying saves the new factor in the goal; the saved plan keeps the
+      // factor it was generated with until it is regenerated.
+      final plan = _plan([
+        _week(0, const [], target: 500),
+        _week(1, const [], target: 550, requested: 550),
+      ]);
+      final activities = [_done(_d(_w0, 3), 'Run', load: 250)];
+      List<Adaptation> run(Goal goal) => adaptPlan(
+        plan: plan,
+        goal: goal,
+        activities: activities,
+        today: _d(_w1, 2),
+        rampCap: 0.10,
+      );
+
+      expect(run(_goal).single, isA<WeekLoadOffTarget>());
+      final applied = _goal.copyWith(loadFactors: const [1.0, 0.8]);
+      expect(run(applied), isEmpty);
+    });
+
     test('sick week: next week to the 80 % floor, and says so', () {
       final result = _adapt(
         _plan([
@@ -302,13 +323,15 @@ void main() {
 
     test('next week already low enough: nothing', () {
       expect(
-        _adapt(
-          _plan([
+        adaptPlan(
+          plan: _plan([
             _week(0, const [], target: 500),
             _week(1, const [], requested: 550, factor: 0.8),
           ]),
-          _d(_w1, 2),
+          goal: _goal.copyWith(loadFactors: const [1.0, 0.8]),
           activities: [_done(_d(_w0, 3), 'Run', load: 250)],
+          today: _d(_w1, 2),
+          rampCap: 0.10,
         ),
         isEmpty,
       );

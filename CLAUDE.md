@@ -56,6 +56,8 @@ dart run build_runner build --delete-conflicting-outputs      # regenerate *.g.d
 
 `test/flutter_test_config.dart` points the shared database at a temp file for every test, so tests need no `triiq.db` or SQLite setup of their own (tests that build their own `AppDatabase.atPath(...)` are unaffected).
 
+**CI gate:** `.github/workflows/ci.yml` runs `flutter analyze --no-fatal-infos` and the full `flutter test` suite (4 shards) on every pull request and push to `main`, and the Android release workflow depends on it. Run both locally before pushing; known flakes are listed in [docs/flaky-tests.md](docs/flaky-tests.md).
+
 No backend/server in this repo — it's Flutter-only. **Supported targets are Android and Windows.** `ios/` and `web/` still exist and build, but are not actively targeted; Linux and macOS were removed (regenerate with `flutter create --platforms=linux,macos .` if they are ever wanted back).
 
 `.claude/launch.json` defines a `triiq-web` config (`flutter run -d web-server --web-port 8765`) for previewing in the Browser pane.

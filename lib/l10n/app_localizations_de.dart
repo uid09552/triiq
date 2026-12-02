@@ -7318,4 +7318,60 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get actPickOne => 'Wähle links eine Aktivität.';
+
+  @override
+  String get syncErrorTimeout =>
+      'Intervals.icu hat auch nach mehreren Versuchen zu lange gebraucht. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get syncErrorOffline =>
+      'Keine Verbindung zu Intervals.icu. Prüfe dein Netzwerk und versuche es erneut.';
+
+  @override
+  String get syncErrorRateLimited =>
+      'Intervals.icu begrenzt gerade die Anfragen. Warte eine Minute und versuche es erneut.';
+
+  @override
+  String get syncErrorServer =>
+      'Intervals.icu hat Probleme (Serverfehler). Versuche es später erneut.';
+
+  @override
+  String get syncErrorUnauthorized =>
+      'Intervals.icu hat deine Anmeldung abgelehnt. Verbinde dich in den Einstellungen neu.';
+
+  @override
+  String get syncErrorNotConnected => 'Nicht mit Intervals.icu verbunden.';
+
+  @override
+  String syncErrorUnknown(String error) {
+    return 'Synchronisierung fehlgeschlagen: $error';
+  }
+
+  @override
+  String syncProgress(int year, int from, int to) {
+    return '$year von $from–$to synchronisiert';
+  }
+
+  @override
+  String get diagTitle => 'Diagnose';
+
+  @override
+  String get diagBody =>
+      'TriIQ führt ein kleines Fehlerprotokoll, das nur auf diesem Gerät liegt. Schlüssel, Tokens, KI-Prompts und Gesundheitswerte werden entfernt. Teile es, wenn du ein Problem meldest; ohne dein Zutun wird nichts gesendet.';
+
+  @override
+  String get diagShare => 'Diagnose teilen';
+
+  @override
+  String get diagShared => 'Diagnose zum Teilen bereit.';
+
+  @override
+  String diagSaved(String path) {
+    return 'Diagnose gespeichert unter $path';
+  }
+
+  @override
+  String diagFailed(String error) {
+    return 'Diagnose konnte nicht exportiert werden: $error';
+  }
 }

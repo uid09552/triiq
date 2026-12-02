@@ -12,6 +12,7 @@ import 'data/feel_settings.dart';
 import 'data/home_widget_data.dart';
 import 'data/intervals_session.dart';
 import 'data/pending_writes.dart';
+import 'diagnostics/error_handlers.dart';
 import 'data/sync/auto_sync_service.dart';
 import 'data/sync/background_sync.dart';
 import 'data/sync/sync_settings.dart';
@@ -48,7 +49,11 @@ void _registerFontLicenses() {
   });
 }
 
-void main() {
+/// Entry point: every uncaught Dart and platform error is written to the
+/// local diagnostics log (never sent anywhere), then the app starts.
+void main() => runWithErrorCapture(_start);
+
+void _start() {
   _registerFontLicenses();
   WidgetsFlutterBinding.ensureInitialized();
   AppLifecycleTracker.instance.start();
