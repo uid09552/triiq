@@ -107,7 +107,17 @@ List<Adaptation> adaptPlan({
 
     final ended = current.index > 0 ? plan.weeks[current.index - 1] : null;
     if (ended != null) {
-      final load = _weekLoad(plan, ended, current, activities, rampCap);
+      final load = _weekLoad(
+        plan,
+        ended,
+        current,
+        activities,
+        rampCap,
+        // The goal holds the factor the athlete has chosen; the saved plan
+        // keeps the one it was generated with until it is regenerated.
+        // Judging against the plan's would re-offer an applied change.
+        goal.factorFor(current.index),
+      );
       if (load != null) result.add(load);
     }
 
@@ -217,6 +227,7 @@ WeekLoadOffTarget? _weekLoad(
   PlanWeek next,
   List<LocalActivity> activities,
   double rampCap,
+  double currentFactor,
 ) {
   if (isTaperPhase(next.phase) || next.requestedLoad <= 0) return null;
   final target = ended.targetLoad;
@@ -246,13 +257,13 @@ WeekLoadOffTarget? _weekLoad(
         .clamp(Goal.minFactor, Goal.maxFactor)
         .toStringAsFixed(2),
   );
-  if (factor >= next.factor - 1e-9) return null;
+  if (factor >= currentFactor - 1e-9) return null;
   return WeekLoadOffTarget(
     endedWeek: ended,
     nextWeek: next,
     target: target,
     actual: actual,
-    currentFactor: next.factor,
+    currentFactor: currentFactor,
     factor: factor,
     uncappedLoad: wanted,
   );
