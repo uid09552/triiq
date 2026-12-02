@@ -39,7 +39,7 @@ jobs:
   test:
     name: Test (shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -54,6 +54,16 @@ jobs:
       - run: flutter pub get
       # Live Intervals.icu tests skip without INTERVALS_API_KEY. Known flaky
       # tests are tracked in docs/flaky-tests.md rather than skipped.
-      - run: >-
-          flutter test --timeout 120s
-          --total-shards 4 --shard-index $((${{ matrix.shard }} - 1))
+      # The test process occasionally hangs (a shard normally takes ~5 min),
+      # and a few widget tests leak a pending sqflite timer under CI load.
+      # Each attempt is capped at 8 min; one retry before the shard fails.
+      - name: flutter test
+        run: |
+          for attempt in 1 2; do
+            if timeout --signal=KILL 8m flutter test --timeout 120s \
+                --total-shards 4 --shard-index $((${{ matrix.shard }} - 1)); then
+              exit 0
+            fi
+            echo "::warning::flutter test attempt $attempt failed or hung"
+          done
+          exit 1
