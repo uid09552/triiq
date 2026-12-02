@@ -18,6 +18,7 @@ import 'package:triiq/plan/plan_models.dart';
 import 'package:triiq/plan/plan_service.dart';
 import 'package:triiq/plan/plan_writer.dart';
 import 'package:triiq/screens/settings/calendar_settings_section.dart';
+import 'package:triiq/util/clock.dart';
 import 'package:triiq/util/dates.dart';
 
 class _RecordingWorkouts implements PlannedWorkoutWriter {
@@ -46,6 +47,9 @@ void main() {
   final synced = <(DateTime, DateTime)>[];
 
   setUp(() async {
+    // A fixed clock: the plan and the "upcoming" cutoff must not depend on
+    // the day or hour the suite runs.
+    debugSetClock(() => DateTime(2026, 12, 2, 10));
     SharedPreferences.setMockInitialValues({});
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -66,6 +70,7 @@ void main() {
   });
 
   tearDown(() async {
+    debugSetClock(null);
     await database.close();
     await dir.delete(recursive: true);
   });
@@ -106,7 +111,7 @@ void main() {
 
     expect(settings.copyIntervalsEvents, isTrue);
     expect(synced, hasLength(1));
-    final now = DateTime.now();
+    final now = clockNow();
     expect(synced.single.$1, DateTime(now.year, now.month, 1));
   });
 
@@ -127,7 +132,7 @@ void main() {
     final knowledge = TrainingKnowledge.parse(
       File('docs/okf.md').readAsStringSync(),
     );
-    final start = startOfWeek(DateTime.now()).subtract(const Duration(days: 7));
+    final start = startOfWeek(clockNow()).subtract(const Duration(days: 7));
     final draft = PlanEngine(knowledge)
         .generate(
           goal: const Goal(
@@ -143,7 +148,7 @@ void main() {
         )
         .plan!;
     final saved = await tester.runAsync(() => service.take(draft));
-    final today = dateOnly(DateTime.now());
+    final today = dateOnly(clockNow());
     final upcoming = saved!.sessions
         .where((s) => !s.date.isBefore(today))
         .length;
