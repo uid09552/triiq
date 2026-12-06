@@ -305,6 +305,14 @@ void main() {
         find.bySemanticsLabel('Answered by Ollama gpt-oss'),
         findsOneWidget,
       );
+      // The chat's starter-facts query opens the database in the background;
+      // let it finish so no sqflite timer is still pending at teardown.
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 40)),
+        );
+        await tester.pump();
+      }
       handle.dispose();
     });
   });
