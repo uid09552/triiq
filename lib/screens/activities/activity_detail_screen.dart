@@ -100,7 +100,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
 
   /// The chart's zoom window, so a tap on an interval can zoom to it.
   final _viewport = ChartViewport();
-  final _chartsScroll = ScrollController();
+  final _diagramKey = GlobalKey();
 
   LocalWellness? _dayWellness;
   bool _autoPromptHandled = false;
@@ -120,7 +120,6 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   void dispose() {
     IntervalsSession.instance.removeListener(_onConnectionChanged);
     _cursor.dispose();
-    _chartsScroll.dispose();
     _viewport.dispose();
     super.dispose();
   }
@@ -237,12 +236,15 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
       cursor: _cursor,
     );
     final charts = <Widget>[
-      SessionDiagramCard(
-        activity: activity,
-        streams: widget.streams,
-        viewport: _viewport,
-        showIntervalList: false,
-        onCursorSeconds: (s) => _cursor.value = s,
+      KeyedSubtree(
+        key: _diagramKey,
+        child: SessionDiagramCard(
+          activity: activity,
+          streams: widget.streams,
+          viewport: _viewport,
+          showIntervalList: false,
+          onCursorSeconds: (s) => _cursor.value = s,
+        ),
       ),
       if (hasRouteMap(activity)) ...[const SizedBox(height: 16), map],
       if (isComparable(activity)) ...[
@@ -261,9 +263,10 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
             final pad = (i.end - i.start) * 0.15 + 5;
             _viewport.setRange(i.start - pad, i.end + pad);
             // The chart sits above the intervals: bring it into view.
-            if (_chartsScroll.hasClients) {
-              _chartsScroll.animateTo(
-                0,
+            final chart = _diagramKey.currentContext;
+            if (chart != null) {
+              Scrollable.ensureVisible(
+                chart,
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOut,
               );
@@ -273,12 +276,10 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
       ],
     ];
 
-    Widget list(List<Widget> children, {ScrollController? controller}) =>
-        ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: children,
-        );
+    Widget list(List<Widget> children) => ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      children: children,
+    );
 
     final appBar = AppBar(
       title: Text(l10n.titleActivity),
@@ -347,9 +348,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: list(overview)),
-                      Expanded(
-                        child: list(charts, controller: _chartsScroll),
-                      ),
+                      Expanded(child: list(charts)),
                     ],
                   ),
                 ),
@@ -400,10 +399,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                       for (final t in tabs)
                         switch (t) {
                           _Tab.overview => list(overview),
-                          _Tab.charts => list(
-                            charts,
-                            controller: _chartsScroll,
-                          ),
+                          _Tab.charts => list(charts),
                         },
                     ],
                   ),
