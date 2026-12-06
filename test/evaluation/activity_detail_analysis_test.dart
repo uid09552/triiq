@@ -172,10 +172,12 @@ void main() {
     // The intervals are no longer listed a second time under the chart.
     expect(find.byKey(const ValueKey('intervals-toggle')), findsNothing);
 
-    // Intervals: one table; a row takes you to the chart, zoomed to it.
-    await openTab(tester, 'intervals');
+    // Intervals share the charts tab: one table; a row zooms the chart above.
+    await openTab(tester, 'charts');
     expect(find.byKey(const ValueKey('extras-interval-1')), findsOneWidget);
     expect(find.text('180 W'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('extras-interval-1')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('extras-interval-1')));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));

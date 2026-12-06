@@ -100,6 +100,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
 
   /// The chart's zoom window, so a tap on an interval can zoom to it.
   final _viewport = ChartViewport();
+  final _chartsScroll = ScrollController();
 
   LocalWellness? _dayWellness;
   bool _autoPromptHandled = false;
@@ -119,6 +120,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   void dispose() {
     IntervalsSession.instance.removeListener(_onConnectionChanged);
     _cursor.dispose();
+    _chartsScroll.dispose();
     _viewport.dispose();
     super.dispose();
   }
@@ -189,12 +191,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
 
     // Tabs that have something for this sport: intervals and a power or pace
     // profile for runs and rides, a map only outdoors.
-    final tabs = <_Tab>[
-      _Tab.overview,
-      _Tab.charts,
-      if (isComparable(activity)) _Tab.intervals,
-      if (hasRouteMap(activity)) _Tab.map,
-    ];
+    // Chart, map and intervals share one tab: the chart's cursor and the
+    // map's marker only line up while both are on screen together.
+    final tabs = <_Tab>[_Tab.overview, _Tab.charts];
 
     final overview = <Widget>[
       SessionEvaluationCard(
@@ -232,6 +231,11 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
         },
       ),
     ];
+    final map = ActivityRouteCard(
+      activity: activity,
+      routes: widget.routes,
+      cursor: _cursor,
+    );
     final charts = <Widget>[
       SessionDiagramCard(
         activity: activity,
@@ -240,34 +244,41 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
         showIntervalList: false,
         onCursorSeconds: (s) => _cursor.value = s,
       ),
-      const SizedBox(height: 16),
-      if (isComparable(activity))
+      if (hasRouteMap(activity)) ...[const SizedBox(height: 16), map],
+      if (isComparable(activity)) ...[
+        const SizedBox(height: 16),
         ActivityExtrasCard(
           activity: activity,
           streams: widget.streams,
           part: ExtrasPart.profile,
         ),
+        const SizedBox(height: 16),
+        ActivityExtrasCard(
+          activity: activity,
+          streams: widget.streams,
+          part: ExtrasPart.intervals,
+          onIntervalTap: (i) {
+            final pad = (i.end - i.start) * 0.15 + 5;
+            _viewport.setRange(i.start - pad, i.end + pad);
+            // The chart sits above the intervals: bring it into view.
+            if (_chartsScroll.hasClients) {
+              _chartsScroll.animateTo(
+                0,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              );
+            }
+          },
+        ),
+      ],
     ];
-    Widget intervals(VoidCallback? showCharts) => ActivityExtrasCard(
-      activity: activity,
-      streams: widget.streams,
-      part: ExtrasPart.intervals,
-      onIntervalTap: (i) {
-        showCharts?.call();
-        final pad = (i.end - i.start) * 0.15 + 5;
-        _viewport.setRange(i.start - pad, i.end + pad);
-      },
-    );
-    final map = ActivityRouteCard(
-      activity: activity,
-      routes: widget.routes,
-      cursor: _cursor,
-    );
 
-    Widget list(List<Widget> children) => ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      children: children,
-    );
+    Widget list(List<Widget> children, {ScrollController? controller}) =>
+        ListView(
+          controller: controller,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: children,
+        );
 
     final appBar = AppBar(
       title: Text(l10n.titleActivity),
@@ -335,17 +346,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Expanded(child: list(overview)),
                       Expanded(
-                        child: list([
-                          ...overview,
-                          if (tabs.contains(_Tab.intervals)) intervals(null),
-                        ]),
-                      ),
-                      Expanded(
-                        child: list([
-                          ...charts,
-                          if (tabs.contains(_Tab.map)) map,
-                        ]),
+                        child: list(charts, controller: _chartsScroll),
                       ),
                     ],
                   ),
@@ -358,9 +361,6 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
           length: tabs.length,
           child: Builder(
             builder: (context) {
-              final controller = DefaultTabController.of(context);
-              void showCharts() =>
-                  controller.animateTo(tabs.indexOf(_Tab.charts));
               return Scaffold(
                 appBar: appBar,
                 body: NestedScrollView(
@@ -387,8 +387,6 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                                 text: switch (t) {
                                   _Tab.overview => l10n.actTabOverview,
                                   _Tab.charts => l10n.actTabCharts,
-                                  _Tab.intervals => l10n.actTabIntervals,
-                                  _Tab.map => l10n.actTabMap,
                                 },
                               ),
                           ],
@@ -402,9 +400,10 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                       for (final t in tabs)
                         switch (t) {
                           _Tab.overview => list(overview),
-                          _Tab.charts => list(charts),
-                          _Tab.intervals => list([intervals(showCharts)]),
-                          _Tab.map => list([map]),
+                          _Tab.charts => list(
+                            charts,
+                            controller: _chartsScroll,
+                          ),
                         },
                     ],
                   ),
@@ -749,7 +748,7 @@ class _ZoneBar extends StatelessWidget {
   }
 }
 
-enum _Tab { overview, charts, intervals, map }
+enum _Tab { overview, charts }
 
 /// The pinned tab bar under the summary header.
 class _TabBarHeader extends SliverPersistentHeaderDelegate {
