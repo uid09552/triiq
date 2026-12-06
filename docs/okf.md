@@ -1286,7 +1286,7 @@ with `--dart-define=INTERVALS_CLIENT_ID=…` and
 (Keystore-encrypted storage / Credential Manager), is only saved after it has
 loaded the athlete profile, and is dropped when Intervals.icu answers 401/403.
 Scopes requested (WRITE implies READ, so each at the level the app uses it):
-`ACTIVITY:READ` (activities, power and pace curves), `WELLNESS:WRITE` (wellness
+`ACTIVITY:WRITE` (activities incl. session RPE, power and pace curves), `WELLNESS:WRITE` (wellness
 and the fatigue/soreness written back), `CALENDAR:WRITE` (planned workouts and
 events), `SETTINGS:WRITE` (athlete settings, and the thresholds you apply from
 a suggestion). The athlete can untick scopes on Intervals.icu's page; the

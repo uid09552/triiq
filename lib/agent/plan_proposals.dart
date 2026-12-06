@@ -363,6 +363,13 @@ class PlanProposals extends ChangeNotifier {
     return null;
   }
 
+  /// Whether adaptation [key] was already applied (and not undone): the
+  /// situation it answered is handled, so it must not come back as a new
+  /// suggestion while the same signal is still detected.
+  bool isApplied(String key) => _byId.values.any(
+    (p) => p.key == key && p.state == ProposalState.applied && !p.undone,
+  );
+
   /// Registers an adaptation proposal unless one for the same key and
   /// plan state is already live — then that one is returned, so Today and
   /// the chat show the same card. A live one made from an older plan state

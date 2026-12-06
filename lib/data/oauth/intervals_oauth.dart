@@ -40,13 +40,13 @@ class IntervalsOAuthConfig {
   );
 
   /// What the app needs. WRITE implies READ, so each scope is asked for at
-  /// the level the app uses it: activities and power/pace curves are only
-  /// read; wellness takes the fatigue and soreness it writes back; the
+  /// the level the app uses it: activities are written (the session RPE) and
+  /// power/pace curves only read; wellness takes the fatigue and soreness it writes back; the
   /// calendar takes planned workouts it creates, moves and deletes; settings
   /// take the thresholds (FTP, pace, HR) an athlete applies from a
   /// suggestion.
   static const defaultScopes = [
-    'ACTIVITY:READ',
+    'ACTIVITY:WRITE',
     'WELLNESS:WRITE',
     'CALENDAR:WRITE',
     'SETTINGS:WRITE',
