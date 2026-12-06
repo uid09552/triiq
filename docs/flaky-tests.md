@@ -11,6 +11,7 @@ test outside this list fails, treat it as a real regression.
 | sparkle splash | hangs waiting for the animation | PR #109 |
 | `review_fixes_test` "#44 Statistics fits a narrow phone in German", `activity_detail_screen_test` "This year card is left out…" | pending 10 s sqflite timer at teardown, only under CI load | PR #132 |
 | whole shard | `flutter test` finishes its tests but the process hangs until the job limit (seen on shards 3 and 4) | PR #132 |
+| `calendar_settings_section_test` "send plan" | created fewer workouts than expected: fixed real-time wait too short under CI load (now 1.5 s) | this fix |
 | Today skeleton | a timer stays pending at teardown | PR #105, #123 |
 
 Date-dependent tests must use the injectable clock (`debugSetClock`, see
