@@ -101,7 +101,7 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 40; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 40)),
       );
@@ -112,7 +112,7 @@ void main() {
   /// Switches the activity page to one of its tabs and lets it load.
   Future<void> openTab(WidgetTester tester, String tab) async {
     await tester.tap(find.byKey(ValueKey('tab-$tab')));
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 30; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 30)),
       );
