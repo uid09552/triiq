@@ -13,6 +13,7 @@ test outside this list fails, treat it as a real regression.
 | whole shard | `flutter test` finishes its tests but the process hangs until the job limit (seen on shards 3 and 4) | PR #132 |
 | `calendar_settings_section_test` "send plan" | created fewer workouts than expected: fixed real-time wait too short under CI load (now 1.5 s) | this fix |
 | `train_now_today_test` "Undo puts the replaced plan session back" | snackbar missing: fixed real-time wait too short under CI load (now 1.6 s) | this fix |
+| `llm_models_section_test` "chat shows the switch note" | pending 10 s sqflite timer from the chat starter-facts query; test now waits for it | this fix |
 | Today skeleton | a timer stays pending at teardown | PR #105, #123 |
 
 Date-dependent tests must use the injectable clock (`debugSetClock`, see
