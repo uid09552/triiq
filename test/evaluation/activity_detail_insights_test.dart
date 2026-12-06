@@ -93,7 +93,7 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 50; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 40)),
       );

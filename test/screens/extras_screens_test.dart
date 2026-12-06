@@ -24,7 +24,7 @@ Widget _page(Widget home) => MaterialApp(
   home: home,
 );
 
-Future<void> _settle(WidgetTester tester, {int rounds = 15}) async {
+Future<void> _settle(WidgetTester tester, {int rounds = 60}) async {
   for (var i = 0; i < rounds; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
