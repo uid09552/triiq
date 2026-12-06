@@ -126,7 +126,7 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  Future<void> realWait(WidgetTester tester, [int rounds = 8]) async {
+  Future<void> realWait(WidgetTester tester, [int rounds = 40]) async {
     for (var i = 0; i < rounds; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 40)),
