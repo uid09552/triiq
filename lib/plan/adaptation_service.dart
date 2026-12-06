@@ -113,7 +113,7 @@ class AdaptationService {
     final dismissed = await _dismissed.load();
     final live = [
       for (final a in all)
-        if (!dismissed.contains(a.key)) a,
+        if (!dismissed.contains(a.key) && !_proposals.isApplied(a.key)) a,
     ];
 
     final fingerprint = await _proposals.fingerprint();

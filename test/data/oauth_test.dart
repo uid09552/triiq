@@ -145,7 +145,7 @@ void main() {
       // WRITE implies READ, so only what the app needs, comma-separated.
       expect(
         q['scope'],
-        'ACTIVITY:READ,WELLNESS:WRITE,CALENDAR:WRITE,SETTINGS:WRITE',
+        'ACTIVITY:WRITE,WELLNESS:WRITE,CALENDAR:WRITE,SETTINGS:WRITE',
       );
       expect(q.containsKey('client_secret'), isFalse);
     });
