@@ -15,7 +15,6 @@ import '../../widgets/main_navigation.dart';
 import '../../widgets/period_stats_peek.dart';
 import '../statistics/heatmap_views.dart' show HeatmapPrefs;
 import 'calendar_data.dart';
-import 'calendar_day_detail.dart';
 import 'calendar_level.dart';
 import 'calendar_moves.dart';
 import 'day_actions.dart';
@@ -235,9 +234,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     if (outer != null) _go(outer, _date);
   }
 
-  /// A day was tapped: it is selected. Opening the day view is a long-press
-  /// action ("Open day"), never a repeated tap.
-  void _tapDay(DateTime date) => _go(_level, date);
+  /// A day was tapped in Month or Week: the Day view opens for it. Month and
+  /// Week show no day card of their own.
+  void _tapDay(DateTime date) => _go(CalendarLevel.day, date);
 
   void _openWeek(DateTime monday) {
     final inWeek =
@@ -449,14 +448,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 child: KeyedSubtree(
                   key: ValueKey(_level),
-                  child:
-                      _level == CalendarLevel.month ||
-                          _level == CalendarLevel.week
-                      ? _pinnedGridBody(context)
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: _body(context),
-                        ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _body(context),
+                  ),
                 ),
               ),
             ),
@@ -671,53 +666,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
               _compact,
               () => _setCompact(!_compact),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _dayDetail(BuildContext context, CalendarData data) {
-    final key = isoDate(_date);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      child: CalendarDayDetail(
-        date: _date,
-        events: data.eventsByDate[key] ?? const [],
-        dayEvents: data.dayEventsByDate[key] ?? const [],
-        activities: data.activitiesByDate[key] ?? const [],
-        today: widget.today,
-        mover: _mover,
-        onMove: _moveTo,
-        swipeActions: true,
-        onOpenDay: () => _go(CalendarLevel.day, _date),
-      ),
-    );
-  }
-
-  /// Month and week: the grid stays pinned to the top whatever the number
-  /// of sessions on the selected day; only the day card below it scrolls.
-  /// The grid only scrolls itself (capped at 65 % of the height) when it
-  /// can't fit, e.g. at very large text sizes.
-  Widget _pinnedGridBody(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: constraints.maxHeight * 0.65,
-            ),
-            child: SingleChildScrollView(
-              key: const ValueKey('calendar-grid-scroll'),
-              child: _body(context),
-            ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              key: const ValueKey('calendar-day-scroll'),
-              padding: const EdgeInsets.only(bottom: 16),
-              child: _dayDetail(context, _visible),
-            ),
-          ),
         ],
       ),
     );

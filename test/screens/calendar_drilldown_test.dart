@@ -156,16 +156,8 @@ void main() {
     expect(crumb(t, 'week'), 'Week 10');
     expect(find.byKey(const ValueKey('week-summary')), findsOneWidget);
 
-    // Tapping a day (even twice) only selects it; the long-press sheet
-    // opens it.
+    // Month and Week have no day card: tapping a day opens the Day view.
     await t.tap(find.byKey(const ValueKey('week-day-2026-03-04')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('week-day-2026-03-04')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('crumb-day')), findsNothing);
-    await t.longPress(find.byKey(const ValueKey('week-day-2026-03-04')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('day-action-open')));
     await t.pumpAndSettle();
     expect(crumb(t, 'day'), 'Wed, Mar 4');
 
@@ -466,9 +458,7 @@ void main() {
   });
 
   for (final lang in ['en', 'de']) {
-    testWidgets('compact header and 3 activities need no scroll ($lang)', (
-      t,
-    ) async {
+    testWidgets('level labels stay on one line on a phone ($lang)', (t) async {
       // A typical phone: 360 x 780 dp, minus ~80 dp top bar and 68 dp nav bar.
       t.view.physicalSize = const Size(720, 1560);
       t.view.devicePixelRatio = 2;
@@ -507,41 +497,14 @@ void main() {
         final box = t.getSize(find.byKey(ValueKey('level-$level')));
         expect(box.height, lessThan(20), reason: level);
       }
-
-      // The third activity row is fully inside the visible area.
-      final visible = 780.0 - 80 - 68;
-      final last = find.text('Morning Swim');
-      expect(last, findsOneWidget);
-      expect(t.getBottomLeft(last).dy, lessThanOrEqualTo(visible));
     });
   }
 
-  testWidgets('grid stays pinned while a long day list scrolls', (t) async {
-    t.view.physicalSize = const Size(720, 1560);
-    t.view.devicePixelRatio = 2; // 360 x 780 dp
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      app(
-        CalendarScreen(
-          loader: FakeLoader(
-            const [],
-            activities: [
-              for (var i = 0; i < 9; i++) activity('a$i', '2026-11-13'),
-            ],
-          ),
-          mover: FakeMover(),
-          today: () => today,
-        ),
-      ),
-    );
+  testWidgets('month and week show no day card', (t) async {
+    await pumpCalendar(t);
+    expect(find.byKey(const ValueKey('day-detail-card')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('level-week')));
     await t.pumpAndSettle();
-    final cell = find.byKey(const ValueKey('day-cell-2026-11-10'));
-    final before = t.getTopLeft(cell);
-    await t.drag(
-      find.byKey(const ValueKey('calendar-day-scroll')),
-      const Offset(0, -2000),
-    );
-    await t.pumpAndSettle();
-    expect(t.getTopLeft(cell), before);
+    expect(find.byKey(const ValueKey('day-detail-card')), findsNothing);
   });
 }
