@@ -2154,5 +2154,16 @@
   "diagShare": "Diagnose teilen",
   "diagShared": "Diagnose zum Teilen bereit.",
   "diagSaved": "Diagnose gespeichert unter {path}",
-  "diagFailed": "Diagnose konnte nicht exportiert werden: {error}"
+  "diagFailed": "Diagnose konnte nicht exportiert werden: {error}",
+  "hlTitle": "Im Vergleich zu deinem Üblichen",
+  "hlEfficiencyUp": "{percent} % effizienter als deine letzten {count} ähnlichen Einheiten",
+  "hlEfficiencyDown": "{percent} % weniger effizient als deine letzten {count} ähnlichen Einheiten",
+  "hlEfficiencyFlat": "So effizient wie deine letzten {count} ähnlichen Einheiten",
+  "hlEfficiencyNew": "Effizienzfaktor {value} ({unit}) — noch zu wenige ähnliche Einheiten zum Vergleichen",
+  "hlUnitPower": "W pro Schlag/min",
+  "hlUnitSpeed": "Tempo pro Schlag/min",
+  "hlRest": "{days, plural, =0{Direkt nach der letzten Einheit, kein Ruhetag davor} =1{1 Ruhetag vor dieser Einheit} other{{days} Ruhetage vor dieser Einheit}}",
+  "hlWeekShare": "der Wochenlast ({load} TSS bisher)",
+  "hlRankLongest": "{rank, plural, =1{Deine längste von {count} Einheiten in 90 Tagen} other{Nr. {rank} längste von {count} Einheiten in 90 Tagen}}",
+  "hlRankLoad": "{rank, plural, =1{Deine härteste von {count} Einheiten in 90 Tagen} other{Nr. {rank} härteste von {count} Einheiten in 90 Tagen}}"
 }

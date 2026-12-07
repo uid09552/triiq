@@ -26,6 +26,7 @@ import '../../widgets/peekable.dart';
 import '../../widgets/stat_tile.dart';
 import 'activity_icons.dart';
 import 'feel_dialog.dart';
+import 'highlights_card.dart';
 import '../insights/insights_card.dart';
 import '../today/train_now_screen.dart';
 import '../../evaluation/activity_route.dart';
@@ -201,6 +202,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
         onAskTrainer: (e) => _askTrainer(context, e),
       ),
       const SizedBox(height: 16),
+      SessionHighlightsCard(activity: activity),
       _StatGrid(activity: activity, full: full, streams: widget.streams),
       YearSportCard(activity: activity),
       if (_hasZoneData(full)) ...[
@@ -394,7 +396,10 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                       ),
                     ),
                   ],
+                  // Tabs change with a tap only: a swipe would fight the chart's
+                  // pan and zoom and the map.
                   body: TabBarView(
+                    physics: const NeverScrollableScrollPhysics(),
                     children: [
                       for (final t in tabs)
                         switch (t) {
@@ -779,12 +784,15 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final figures = [
-      if (activity.movingTime != null) formatDurationSecs(activity.movingTime!),
+    final figures = <(String, String)>[
+      if (activity.movingTime != null)
+        (formatDurationSecs(activity.movingTime!), l10n.durationLabel),
       if (activity.distance != null && activity.distance! > 0)
-        formatDistanceMeters(activity.distance!),
-      if (activity.trainingLoad != null) '${activity.trainingLoad} TSS',
+        (formatDistanceMeters(activity.distance!), l10n.distanceLabel),
+      if (activity.trainingLoad != null)
+        ('${activity.trainingLoad}', l10n.tssSuffix),
     ];
+    final accent = sportColor(activity.type, theme.colorScheme);
     return Container(
       key: const ValueKey('activity-header'),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -794,8 +802,9 @@ class _Header extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: Colors.white.withValues(alpha: 0.12),
               shape: BoxShape.circle,
+              border: Border.all(color: accent, width: 2),
             ),
             child: Icon(
               activityTypeIcon(activity.type),
@@ -827,14 +836,32 @@ class _Header extends StatelessWidget {
                   ),
                 ),
                 if (figures.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    figures.join('   ·   '),
+                  const SizedBox(height: 10),
+                  Wrap(
                     key: const ValueKey('activity-figures'),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    spacing: 20,
+                    runSpacing: 6,
+                    children: [
+                      for (final f in figures)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              f.$1,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              f.$2,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.7),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
                   ),
                 ],
               ],
