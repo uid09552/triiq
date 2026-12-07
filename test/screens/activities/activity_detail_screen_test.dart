@@ -295,4 +295,26 @@ void main() {
       expect(find.byKey(const ValueKey('year-sport-card')), findsNothing);
     });
   });
+  testWidgets('tabs change by tap only, a swipe does not switch them', (
+    tester,
+  ) async {
+    await open(tester, activityOn('2025-03-04'));
+    TabBar bar() =>
+        tester.widget<TabBar>(find.byKey(const ValueKey('activity-tabs')));
+    TabController controller() => DefaultTabController.of(
+      tester.element(find.byKey(const ValueKey('activity-tabs'))),
+    );
+    expect(controller().index, 0);
+
+    tester.view.physicalSize = const Size(700, 900);
+    await tester.pumpAndSettle();
+    await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 2000);
+    await tester.pumpAndSettle();
+    expect(controller().index, 0);
+
+    await tester.tap(find.byKey(const ValueKey('tab-charts')));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(controller().index, 1);
+    expect(bar().tabs, hasLength(2));
+  });
 }

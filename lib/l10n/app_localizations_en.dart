@@ -7315,4 +7315,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String diagFailed(String error) {
     return 'Could not export diagnostics: $error';
   }
+
+  @override
+  String get hlTitle => 'Compared with your usual';
+
+  @override
+  String hlEfficiencyUp(String percent, int count) {
+    return '$percent % more efficient than your last $count similar sessions';
+  }
+
+  @override
+  String hlEfficiencyDown(String percent, int count) {
+    return '$percent % less efficient than your last $count similar sessions';
+  }
+
+  @override
+  String hlEfficiencyFlat(int count) {
+    return 'As efficient as your last $count similar sessions';
+  }
+
+  @override
+  String hlEfficiencyNew(String value, String unit) {
+    return 'Efficiency factor $value ($unit) — too few similar sessions to compare yet';
+  }
+
+  @override
+  String get hlUnitPower => 'W per bpm';
+
+  @override
+  String get hlUnitSpeed => 'speed per bpm';
+
+  @override
+  String hlRest(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days rest days before this session',
+      one: '1 rest day before this session',
+      zero: 'Back to back: no rest day before this session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hlWeekShare(int load) {
+    return 'of this week\'s load ($load TSS so far)';
+  }
+
+  @override
+  String hlRankLongest(int rank, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rank,
+      locale: localeName,
+      other: 'No. $rank longest of $count sessions in 90 days',
+      one: 'Your longest of $count sessions in 90 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hlRankLoad(int rank, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rank,
+      locale: localeName,
+      other: 'No. $rank hardest of $count sessions in 90 days',
+      one: 'Your hardest of $count sessions in 90 days',
+    );
+    return '$_temp0';
+  }
 }

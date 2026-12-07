@@ -7374,4 +7374,72 @@ class AppLocalizationsDe extends AppLocalizations {
   String diagFailed(String error) {
     return 'Diagnose konnte nicht exportiert werden: $error';
   }
+
+  @override
+  String get hlTitle => 'Im Vergleich zu deinem Üblichen';
+
+  @override
+  String hlEfficiencyUp(String percent, int count) {
+    return '$percent % effizienter als deine letzten $count ähnlichen Einheiten';
+  }
+
+  @override
+  String hlEfficiencyDown(String percent, int count) {
+    return '$percent % weniger effizient als deine letzten $count ähnlichen Einheiten';
+  }
+
+  @override
+  String hlEfficiencyFlat(int count) {
+    return 'So effizient wie deine letzten $count ähnlichen Einheiten';
+  }
+
+  @override
+  String hlEfficiencyNew(String value, String unit) {
+    return 'Effizienzfaktor $value ($unit) — noch zu wenige ähnliche Einheiten zum Vergleichen';
+  }
+
+  @override
+  String get hlUnitPower => 'W pro Schlag/min';
+
+  @override
+  String get hlUnitSpeed => 'Tempo pro Schlag/min';
+
+  @override
+  String hlRest(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Ruhetage vor dieser Einheit',
+      one: '1 Ruhetag vor dieser Einheit',
+      zero: 'Direkt nach der letzten Einheit, kein Ruhetag davor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hlWeekShare(int load) {
+    return 'der Wochenlast ($load TSS bisher)';
+  }
+
+  @override
+  String hlRankLongest(int rank, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rank,
+      locale: localeName,
+      other: 'Nr. $rank längste von $count Einheiten in 90 Tagen',
+      one: 'Deine längste von $count Einheiten in 90 Tagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hlRankLoad(int rank, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rank,
+      locale: localeName,
+      other: 'Nr. $rank härteste von $count Einheiten in 90 Tagen',
+      one: 'Deine härteste von $count Einheiten in 90 Tagen',
+    );
+    return '$_temp0';
+  }
 }

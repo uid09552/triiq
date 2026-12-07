@@ -11900,6 +11900,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not export diagnostics: {error}'**
   String diagFailed(String error);
+
+  /// No description provided for @hlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with your usual'**
+  String get hlTitle;
+
+  /// No description provided for @hlEfficiencyUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % more efficient than your last {count} similar sessions'**
+  String hlEfficiencyUp(String percent, int count);
+
+  /// No description provided for @hlEfficiencyDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % less efficient than your last {count} similar sessions'**
+  String hlEfficiencyDown(String percent, int count);
+
+  /// No description provided for @hlEfficiencyFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'As efficient as your last {count} similar sessions'**
+  String hlEfficiencyFlat(int count);
+
+  /// No description provided for @hlEfficiencyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency factor {value} ({unit}) — too few similar sessions to compare yet'**
+  String hlEfficiencyNew(String value, String unit);
+
+  /// No description provided for @hlUnitPower.
+  ///
+  /// In en, this message translates to:
+  /// **'W per bpm'**
+  String get hlUnitPower;
+
+  /// No description provided for @hlUnitSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'speed per bpm'**
+  String get hlUnitSpeed;
+
+  /// No description provided for @hlRest.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Back to back: no rest day before this session} =1{1 rest day before this session} other{{days} rest days before this session}}'**
+  String hlRest(int days);
+
+  /// No description provided for @hlWeekShare.
+  ///
+  /// In en, this message translates to:
+  /// **'of this week\'s load ({load} TSS so far)'**
+  String hlWeekShare(int load);
+
+  /// No description provided for @hlRankLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank, plural, =1{Your longest of {count} sessions in 90 days} other{No. {rank} longest of {count} sessions in 90 days}}'**
+  String hlRankLongest(int rank, int count);
+
+  /// No description provided for @hlRankLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank, plural, =1{Your hardest of {count} sessions in 90 days} other{No. {rank} hardest of {count} sessions in 90 days}}'**
+  String hlRankLoad(int rank, int count);
 }
 
 class _AppLocalizationsDelegate
