@@ -1742,10 +1742,10 @@ circle, planned in Intervals.icu = outlined circle, TriIQ plan = outlined
 rounded square, with a legend under the grid. Chart and cell labels are never
 below 11 sp.
 
-**Pinned grid.** In Month and Week the grid stays fixed at the top
-whatever the number of sessions on the selected day; only the day card below
-it scrolls (the grid scrolls on its own, capped at 65 % of the height, only
-when it can't fit, e.g. at very large text sizes).
+**No day card in Month and Week.** Month and Week show only their grid;
+the selected-day card (date, load bar, session rows) belongs to the Day level.
+Tapping a day in Month, Week or the agenda opens the Day view for it;
+long-press still offers the day actions.
 
 **Compact layout.** The level buttons use a small single-line label (never
 wrapping, in English or German), the header rows and the month grid have
