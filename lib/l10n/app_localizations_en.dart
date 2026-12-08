@@ -2214,7 +2214,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String readinessReasons(String signals) {
-    return 'Due to $signals';
+    return 'Lowered by $signals';
   }
 
   @override
@@ -5424,11 +5424,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get heroFeelNotLogged => 'How did it feel? Not logged yet.';
+  String get heroFeelNotLogged => 'Check-in: how did it feel? Not logged yet.';
 
   @override
   String heroFeelLogged(String fatigue, String soreness) {
-    return 'Felt: fatigue $fatigue/4 · soreness $soreness/4';
+    return 'Check-in: fatigue $fatigue/4 · soreness $soreness/4';
   }
 
   @override
@@ -7389,4 +7389,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayIntensityOff => 'Too much above easy';
+
+  @override
+  String todayShowAllSessions(int count) {
+    return 'Show all $count sessions';
+  }
+
+  @override
+  String get performanceUpLabel => 'More efficient';
+
+  @override
+  String get performanceDownLabel => 'Less efficient';
 }

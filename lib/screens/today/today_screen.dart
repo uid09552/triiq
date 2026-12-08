@@ -1,3 +1,4 @@
+import '../../plan/dedupe_planned.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -317,14 +318,18 @@ class _TodayScreenState extends State<TodayScreen> {
         _wellnessWeekAgo = wellnessWeekAgo;
         _activities = activities;
         _weekActivities = weekActivities;
-        _weekEvents = weekEvents;
-        _todaysPlan = todaysPlan.where((e) => e.isTraining).toList();
-        _tomorrowsPlan = tomorrowsPlan.where((e) => e.isTraining).toList();
+        _weekEvents = dedupePlanned(weekEvents);
+        _todaysPlan = dedupePlanned(
+          todaysPlan,
+        ).where((e) => e.isTraining).toList();
+        _tomorrowsPlan = dedupePlanned(
+          tomorrowsPlan,
+        ).where((e) => e.isTraining).toList();
         _weekLoad = weekActivities.fold<int>(
           0,
           (sum, activity) => sum + (activity.trainingLoad ?? 0),
         );
-        _weekPlannedLoad = weekEvents
+        _weekPlannedLoad = _weekEvents
             .where((e) => e.isTraining)
             .fold<int>(0, (sum, event) => sum + (event.plannedLoad ?? 0));
         _error = syncError == null
@@ -824,6 +829,7 @@ class _TodayScreenState extends State<TodayScreen> {
             emptyLabel: connected
                 ? l10n.nothingPlannedTomorrow
                 : l10n.connectToSeePlan,
+            maxVisible: 3,
           ),
         ),
       ],
@@ -1425,12 +1431,16 @@ class _SetupRow extends StatelessWidget {
 }
 
 /// Renders the planned sessions for one day, or why there are none.
-class _PlannedTraining extends StatelessWidget {
+class _PlannedTraining extends StatefulWidget {
   const _PlannedTraining({
     required this.events,
     required this.emptyLabel,
     this.onDayActions,
+    this.maxVisible,
   });
+
+  /// Show only this many sessions with a "Show all" link for the rest.
+  final int? maxVisible;
 
   /// The day's actions menu: opened by a long press of the line or of any
   /// session, and by the visible button, so no action is gesture-only.
@@ -1439,9 +1449,42 @@ class _PlannedTraining extends StatelessWidget {
   final String emptyLabel;
 
   @override
+  State<_PlannedTraining> createState() => _PlannedTrainingState();
+
+  static String _describe(AppLocalizations l10n, LocalEvent event) {
+    final parts = <String>[
+      if (event.type != null) event.type!,
+      if (event.indoor) l10n.indoorLabel,
+      if (event.plannedTime != null) _formatDuration(event.plannedTime!),
+      if (event.plannedDistance != null && event.plannedDistance! > 0)
+        '${(event.plannedDistance! / 1000).toStringAsFixed(1)} km',
+      if (event.plannedLoad != null) '${event.plannedLoad} ${l10n.tssSuffix}',
+    ];
+    return parts.isEmpty ? l10n.noTargetSet : parts.join(' · ');
+  }
+
+  static String _formatDuration(int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    return hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m';
+  }
+}
+
+class _PlannedTrainingState extends State<_PlannedTraining> {
+  bool _showAll = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final events = widget.events;
+    final onDayActions = widget.onDayActions;
+    final emptyLabel = widget.emptyLabel;
+    final cap = widget.maxVisible;
+    final hidden = cap != null && !_showAll && events.length > cap
+        ? events.length - cap
+        : 0;
+    final shown = hidden > 0 ? events.take(cap!).toList() : events;
 
     if (events.isEmpty) {
       final text = Text(
@@ -1472,8 +1515,8 @@ class _PlannedTraining extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final event in events) ...[
-          if (event != events.first) const Divider(height: 20),
+        for (final event in shown) ...[
+          if (event != shown.first) const Divider(height: 20),
           InkWell(
             onLongPress: onDayActions,
             onTap: () => event.isPlanSession
@@ -1495,7 +1538,7 @@ class _PlannedTraining extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _describe(l10n, event),
+                        _PlannedTraining._describe(l10n, event),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -1511,6 +1554,12 @@ class _PlannedTraining extends StatelessWidget {
             ),
           ),
         ],
+        if (hidden > 0)
+          TextButton(
+            key: const ValueKey('planned-show-all'),
+            onPressed: () => setState(() => _showAll = true),
+            child: Text(l10n.todayShowAllSessions(events.length)),
+          ),
         if (onDayActions != null)
           Align(
             alignment: Alignment.centerRight,
@@ -1523,24 +1572,6 @@ class _PlannedTraining extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  static String _describe(AppLocalizations l10n, LocalEvent event) {
-    final parts = <String>[
-      if (event.type != null) event.type!,
-      if (event.indoor) l10n.indoorLabel,
-      if (event.plannedTime != null) _formatDuration(event.plannedTime!),
-      if (event.plannedDistance != null && event.plannedDistance! > 0)
-        '${(event.plannedDistance! / 1000).toStringAsFixed(1)} km',
-      if (event.plannedLoad != null) '${event.plannedLoad} ${l10n.tssSuffix}',
-    ];
-    return parts.isEmpty ? l10n.noTargetSet : parts.join(' · ');
-  }
-
-  static String _formatDuration(int seconds) {
-    final hours = seconds ~/ 3600;
-    final minutes = (seconds % 3600) ~/ 60;
-    return hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m';
   }
 }
 

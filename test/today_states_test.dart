@@ -225,6 +225,46 @@ void main() {
     expect(errors, isEmpty);
   });
 
+  testWidgets('tomorrow shows three sessions, drops a repeat, shows all', (
+    t,
+  ) async {
+    await t.runAsync(() async {
+      await events.replaceRange(
+        isoDate(startOfWeek(today)),
+        isoDate(tomorrow),
+        [_event('501', todayIso)],
+      );
+      await events.replaceRange(isoDate(tomorrow), isoDate(tomorrow), [
+        _event('601', isoDate(tomorrow), name: 'Tempo intervals', minutes: 37),
+        _event('602', isoDate(tomorrow), name: 'Tempo intervals', minutes: 37),
+        _event('603', isoDate(tomorrow), name: 'Long ride', minutes: 180),
+        _event('604', isoDate(tomorrow), name: 'Easy swim', minutes: 40),
+        _event('605', isoDate(tomorrow), name: 'Strength', minutes: 30),
+      ]);
+      await TodayLayoutSettings.instance.setVisible(
+        TodaySection.tomorrowsTraining,
+        true,
+      );
+    });
+    addTearDown(
+      () => TodayLayoutSettings.instance.setVisible(
+        TodaySection.tomorrowsTraining,
+        false,
+      ),
+    );
+    await pumpToday(t, size: const Size(360, 3000));
+
+    // Five entries, one an exact repeat: four sessions, three of them shown.
+    expect(find.text('Tempo intervals'), findsOneWidget);
+    expect(find.text('Strength'), findsNothing);
+    expect(find.text('Show all 4 sessions'), findsOneWidget);
+
+    await t.tap(find.byKey(const ValueKey('planned-show-all')));
+    await t.pump();
+    expect(find.text('Strength'), findsOneWidget);
+    expect(find.byKey(const ValueKey('planned-show-all')), findsNothing);
+  });
+
   testWidgets('tomorrow: hold opens the day actions, never deletes', (t) async {
     await t.runAsync(() async {
       await planToday();

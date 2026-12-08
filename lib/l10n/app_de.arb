@@ -775,7 +775,7 @@
   "readinessCaution": "Vorsicht",
   "readinessBackOff": "Ruhiger angehen",
   "readinessAllOk": "Alle Werte im Normalbereich",
-  "readinessReasons": "Wegen {signals}",
+  "readinessReasons": "Gedrückt durch {signals}",
   "readinessNoData": "Keine Wellness-Daten",
   "readinessNoDataHint": "Verbinde eine Uhr oder HRV-App mit Intervals.icu, um HRV, Ruhepuls und Schlaf hier zu sehen.",
   "readinessWaiting": "Warte auf die heutigen Daten (zuletzt: {date})",
@@ -1642,8 +1642,8 @@
   "heroAskTrainer": "Trainer zu heute fragen",
   "heroExplainReadiness": "Bereitschaftswert erklären",
   "heroResultOf": "{actual} von {planned}",
-  "heroFeelNotLogged": "Wie hat es sich angefühlt? Noch nicht eingetragen.",
-  "heroFeelLogged": "Befinden: Müdigkeit {fatigue}/4 · Muskelkater {soreness}/4",
+  "heroFeelNotLogged": "Check-in: Wie hat es sich angefühlt? Noch nicht eingetragen.",
+  "heroFeelLogged": "Check-in: Müdigkeit {fatigue}/4 · Muskelkater {soreness}/4",
   "heroAskTrainerTopic": "Heute",
   "heroAskTrainerDraft": "Was soll ich heute trainieren, und bin ich fit dafür?",
   "todayMoreMetrics": "Mehr Werte",
@@ -2167,5 +2167,8 @@
   "hlRankLongest": "{rank, plural, =1{Deine längste von {count} Einheiten in 90 Tagen} other{Nr. {rank} längste von {count} Einheiten in 90 Tagen}}",
   "hlRankLoad": "{rank, plural, =1{Deine härteste von {count} Einheiten in 90 Tagen} other{Nr. {rank} härteste von {count} Einheiten in 90 Tagen}}",
   "todayIntensityOnTrack": "Im 80/20-Bereich",
-  "todayIntensityOff": "Zu viel über locker"
+  "todayIntensityOff": "Zu viel über locker",
+  "todayShowAllSessions": "Alle {count} Einheiten zeigen",
+  "performanceUpLabel": "Effizienter",
+  "performanceDownLabel": "Weniger effizient"
 }
