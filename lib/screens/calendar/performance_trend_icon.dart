@@ -9,9 +9,17 @@ import '../../l10n/app_localizations.dart';
 /// better or worse than the athlete's recent norm for that sport. Renders
 /// nothing when there's no clear change or too little data.
 class PerformanceTrendIcon extends StatefulWidget {
-  const PerformanceTrendIcon({super.key, required this.activity});
+  const PerformanceTrendIcon({
+    super.key,
+    required this.activity,
+    this.showLabel = false,
+  });
 
   final LocalActivity activity;
+
+  /// Names the trend next to the icon ("Less efficient") instead of only
+  /// in its tooltip.
+  final bool showLabel;
 
   @override
   State<PerformanceTrendIcon> createState() => _PerformanceTrendIconState();
@@ -55,14 +63,32 @@ class _PerformanceTrendIconState extends State<PerformanceTrendIcon> {
         final l10n = AppLocalizations.of(context)!;
         final scheme = Theme.of(context).colorScheme;
         final up = trend == PerformanceTrend.up;
+        final color = up ? scheme.primary : scheme.error;
+        final icon = Icon(
+          up ? Icons.trending_up : Icons.trending_down,
+          key: ValueKey(up ? 'performance-up' : 'performance-down'),
+          size: 20,
+          color: color,
+        );
         return Tooltip(
           message: up ? l10n.performanceUpTooltip : l10n.performanceDownTooltip,
-          child: Icon(
-            up ? Icons.trending_up : Icons.trending_down,
-            key: ValueKey(up ? 'performance-up' : 'performance-down'),
-            size: 20,
-            color: up ? scheme.primary : scheme.error,
-          ),
+          child: widget.showLabel
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    icon,
+                    const SizedBox(width: 4),
+                    Text(
+                      up ? l10n.performanceUpLabel : l10n.performanceDownLabel,
+                      key: const ValueKey('performance-label'),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelSmall?.copyWith(color: color),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                )
+              : icon,
         );
       },
     );

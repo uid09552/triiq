@@ -834,7 +834,7 @@
   "readinessCaution": "Caution",
   "readinessBackOff": "Back off",
   "readinessAllOk": "All signals in your normal range",
-  "readinessReasons": "Due to {signals}",
+  "readinessReasons": "Lowered by {signals}",
   "@readinessReasons": {"placeholders":{"signals":{"type":"String"}}},
   "readinessNoData": "No wellness data",
   "readinessNoDataHint": "Connect a watch or HRV app to Intervals.icu to see HRV, resting HR and sleep here.",
@@ -1968,8 +1968,8 @@
   "heroExplainReadiness": "Explain the readiness score",
   "heroResultOf": "{actual} of {planned}",
   "@heroResultOf": {"placeholders": {"actual": {"type": "String"}, "planned": {"type": "String"}}},
-  "heroFeelNotLogged": "How did it feel? Not logged yet.",
-  "heroFeelLogged": "Felt: fatigue {fatigue}/4 · soreness {soreness}/4",
+  "heroFeelNotLogged": "Check-in: how did it feel? Not logged yet.",
+  "heroFeelLogged": "Check-in: fatigue {fatigue}/4 · soreness {soreness}/4",
   "@heroFeelLogged": {"placeholders": {"fatigue": {"type": "String"}, "soreness": {"type": "String"}}},
   "heroAskTrainerTopic": "Today",
   "heroAskTrainerDraft": "What should I do today, and am I fit for it?",
@@ -2606,5 +2606,9 @@
   "hlRankLoad": "{rank, plural, =1{Your hardest of {count} sessions in 90 days} other{No. {rank} hardest of {count} sessions in 90 days}}",
   "@hlRankLoad": {"placeholders": {"rank": {"type": "int"}, "count": {"type": "int"}}},
   "todayIntensityOnTrack": "On 80/20",
-  "todayIntensityOff": "Too much above easy"
+  "todayIntensityOff": "Too much above easy",
+  "todayShowAllSessions": "Show all {count} sessions",
+  "@todayShowAllSessions": {"placeholders": {"count": {"type": "int"}}},
+  "performanceUpLabel": "More efficient",
+  "performanceDownLabel": "Less efficient"
 }

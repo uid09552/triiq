@@ -179,7 +179,10 @@ void main() {
       expect(find.text('1 activity logged today'), findsOneWidget);
       // Planned against actual.
       expect(find.text('1h 00m of 1h 05m · 70 of 78 TSS'), findsOneWidget);
-      expect(find.text('How did it feel? Not logged yet.'), findsOneWidget);
+      expect(
+        find.text("Check-in: how did it feel? Not logged yet."),
+        findsOneWidget,
+      );
       await t.tap(find.byKey(const ValueKey('hero-primary-logFeel')));
       expect(calls, ['feel']);
     });

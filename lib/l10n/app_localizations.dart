@@ -3647,7 +3647,7 @@ abstract class AppLocalizations {
   /// No description provided for @readinessReasons.
   ///
   /// In en, this message translates to:
-  /// **'Due to {signals}'**
+  /// **'Lowered by {signals}'**
   String readinessReasons(String signals);
 
   /// No description provided for @readinessNoData.
@@ -8885,13 +8885,13 @@ abstract class AppLocalizations {
   /// No description provided for @heroFeelNotLogged.
   ///
   /// In en, this message translates to:
-  /// **'How did it feel? Not logged yet.'**
+  /// **'Check-in: how did it feel? Not logged yet.'**
   String get heroFeelNotLogged;
 
   /// No description provided for @heroFeelLogged.
   ///
   /// In en, this message translates to:
-  /// **'Felt: fatigue {fatigue}/4 · soreness {soreness}/4'**
+  /// **'Check-in: fatigue {fatigue}/4 · soreness {soreness}/4'**
   String heroFeelLogged(String fatigue, String soreness);
 
   /// No description provided for @heroAskTrainerTopic.
@@ -11978,6 +11978,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too much above easy'**
   String get todayIntensityOff;
+
+  /// No description provided for @todayShowAllSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} sessions'**
+  String todayShowAllSessions(int count);
+
+  /// No description provided for @performanceUpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'More efficient'**
+  String get performanceUpLabel;
+
+  /// No description provided for @performanceDownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Less efficient'**
+  String get performanceDownLabel;
 }
 
 class _AppLocalizationsDelegate

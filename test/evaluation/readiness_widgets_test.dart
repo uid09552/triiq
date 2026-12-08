@@ -352,7 +352,7 @@ void main() {
       );
 
       expect(find.textContaining('Back off'), findsOneWidget);
-      expect(find.text('Due to HRV, Sleep'), findsOneWidget);
+      expect(find.text('Lowered by HRV, Sleep'), findsOneWidget);
     });
 
     testWidgets('shows a score ring, a pill per signal and the fitness trend', (
@@ -606,7 +606,7 @@ void main() {
       }
 
       expect(find.byKey(const ValueKey('hero-readiness')), findsOneWidget);
-      expect(find.text('Due to Resting HR'), findsOneWidget);
+      expect(find.text('Lowered by Resting HR'), findsOneWidget);
       // One verdict: the header above no longer says "Ready to train". A
       // high resting HR with HRV and sleep fine is capped at Caution.
       expect(find.text('Train with care'), findsOneWidget);

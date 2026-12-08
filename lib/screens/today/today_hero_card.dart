@@ -471,6 +471,30 @@ class TodayHeroCard extends StatelessWidget {
             ],
           );
 
+    // 48 dp: the minimum touch target. The refresh doubles as the refresh
+    // affordance with a mouse on Windows.
+    final refreshButton = SizedBox(
+      width: 48,
+      height: 48,
+      child: loading
+          ? const Padding(
+              padding: EdgeInsets.all(14),
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            )
+          : IconButton(
+              key: const ValueKey('hero-refresh'),
+              onPressed: onRefresh,
+              tooltip: l10n.refreshTooltip,
+              icon: Icon(Icons.refresh, color: scheme.primary),
+            ),
+    );
+    final moreButton = IconButton(
+      key: const ValueKey('hero-more'),
+      onPressed: () => _showActions(context),
+      tooltip: l10n.heroMoreTooltip,
+      icon: Icon(Icons.more_horiz, color: scheme.onSurfaceVariant),
+    );
+
     return Card(
       key: const ValueKey('today-hero'),
       margin: EdgeInsets.zero,
@@ -489,13 +513,9 @@ class TodayHeroCard extends StatelessWidget {
               child: body,
             ),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                // Once the feel is logged there is nothing left to do for
-                // the day: no primary button, only refresh and more.
-                if (_feelDone)
-                  const Spacer()
-                else
+            if (!_feelDone)
+              Row(
+                children: [
                   Expanded(
                     child: FilledButton.icon(
                       key: ValueKey('hero-primary-${primary.name}'),
@@ -508,43 +528,32 @@ class TodayHeroCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                // 48 dp: the minimum touch target. Doubles as the
-                // refresh affordance with a mouse on Windows.
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: loading
-                      ? const Padding(
-                          padding: EdgeInsets.all(14),
-                          child: CircularProgressIndicator(strokeWidth: 2.2),
-                        )
-                      : IconButton(
-                          key: const ValueKey('hero-refresh'),
-                          onPressed: onRefresh,
-                          tooltip: l10n.refreshTooltip,
-                          icon: Icon(Icons.refresh, color: scheme.primary),
-                        ),
-                ),
-                IconButton(
-                  key: const ValueKey('hero-more'),
-                  onPressed: () => _showActions(context),
-                  tooltip: l10n.heroMoreTooltip,
-                  icon: Icon(Icons.more_horiz, color: scheme.onSurfaceVariant),
-                ),
-              ],
-            ),
-            Wrap(
-              spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+                  refreshButton,
+                  moreButton,
+                ],
+              ),
+            // Once the feel is logged there is nothing left to do for the
+            // day: no primary button, so refresh and more sit on the same
+            // line as the chips instead of floating alone.
+            Row(
               children: [
-                ActionChip(
-                  key: const ValueKey('hero-ask-trainer'),
-                  avatar: const Icon(Icons.chat_bubble_outline, size: 16),
-                  label: Text(l10n.heroAskTrainer),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onAskTrainer,
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ActionChip(
+                        key: const ValueKey('hero-ask-trainer'),
+                        avatar: const Icon(Icons.chat_bubble_outline, size: 16),
+                        label: Text(l10n.heroAskTrainer),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onAskTrainer,
+                      ),
+                      ?statusChip,
+                    ],
+                  ),
                 ),
-                ?statusChip,
+                if (_feelDone) ...[refreshButton, moreButton],
               ],
             ),
             if (!_sick) ...[
@@ -610,12 +619,31 @@ class TodayHeroCard extends StatelessWidget {
         onTap: report == null ? null : onExplainReadiness,
         child: Padding(
           padding: const EdgeInsets.all(2),
-          child: ReadinessScoreRing(
-            score: complete ? readinessScore(r!) : null,
-            level: level,
-            color: readinessColor(scheme, level),
-            dim: !complete,
-            size: 60,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ReadinessScoreRing(
+                score: complete ? readinessScore(r!) : null,
+                level: level,
+                color: readinessColor(scheme, level),
+                dim: !complete,
+                size: 60,
+              ),
+              SizedBox(
+                width: 64,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.readinessTitle,
+                    key: const ValueKey('hero-readiness-label'),
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -902,7 +930,7 @@ class _ResultView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  PerformanceTrendIcon(activity: a),
+                  PerformanceTrendIcon(activity: a, showLabel: true),
                   Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                 ],
               ),
