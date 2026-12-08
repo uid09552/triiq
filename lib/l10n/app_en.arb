@@ -2604,5 +2604,7 @@
   "hlRankLongest": "{rank, plural, =1{Your longest of {count} sessions in 90 days} other{No. {rank} longest of {count} sessions in 90 days}}",
   "@hlRankLongest": {"placeholders": {"rank": {"type": "int"}, "count": {"type": "int"}}},
   "hlRankLoad": "{rank, plural, =1{Your hardest of {count} sessions in 90 days} other{No. {rank} hardest of {count} sessions in 90 days}}",
-  "@hlRankLoad": {"placeholders": {"rank": {"type": "int"}, "count": {"type": "int"}}}
+  "@hlRankLoad": {"placeholders": {"rank": {"type": "int"}, "count": {"type": "int"}}},
+  "todayIntensityOnTrack": "On 80/20",
+  "todayIntensityOff": "Too much above easy"
 }

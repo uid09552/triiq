@@ -8,6 +8,7 @@ import '../settings/weekly_targets_settings.dart';
 import '../settings/year_goals_progress.dart';
 import '../settings/year_goals_settings.dart';
 import 'week_activities_sheet.dart';
+import 'weekly_intensity_bar.dart';
 import 'weekly_targets_row.dart';
 
 /// "This week" on Today: TSS against plan, sessions done of planned, the
@@ -155,6 +156,7 @@ class ThisWeekCard extends StatelessWidget {
                     : targetList.reduce((a, b) => a + b),
               ),
             ],
+            WeeklyIntensityBar(weekActivities: weekActivities),
             if (rings.isNotEmpty) ...[
               const SizedBox(height: 6),
               Row(

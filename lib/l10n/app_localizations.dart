@@ -11966,6 +11966,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rank, plural, =1{Your hardest of {count} sessions in 90 days} other{No. {rank} hardest of {count} sessions in 90 days}}'**
   String hlRankLoad(int rank, int count);
+
+  /// No description provided for @todayIntensityOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On 80/20'**
+  String get todayIntensityOnTrack;
+
+  /// No description provided for @todayIntensityOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Too much above easy'**
+  String get todayIntensityOff;
 }
 
 class _AppLocalizationsDelegate

@@ -7383,4 +7383,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get todayIntensityOnTrack => 'On 80/20';
+
+  @override
+  String get todayIntensityOff => 'Too much above easy';
 }
