@@ -7442,4 +7442,10 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get todayIntensityOnTrack => 'Im 80/20-Bereich';
+
+  @override
+  String get todayIntensityOff => 'Zu viel über locker';
 }
