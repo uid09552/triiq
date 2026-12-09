@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:triiq/data/db/app_database.dart';
 import 'package:triiq/app.dart';
 import 'package:triiq/data/feel_settings.dart';
 import 'package:triiq/data/models/local_activity.dart';
@@ -241,6 +242,10 @@ void main() {
             );
             await tester.pump();
           }
+          // The page's cards read the shared database; if its first open is
+          // still running when the test ends, the temp folder is deleted
+          // under it ("disk I/O error after test completion").
+          await tester.runAsync(() => AppDatabase.instance.database);
         });
         expect(errors, isEmpty);
       });
