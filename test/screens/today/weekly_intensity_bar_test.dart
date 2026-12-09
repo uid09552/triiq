@@ -35,6 +35,38 @@ void main() {
     expect(find.byKey(const ValueKey('weekly-intensity')), findsOneWidget);
     expect(find.text('86% easy · 7% threshold · 7% hard'), findsOneWidget);
     expect(find.text('On 80/20'), findsOneWidget);
+    // Without a longer window only this week's bar shows.
+    expect(find.text('This week'), findsOneWidget);
+  });
+
+  testWidgets('the last four weeks lead, this week follows', (t) async {
+    final week = [
+      act('w', [900, 0, 900, 0, 0]), // 50 % easy this week
+    ];
+    final recent = [
+      ...week,
+      act('o1', [7200, 0, 0, 0, 0]),
+      act('o2', [5400, 0, 600, 0, 0]),
+    ];
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: WeeklyIntensityBar(
+            weekActivities: week,
+            recentActivities: recent,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Last 4 weeks'), findsOneWidget);
+    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('90% easy · 10% threshold · 0% hard'), findsOneWidget);
+    expect(find.text('50% easy · 50% threshold · 0% hard'), findsOneWidget);
+    // Judged on the four weeks, not the rough week.
+    expect(find.text('Too much above easy'), findsNothing);
   });
 
   testWidgets('too much above easy is flagged', (t) async {
@@ -44,7 +76,7 @@ void main() {
     expect(find.text('Too much above easy'), findsOneWidget);
   });
 
-  testWidgets('hidden without zone data or with too little of it', (t) async {
+  testWidgets('without zone data it says what is missing', (t) async {
     await pump(t, [
       LocalActivity(
         id: 'm',
@@ -59,6 +91,10 @@ void main() {
       ),
       act('short', [300, 0, 0, 0, 0]),
     ]);
-    expect(find.byKey(const ValueKey('weekly-intensity')), findsNothing);
+    expect(find.byKey(const ValueKey('weekly-intensity')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('weekly-intensity-empty')),
+      findsOneWidget,
+    );
   });
 }

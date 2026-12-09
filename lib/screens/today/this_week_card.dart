@@ -18,6 +18,7 @@ class ThisWeekCard extends StatelessWidget {
   const ThisWeekCard({
     super.key,
     required this.weekActivities,
+    this.recentActivities = const [],
     required this.weekLoad,
     required this.weekPlannedLoad,
     required this.sessionsPlanned,
@@ -28,6 +29,9 @@ class ThisWeekCard extends StatelessWidget {
   });
 
   final List<LocalActivity> weekActivities;
+
+  /// The last four weeks, for the 80/20 distribution.
+  final List<LocalActivity> recentActivities;
   final int weekLoad;
   final int weekPlannedLoad;
 
@@ -156,7 +160,10 @@ class ThisWeekCard extends StatelessWidget {
                     : targetList.reduce((a, b) => a + b),
               ),
             ],
-            WeeklyIntensityBar(weekActivities: weekActivities),
+            WeeklyIntensityBar(
+              weekActivities: weekActivities,
+              recentActivities: recentActivities,
+            ),
             if (rings.isNotEmpty) ...[
               const SizedBox(height: 6),
               Row(

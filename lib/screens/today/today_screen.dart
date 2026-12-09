@@ -193,6 +193,9 @@ class _TodayScreenState extends State<TodayScreen> {
   int _thresholds = 0;
   List<LocalActivity> _activities = const [];
   List<LocalActivity> _weekActivities = const [];
+
+  /// The last four weeks (this one included) for the 80/20 distribution.
+  List<LocalActivity> _recentActivities = const [];
   List<LocalEvent> _weekEvents = const [];
   List<LocalEvent> _todaysPlan = const [];
   List<LocalEvent> _tomorrowsPlan = const [];
@@ -308,6 +311,10 @@ class _TodayScreenState extends State<TodayScreen> {
         isoDate(weekStart),
         isoDate(weekEnd),
       );
+      final recentActivities = await _activitiesRepository.getRange(
+        isoDate(weekStart.subtract(const Duration(days: 21))),
+        isoDate(weekEnd),
+      );
       final weekEvents = await _eventsRepository.getRange(
         isoDate(weekStart),
         isoDate(weekEnd),
@@ -318,6 +325,7 @@ class _TodayScreenState extends State<TodayScreen> {
         _wellnessWeekAgo = wellnessWeekAgo;
         _activities = activities;
         _weekActivities = weekActivities;
+        _recentActivities = recentActivities;
         _weekEvents = dedupePlanned(weekEvents);
         _todaysPlan = dedupePlanned(
           todaysPlan,
@@ -777,6 +785,7 @@ class _TodayScreenState extends State<TodayScreen> {
         const SizedBox(height: 12),
         ThisWeekCard(
           weekActivities: _weekActivities,
+          recentActivities: _recentActivities,
           weekLoad: _weekLoad,
           weekPlannedLoad: _weekPlannedLoad,
           sessionsPlanned: _weekEvents.where((e) => e.isTraining).length,

@@ -11996,6 +11996,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Less efficient'**
   String get performanceDownLabel;
+
+  /// No description provided for @todayIntensityFourWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 weeks'**
+  String get todayIntensityFourWeeks;
+
+  /// No description provided for @todayIntensityThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get todayIntensityThisWeek;
+
+  /// No description provided for @todayIntensityNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No zone data yet: needs a watch or power meter'**
+  String get todayIntensityNoData;
 }
 
 class _AppLocalizationsDelegate

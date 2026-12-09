@@ -7459,4 +7459,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get performanceDownLabel => 'Weniger effizient';
+
+  @override
+  String get todayIntensityFourWeeks => 'Letzte 4 Wochen';
+
+  @override
+  String get todayIntensityThisWeek => 'Diese Woche';
+
+  @override
+  String get todayIntensityNoData =>
+      'Noch keine Zonendaten: Uhr oder Powermeter nötig';
 }
