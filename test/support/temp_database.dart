@@ -22,6 +22,9 @@ void useTempAppDatabase() {
   });
 
   tearDown(() async {
+    // A widget's background reads may still be running: let them finish
+    // before the handle is closed and the folder deleted under them.
+    await AppDatabase.instance.quiesce();
     await AppDatabase.instance.resetTestPath();
     await dir.delete(recursive: true);
   });
