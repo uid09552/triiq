@@ -30,7 +30,24 @@ class AppDatabase {
 
   Database? _db;
 
-  Future<Database> get database async => _db ??= await _open();
+  /// An [_open] that has not finished yet: concurrent callers share it, and
+  /// [close] waits for it instead of leaving it to run against a file that
+  /// is being removed.
+  Future<Database>? _opening;
+
+  Future<Database> get database async {
+    final db = _db;
+    if (db != null) return db;
+    return _opening ??= _openAndStore();
+  }
+
+  Future<Database> _openAndStore() async {
+    try {
+      return _db = await _open();
+    } finally {
+      _opening = null;
+    }
+  }
 
   /// Points this database at [path] for the rest of a test, closing any open
   /// handle. Lets tests that go through the shared [instance] (via the
@@ -76,6 +93,14 @@ class AppDatabase {
   /// Releases the underlying handle. Mainly for tests, so a temp database
   /// file can be deleted afterwards.
   Future<void> close() async {
+    final pending = _opening;
+    if (pending != null) {
+      try {
+        await pending;
+      } catch (_) {
+        // The open failed; there is nothing to close.
+      }
+    }
     await _db?.close();
     _db = null;
   }
