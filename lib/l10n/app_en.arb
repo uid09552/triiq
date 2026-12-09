@@ -2610,5 +2610,8 @@
   "todayShowAllSessions": "Show all {count} sessions",
   "@todayShowAllSessions": {"placeholders": {"count": {"type": "int"}}},
   "performanceUpLabel": "More efficient",
-  "performanceDownLabel": "Less efficient"
+  "performanceDownLabel": "Less efficient",
+  "todayIntensityFourWeeks": "Last 4 weeks",
+  "todayIntensityThisWeek": "This week",
+  "todayIntensityNoData": "No zone data yet: needs a watch or power meter"
 }

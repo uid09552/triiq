@@ -2170,5 +2170,8 @@
   "todayIntensityOff": "Zu viel über locker",
   "todayShowAllSessions": "Alle {count} Einheiten zeigen",
   "performanceUpLabel": "Effizienter",
-  "performanceDownLabel": "Weniger effizient"
+  "performanceDownLabel": "Weniger effizient",
+  "todayIntensityFourWeeks": "Letzte 4 Wochen",
+  "todayIntensityThisWeek": "Diese Woche",
+  "todayIntensityNoData": "Noch keine Zonendaten: Uhr oder Powermeter nötig"
 }
