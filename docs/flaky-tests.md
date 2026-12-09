@@ -15,6 +15,8 @@ test outside this list fails, treat it as a real regression.
 | `train_now_today_test` "Undo puts the replaced plan session back" | snackbar missing: fixed real-time wait too short under CI load (now 1.6 s) | this fix |
 | `llm_models_section_test` "chat shows the switch note" | pending 10 s sqflite timer from the chat starter-facts query; test now waits for it | this fix |
 | `activity_detail_insights_test`, `activity_detail_analysis_test`, `extras_screens_test` | finder runs before async loading finished: fixed real-time waits too short under CI load (now 1.2–2 s) | this fix |
+| any widget test that leaves a database read running | "A Timer is still pending even after the widget tree was disposed" (sqflite's 10 s lock-warning timer) | `useTempAppDatabase` switches that warning off (`lockWarningDuration = null`) |
+| any test whose widgets read the shared database | "failed after test completion": `database has already been closed` or `disk I/O error`, a background read outliving the test | `useTempAppDatabase` now calls `AppDatabase.quiesce()` before closing: it waits for the open, runs a barrier read and waits until nothing asked for the handle for 60 ms |
 | Today skeleton | a timer stays pending at teardown | PR #105, #123 |
 
 Date-dependent tests must use the injectable clock (`debugSetClock`, see

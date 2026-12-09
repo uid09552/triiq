@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:sqflite/utils/utils.dart' as sqflite_utils;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:triiq/data/db/app_database.dart';
 
@@ -17,11 +18,18 @@ void useTempAppDatabase() {
   setUp(() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
+    // sqflite starts a 10 s "database is locked" timer per read; a read
+    // still running when a widget test ends leaves it pending and fails the
+    // test ("A Timer is still pending"). Tests don't need the warning.
+    sqflite_utils.lockWarningDuration = null;
     dir = await Directory.systemTemp.createTemp('triiq_test_db');
     await AppDatabase.instance.useTestPath(p.join(dir.path, 'triiq.db'));
   });
 
   tearDown(() async {
+    // A widget's background reads may still be running: let them finish
+    // before the handle is closed and the folder deleted under them.
+    await AppDatabase.instance.quiesce();
     await AppDatabase.instance.resetTestPath();
     await dir.delete(recursive: true);
   });

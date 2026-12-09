@@ -30,7 +30,63 @@ class AppDatabase {
 
   Database? _db;
 
-  Future<Database> get database async => _db ??= await _open();
+  /// An [_open] that has not finished yet, shared by concurrent callers.
+  Future<Database>? _opening;
+
+  /// When a caller last asked for the handle: every repository call starts
+  /// with it, so a stretch without one means no read chain is running.
+  final _lastUse = Stopwatch()..start();
+
+  Future<Database> get database async {
+    _lastUse.reset();
+    final db = _db;
+    if (db != null) return db;
+    return _opening ??= _openAndStore();
+  }
+
+  Future<Database> _openAndStore() async {
+    try {
+      return _db = await _open();
+    } finally {
+      _opening = null;
+    }
+  }
+
+  /// Waits until the handle is open and nothing has asked for it for
+  /// [quiet] (at most [limit]), so a test can close and delete it without
+  /// cutting off a widget's background reads: they would fail with "database
+  /// has already been closed" or a disk I/O error after the test completed.
+  @visibleForTesting
+  Future<void> quiesce({
+    Duration quiet = const Duration(milliseconds: 60),
+    Duration limit = const Duration(seconds: 3),
+  }) async {
+    if (_db == null && _opening == null) return;
+    final deadline = Stopwatch()..start();
+    while (deadline.elapsed < limit) {
+      final pending = _opening;
+      if (pending != null) {
+        try {
+          await pending;
+        } catch (_) {
+          return;
+        }
+        continue;
+      }
+      // A read queued earlier runs before this one: when it returns, what
+      // was already asked of the handle has finished.
+      try {
+        await _db?.rawQuery('SELECT 1');
+      } catch (_) {
+        return;
+      }
+      final idle = _lastUse.elapsed;
+      if (idle >= quiet) return;
+      await Future<void>.delayed(
+        quiet - idle + const Duration(milliseconds: 5),
+      );
+    }
+  }
 
   /// Points this database at [path] for the rest of a test, closing any open
   /// handle. Lets tests that go through the shared [instance] (via the
