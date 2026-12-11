@@ -7475,4 +7475,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get feedSpeedLabel => 'Geschwindigkeit';
+
+  @override
+  String get progressTitle => 'Fortschritt';
+
+  @override
+  String get progressAll => 'Alle';
+
+  @override
+  String get progressElevation => 'Höhenmeter';
+
+  @override
+  String progressLastWeeks(int weeks) {
+    return 'Letzte $weeks Wochen';
+  }
+
+  @override
+  String progressChartSemantics(String range) {
+    return 'Wochenfortschritt, gewählte Woche $range';
+  }
+
+  @override
+  String get todaySectionProgress => 'Fortschritt';
 }

@@ -64,6 +64,7 @@ void main() {
         TodaySection.athlete,
         TodaySection.thisWeek, // weekly targets (first of the merged two)
         TodaySection.weekRibbon, // new: after This week, as by default
+        TodaySection.progress, // new: after the week ribbon, as by default
         TodaySection.hero, // readiness
         TodaySection.attention, // adjustments
         TodaySection.activities,

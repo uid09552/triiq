@@ -7416,4 +7416,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedSpeedLabel => 'Speed';
+
+  @override
+  String get progressTitle => 'Progress';
+
+  @override
+  String get progressAll => 'All';
+
+  @override
+  String get progressElevation => 'Elevation';
+
+  @override
+  String progressLastWeeks(int weeks) {
+    return 'Last $weeks weeks';
+  }
+
+  @override
+  String progressChartSemantics(String range) {
+    return 'Weekly progress, selected week $range';
+  }
+
+  @override
+  String get todaySectionProgress => 'Progress';
 }
