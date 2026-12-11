@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../data/models/local_activity.dart';
 import '../../data/models/local_event.dart';
 import '../../evaluation/session_evaluator.dart' show sportFamily;
+import '../../evaluation/activity_route.dart';
 import '../../l10n/app_localizations.dart';
 import '../../evaluation/compare.dart' show isComparable;
 import '../activities/activity_detail_screen.dart';
@@ -12,6 +13,7 @@ import '../compare/compare_screen.dart';
 import '../activities/planned_workout_actions.dart';
 import '../activities/planned_workout_detail_screen.dart';
 import '../plan/plan_session_sheet.dart';
+import 'activity_feed_tile.dart';
 import 'calendar_day_marker.dart';
 import 'calendar_drag.dart';
 import 'calendar_moves.dart';
@@ -44,7 +46,14 @@ class CalendarDayDetail extends StatelessWidget {
     this.swipeActions = false,
     this.onOpenDay,
     this.onFeel,
+    this.routes,
+    this.showMapTiles = true,
   });
+
+  /// Route source for the activity maps; the cache and Intervals.icu by
+  /// default.
+  final ActivityRouteRepository? routes;
+  final bool showMapTiles;
 
   /// Which planned sessions may be dragged to another day (long-press a
   /// row); without it rows can't be dragged.
@@ -327,9 +336,22 @@ class CalendarDayDetail extends StatelessWidget {
                       l10n.completedStatus,
                       detail(activity.movingTime, activity.trainingLoad),
                     ),
-                    status: PerformanceTrendIcon(
-                      key: ValueKey('trend-${activity.id}'),
+                    body: ActivityFeedTile(
                       activity: activity,
+                      routes: routes,
+                      showTiles: showMapTiles,
+                      title:
+                          activity.name ??
+                          activity.type ??
+                          l10n.activityFallback,
+                      subtitle: withDetail(
+                        l10n.completedStatus,
+                        detail(activity.movingTime, activity.trainingLoad),
+                      ),
+                      status: PerformanceTrendIcon(
+                        key: ValueKey('trend-${activity.id}'),
+                        activity: activity,
+                      ),
                     ),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -453,7 +475,12 @@ class _Row extends StatelessWidget {
     this.swipeId,
     this.onSwipeRight,
     this.swipeRightLabel,
+    this.body,
   });
+
+  /// Replaces the icon / title / subtitle line (a feed-style tile); the
+  /// tap, long-press and swipe behaviour stay the row's.
+  final Widget? body;
 
   /// "Move to…" (a button and a screen-reader action).
   final VoidCallback? onMove;
@@ -566,67 +593,69 @@ class _Row extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          children: [
-            CalendarDayMarker(type: type, color: color, size: 22),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: body != null
+          ? Padding(padding: const EdgeInsets.only(right: 6), child: body)
+          : Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                      height: 1.2,
+                  CalendarDayMarker(type: type, color: color, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w500,
+                            height: 1.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w500,
+                  if (status != null) ...[status!, const SizedBox(width: 8)],
+                  if (onMove != null)
+                    IconButton(
+                      key: ValueKey('move-$swipeId'),
+                      onPressed: onMove,
+                      tooltip: AppLocalizations.of(context)!.calMoveTo,
+                      iconSize: 20,
+                      icon: Icon(
+                        Icons.event_repeat,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  if (onDelete != null)
+                    IconButton(
+                      onPressed: onDelete,
+                      tooltip: deleteTooltip,
+                      iconSize: 20,
+                      icon: Icon(
+                        Icons.delete_outline,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),
             ),
-            if (status != null) ...[status!, const SizedBox(width: 8)],
-            if (onMove != null)
-              IconButton(
-                key: ValueKey('move-$swipeId'),
-                onPressed: onMove,
-                tooltip: AppLocalizations.of(context)!.calMoveTo,
-                iconSize: 20,
-                icon: Icon(
-                  Icons.event_repeat,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            if (onDelete != null)
-              IconButton(
-                onPressed: onDelete,
-                tooltip: deleteTooltip,
-                iconSize: 20,
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            Icon(
-              Icons.chevron_right,
-              size: 20,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

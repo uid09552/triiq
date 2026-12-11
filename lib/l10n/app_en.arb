@@ -2613,5 +2613,7 @@
   "performanceDownLabel": "Less efficient",
   "todayIntensityFourWeeks": "Last 4 weeks",
   "todayIntensityThisWeek": "This week",
-  "todayIntensityNoData": "No zone data yet: needs a watch or power meter"
+  "todayIntensityNoData": "No zone data yet: needs a watch or power meter",
+  "feedPaceLabel": "Pace",
+  "feedSpeedLabel": "Speed"
 }
