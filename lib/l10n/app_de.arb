@@ -2173,5 +2173,7 @@
   "performanceDownLabel": "Weniger effizient",
   "todayIntensityFourWeeks": "Letzte 4 Wochen",
   "todayIntensityThisWeek": "Diese Woche",
-  "todayIntensityNoData": "Noch keine Zonendaten: Uhr oder Powermeter nötig"
+  "todayIntensityNoData": "Noch keine Zonendaten: Uhr oder Powermeter nötig",
+  "feedPaceLabel": "Tempo",
+  "feedSpeedLabel": "Geschwindigkeit"
 }

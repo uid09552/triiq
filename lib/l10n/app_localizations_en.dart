@@ -7410,4 +7410,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get todayIntensityNoData =>
       'No zone data yet: needs a watch or power meter';
+
+  @override
+  String get feedPaceLabel => 'Pace';
+
+  @override
+  String get feedSpeedLabel => 'Speed';
 }

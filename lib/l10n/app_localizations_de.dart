@@ -7469,4 +7469,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get todayIntensityNoData =>
       'Noch keine Zonendaten: Uhr oder Powermeter nötig';
+
+  @override
+  String get feedPaceLabel => 'Tempo';
+
+  @override
+  String get feedSpeedLabel => 'Geschwindigkeit';
 }

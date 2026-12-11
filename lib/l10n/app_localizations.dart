@@ -12014,6 +12014,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No zone data yet: needs a watch or power meter'**
   String get todayIntensityNoData;
+
+  /// No description provided for @feedPaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get feedPaceLabel;
+
+  /// No description provided for @feedSpeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get feedSpeedLabel;
 }
 
 class _AppLocalizationsDelegate
