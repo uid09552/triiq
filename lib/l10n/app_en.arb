@@ -2615,5 +2615,13 @@
   "todayIntensityThisWeek": "This week",
   "todayIntensityNoData": "No zone data yet: needs a watch or power meter",
   "feedPaceLabel": "Pace",
-  "feedSpeedLabel": "Speed"
+  "feedSpeedLabel": "Speed",
+  "progressTitle": "Progress",
+  "progressAll": "All",
+  "progressElevation": "Elevation",
+  "progressLastWeeks": "Last {weeks} weeks",
+  "@progressLastWeeks": {"placeholders": {"weeks": {"type": "int"}}},
+  "progressChartSemantics": "Weekly progress, selected week {range}",
+  "@progressChartSemantics": {"placeholders": {"range": {"type": "String"}}},
+  "todaySectionProgress": "Progress"
 }

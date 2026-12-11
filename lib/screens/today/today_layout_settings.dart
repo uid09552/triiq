@@ -20,6 +20,9 @@ enum TodaySection {
   /// Mon–Sun dots: done / planned / missed / rest.
   weekRibbon,
 
+  /// Weekly distance, elevation and time over 12 weeks.
+  progress,
+
   metrics,
   activities,
   tomorrowsTraining,
@@ -50,6 +53,7 @@ class TodayLayoutSettings extends ChangeNotifier {
     TodaySection.attention,
     TodaySection.thisWeek,
     TodaySection.weekRibbon,
+    TodaySection.progress,
     TodaySection.metrics,
     TodaySection.activities,
     TodaySection.tomorrowsTraining,

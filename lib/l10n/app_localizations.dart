@@ -12026,6 +12026,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speed'**
   String get feedSpeedLabel;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get progressAll;
+
+  /// No description provided for @progressElevation.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation'**
+  String get progressElevation;
+
+  /// No description provided for @progressLastWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {weeks} weeks'**
+  String progressLastWeeks(int weeks);
+
+  /// No description provided for @progressChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly progress, selected week {range}'**
+  String progressChartSemantics(String range);
+
+  /// No description provided for @todaySectionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get todaySectionProgress;
 }
 
 class _AppLocalizationsDelegate

@@ -2175,5 +2175,11 @@
   "todayIntensityThisWeek": "Diese Woche",
   "todayIntensityNoData": "Noch keine Zonendaten: Uhr oder Powermeter nötig",
   "feedPaceLabel": "Tempo",
-  "feedSpeedLabel": "Geschwindigkeit"
+  "feedSpeedLabel": "Geschwindigkeit",
+  "progressTitle": "Fortschritt",
+  "progressAll": "Alle",
+  "progressElevation": "Höhenmeter",
+  "progressLastWeeks": "Letzte {weeks} Wochen",
+  "progressChartSemantics": "Wochenfortschritt, gewählte Woche {range}",
+  "todaySectionProgress": "Fortschritt"
 }

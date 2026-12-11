@@ -7,6 +7,7 @@ String todaySectionLabel(AppLocalizations l10n, TodaySection section) =>
     switch (section) {
       TodaySection.hero => l10n.todaySectionHero,
       TodaySection.weekRibbon => l10n.todaySectionWeekRibbon,
+      TodaySection.progress => l10n.todaySectionProgress,
       TodaySection.attention => l10n.todaySectionAttention,
       TodaySection.thisWeek => l10n.todayThisWeekTitle,
       TodaySection.metrics => l10n.todaySectionMetrics,

@@ -75,6 +75,7 @@ import 'today_hero_card.dart';
 import 'today_layout_settings.dart';
 import 'train_now_screen.dart';
 import 'tss_history_screen.dart';
+import 'progress_card.dart';
 import 'week_ribbon.dart';
 import 'weekly_load_screen.dart';
 import '../../util/clock.dart';
@@ -780,6 +781,10 @@ class _TodayScreenState extends State<TodayScreen> {
           activities: _weekActivities,
           events: _weekEvents,
         ),
+      ],
+      TodaySection.progress => [
+        const SizedBox(height: 12),
+        const ProgressCard(),
       ],
       TodaySection.thisWeek => [
         const SizedBox(height: 12),
