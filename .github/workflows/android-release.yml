@@ -144,7 +144,7 @@ jobs:
       - name: Build APK
         run: |
           for attempt in 1 2 3 4; do
-            if flutter build apk --release \
+            if flutter build apk --release --split-per-abi \
                 --build-name="${{ steps.ver.outputs.name }}" \
                 --build-number="${GITHUB_RUN_NUMBER}"; then
               break
@@ -158,12 +158,23 @@ jobs:
             sleep "$delay"
           done
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk "dist/triiq-${{ steps.ver.outputs.name }}.apk"
+          # One APK per CPU architecture: each holds a single copy of the
+          # Flutter engine and Dart code instead of all three (~60 % smaller
+          # than the universal APK). arm64-v8a is what current phones need.
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" \
+              "dist/triiq-${{ steps.ver.outputs.name }}-$abi.apk"
+          done
+          ls -l dist
 
       # Play requirements: target SDK 36 (fails) and 16 KB page size
       # (warns until the 1 Feb 2027 deadline). See issue #110.
       - name: Check Play requirements
-        run: tool/check_android_release.sh build/app/outputs/flutter-apk/app-release.apk
+        run: |
+          for apk in dist/*.apk; do
+            echo "== $apk"
+            tool/check_android_release.sh "$apk"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
