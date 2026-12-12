@@ -129,7 +129,6 @@ class CalendarDayDetail extends StatelessWidget {
       return '';
     }
 
-    String withDetail(String lead, String d) => d.isEmpty ? lead : '$lead · $d';
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -247,6 +246,7 @@ class CalendarDayDetail extends StatelessWidget {
                   _Row(
                     key: ValueKey('plan-session-${event.planSessionId}'),
                     color: colorScheme.secondary,
+                    markerKind: MarkerKind.triiqPlan,
                     type: event.type,
                     title: plannedWorkoutTitle(l10n, event),
                     subtitle:
@@ -293,12 +293,11 @@ class CalendarDayDetail extends StatelessWidget {
                 ))
                   _Row(
                     color: colorScheme.tertiary,
+                    markerKind: MarkerKind.planned,
                     type: event.type,
                     title: plannedWorkoutTitle(l10n, event),
-                    subtitle: withDetail(
-                      l10n.plannedStatus,
-                      detail(event.plannedTime, event.plannedLoad),
-                    ),
+                    subtitle:
+                        detail(event.plannedTime, event.plannedLoad),
                     status: covered(event)
                         ? Icon(
                             Icons.check_circle,
@@ -332,10 +331,7 @@ class CalendarDayDetail extends StatelessWidget {
                     type: activity.type,
                     title:
                         activity.name ?? activity.type ?? l10n.activityFallback,
-                    subtitle: withDetail(
-                      l10n.completedStatus,
-                      detail(activity.movingTime, activity.trainingLoad),
-                    ),
+                    subtitle: detail(activity.movingTime, activity.trainingLoad),
                     body: ActivityFeedTile(
                       activity: activity,
                       routes: routes,
@@ -344,9 +340,9 @@ class CalendarDayDetail extends StatelessWidget {
                           activity.name ??
                           activity.type ??
                           l10n.activityFallback,
-                      subtitle: withDetail(
-                        l10n.completedStatus,
-                        detail(activity.movingTime, activity.trainingLoad),
+                      subtitle: detail(
+                        activity.movingTime,
+                        activity.trainingLoad,
                       ),
                       status: PerformanceTrendIcon(
                         key: ValueKey('trend-${activity.id}'),
@@ -463,6 +459,7 @@ class _Row extends StatelessWidget {
     required this.type,
     required this.title,
     required this.subtitle,
+    this.markerKind = MarkerKind.completed,
     required this.onTap,
     this.onLongPress,
     this.onDelete,
@@ -502,6 +499,9 @@ class _Row extends StatelessWidget {
   final String? type;
   final String title;
   final String subtitle;
+
+  /// Filled (done) or outlined (planned): the status is the shape, not text.
+  final MarkerKind markerKind;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
@@ -599,7 +599,34 @@ class _Row extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
-                  CalendarDayMarker(type: type, color: color, size: 22),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CalendarDayMarker(
+                        type: type,
+                        color: color,
+                        size: 24,
+                        kind: markerKind,
+                      ),
+                      if (markerKind == MarkerKind.completed)
+                        Positioned(
+                          right: -3,
+                          bottom: -3,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surface,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_circle,
+                              key: const ValueKey('done-badge'),
+                              size: 12,
+                              color: theme.colorScheme.tertiary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

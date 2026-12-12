@@ -517,10 +517,16 @@ class TodayHeroCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: FilledButton.icon(
+                    child: FilledButton.tonalIcon(
                       key: ValueKey('hero-primary-${primary.name}'),
                       onPressed: _primary,
-                      icon: Icon(primaryIcon),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        visualDensity: VisualDensity.compact,
+                        shape: const StadiumBorder(),
+                      ),
+                      icon: Icon(primaryIcon, size: 18),
                       label: Text(
                         primaryLabel,
                         maxLines: 1,

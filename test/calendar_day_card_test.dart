@@ -105,8 +105,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Planned · 90 min · 70 TSS'), findsOneWidget);
-    expect(find.text('Completed · 45 min · 42 TSS'), findsOneWidget);
+    expect(find.text('90 min · 70 TSS'), findsOneWidget);
+    expect(find.text('45 min · 42 TSS'), findsOneWidget);
   });
 
   testWidgets('only completed work: just the TSS, no progress bar', (t) async {
