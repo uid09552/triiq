@@ -34,7 +34,7 @@ void main() {
   });
 
   test('no Colors.white / Colors.black: use DesignColors.onInk / blackInk', () {
-    expect(hits(RegExp(r'Colors\.(white|black)')), isEmpty);
+    expect(hits(RegExp(r'(?<![A-Za-z])Colors\.(white|black)\b')), isEmpty);
   });
 
   test('no decorative gradients (chart area fills are data)', () {
