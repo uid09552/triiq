@@ -33,6 +33,10 @@ void main() {
     expect(hits(RegExp(r'Color\(0x')), isEmpty);
   });
 
+  test('no Colors.white / Colors.black: use DesignColors.onInk / blackInk', () {
+    expect(hits(RegExp(r'Colors\.(white|black)')), isEmpty);
+  });
+
   test('no decorative gradients (chart area fills are data)', () {
     expect(
       hits(

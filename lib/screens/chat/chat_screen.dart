@@ -541,7 +541,7 @@ class _EmptyState extends StatelessWidget {
               decoration: inkDecoration(context, shape: BoxShape.circle),
               child: const Icon(
                 Icons.auto_awesome,
-                color: Colors.white,
+                color: DesignColors.onInk,
                 size: 28,
               ),
             ),
@@ -724,7 +724,7 @@ class _ChatBubble extends StatelessWidget {
             ? colorScheme.onErrorContainer
             : fromUser
             ? colorScheme.onSurfaceVariant
-            : Colors.white,
+            : DesignColors.onInk,
       ),
     );
 

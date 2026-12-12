@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import 'chart_overview.dart';
 import 'chart_theme.dart';
 import 'chart_viewport.dart';
+import '../../theme/design_tokens.dart';
 
 /// One line on a [MetricLineChart]. `null` entries are gaps — a day with no
 /// wellness record is not a zero, and joining across it would draw a slope
@@ -816,7 +817,7 @@ class _LineChartPainter extends CustomPainter {
       Rect.fromLTWH(left, _topPad + 2, w, h),
       const Radius.circular(8),
     );
-    canvas.drawShadow(Path()..addRRect(rect), Colors.black, 3, false);
+    canvas.drawShadow(Path()..addRRect(rect), DesignColors.blackInk, 3, false);
     canvas.drawRRect(rect, Paint()..color = bubbleColor);
     canvas.drawRRect(
       rect,

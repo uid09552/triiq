@@ -16,6 +16,7 @@ import 'activity_picker.dart';
 import 'compare_format.dart';
 import 'compare_route_map.dart';
 import 'compare_table.dart';
+import '../../theme/design_tokens.dart';
 
 /// Two runs or two rides overlaid: one chart per stream on a shared distance
 /// or time axis, both courses on one map, and the headline figures side by
@@ -256,7 +257,7 @@ class _CompareActivitiesTabState extends State<CompareActivitiesTab> {
           child: Text(
             first ? l10n.cmpFirst : l10n.cmpSecond,
             style: const TextStyle(
-              color: Colors.white,
+              color: DesignColors.onInk,
               fontWeight: FontWeight.w700,
             ),
           ),

@@ -82,7 +82,7 @@ class CompareRouteMap extends StatelessWidget {
                 strokeWidth: 6,
                 color: compareColorA,
                 borderStrokeWidth: 1.5,
-                borderColor: Colors.white.withValues(alpha: 0.85),
+                borderColor: DesignColors.onInk.withValues(alpha: 0.85),
               ),
             if (b.isNotEmpty)
               Polyline(points: b, strokeWidth: 3, color: compareColorB),
@@ -129,14 +129,16 @@ class CompareRouteMap extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2.5),
-            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)],
+            border: Border.all(color: DesignColors.onInk, width: 2.5),
+            boxShadow: const [
+              BoxShadow(color: DesignColors.shadowInk, blurRadius: 4),
+            ],
           ),
           child: Center(
             child: Text(
               letter,
               style: const TextStyle(
-                color: Colors.white,
+                color: DesignColors.onInk,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
               ),

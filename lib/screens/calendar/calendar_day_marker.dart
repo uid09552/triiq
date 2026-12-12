@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../activities/activity_icons.dart';
+import '../../theme/design_tokens.dart';
 
 /// A tiny colour-coded icon standing in for one planned or completed
 /// session on a calendar cell — the activity's own icon, shrunk down.
@@ -44,7 +45,7 @@ class CalendarDayMarker extends StatelessWidget {
       child: Icon(
         activityTypeIcon(type),
         size: size * 0.65,
-        color: filled ? Colors.white : color,
+        color: filled ? DesignColors.onInk : color,
       ),
     );
   }

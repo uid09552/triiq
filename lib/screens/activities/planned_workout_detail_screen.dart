@@ -105,12 +105,12 @@ class _PlannedWorkoutDetailScreenState
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
+                    color: DesignColors.onInk.withValues(alpha: 0.18),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     activityTypeIcon(event.type),
-                    color: Colors.white,
+                    color: DesignColors.onInk,
                     size: 28,
                   ),
                 ),
@@ -122,7 +122,7 @@ class _PlannedWorkoutDetailScreenState
                       Text(
                         event.name ?? event.type ?? l10n.plannedSessionFallback,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
+                          color: DesignColors.onInk,
                           fontWeight: FontWeight.w700,
                         ),
                         maxLines: 2,
@@ -135,7 +135,7 @@ class _PlannedWorkoutDetailScreenState
                           if (event.type != null) event.type!,
                         ].join(' · '),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: DesignColors.onInk.withValues(alpha: 0.9),
                         ),
                       ),
                     ],
