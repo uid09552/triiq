@@ -9,6 +9,7 @@ import '../../widgets/stat_tile.dart';
 import '../plan/plan_session_sheet.dart' show openChangeTraining;
 import 'activity_detail_screen.dart';
 import 'activity_icons.dart';
+import 'planned_session_insights.dart';
 import 'planned_workout_actions.dart';
 import 'session_analysis.dart';
 import 'year_sport_widgets.dart';
@@ -161,6 +162,11 @@ class _PlannedWorkoutDetailScreenState
               children: tiles,
             ),
           ],
+          if (plannedIntensityCard(l10n, event) case final card?) ...[
+            const SizedBox(height: 16),
+            card,
+          ],
+          if (event.isTraining) PlannedGoalContribution(event: event),
           PlannedActualCard(
             event: event,
             activities: widget.activities,
