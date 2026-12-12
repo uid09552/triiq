@@ -2623,5 +2623,11 @@
   "@progressLastWeeks": {"placeholders": {"weeks": {"type": "int"}}},
   "progressChartSemantics": "Weekly progress, selected week {range}",
   "@progressChartSemantics": {"placeholders": {"range": {"type": "String"}}},
-  "todaySectionProgress": "Progress"
+  "todaySectionProgress": "Progress",
+  "plannedIntensityTitle": "Intensity",
+  "plannedGoalsTitle": "Contribution to your goals",
+  "goalWeekLabel": "This week",
+  "goalYearLabel": "This year",
+  "goalWithSession": "{percent}% of the goal with this session",
+  "@goalWithSession": {"placeholders": {"percent": {"type": "int"}}}
 }

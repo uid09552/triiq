@@ -12062,6 +12062,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Progress'**
   String get todaySectionProgress;
+
+  /// No description provided for @plannedIntensityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intensity'**
+  String get plannedIntensityTitle;
+
+  /// No description provided for @plannedGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution to your goals'**
+  String get plannedGoalsTitle;
+
+  /// No description provided for @goalWeekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get goalWeekLabel;
+
+  /// No description provided for @goalYearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get goalYearLabel;
+
+  /// No description provided for @goalWithSession.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the goal with this session'**
+  String goalWithSession(int percent);
 }
 
 class _AppLocalizationsDelegate

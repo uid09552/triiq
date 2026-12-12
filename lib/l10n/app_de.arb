@@ -2181,5 +2181,11 @@
   "progressElevation": "Höhenmeter",
   "progressLastWeeks": "Letzte {weeks} Wochen",
   "progressChartSemantics": "Wochenfortschritt, gewählte Woche {range}",
-  "todaySectionProgress": "Fortschritt"
+  "todaySectionProgress": "Fortschritt",
+  "plannedIntensityTitle": "Intensität",
+  "plannedGoalsTitle": "Beitrag zu deinen Zielen",
+  "goalWeekLabel": "Diese Woche",
+  "goalYearLabel": "Dieses Jahr",
+  "goalWithSession": "{percent}% des Ziels mit dieser Einheit",
+  "@goalWithSession": {"placeholders": {"percent": {"type": "int"}}}
 }

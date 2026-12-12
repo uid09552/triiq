@@ -7497,4 +7497,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todaySectionProgress => 'Fortschritt';
+
+  @override
+  String get plannedIntensityTitle => 'Intensität';
+
+  @override
+  String get plannedGoalsTitle => 'Beitrag zu deinen Zielen';
+
+  @override
+  String get goalWeekLabel => 'Diese Woche';
+
+  @override
+  String get goalYearLabel => 'Dieses Jahr';
+
+  @override
+  String goalWithSession(int percent) {
+    return '$percent% des Ziels mit dieser Einheit';
+  }
 }
