@@ -4,7 +4,9 @@
 
 === "Android"
 
-    Download the latest `triiq-<version>.apk` from the
+    Download the latest `triiq-<version>-arm64-v8a.apk` (any phone from the
+    last ~8 years; `armeabi-v7a` for older 32-bit phones, `x86_64` for
+    emulators) from the
     [Releases page](https://github.com/uid09552/triiq/releases) and open it
     on your phone (allow installing from your browser or file manager when
     Android asks). Every merge to `main` publishes a release candidate
