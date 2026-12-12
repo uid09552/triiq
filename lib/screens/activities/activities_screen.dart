@@ -68,18 +68,35 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     super.dispose();
   }
 
+  static const _firstPage = 100;
+  static const _nextPage = 500;
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final activities = await _repository.getAll();
+      // First page at once so the list paints quickly; the rest of the
+      // history streams in behind it in pages (filters and search then
+      // cover everything loaded so far, and all of it once finished).
+      var loaded = await _repository.getPage(limit: _firstPage);
       if (!mounted) return;
       setState(() {
-        _activities = activities;
+        _activities = loaded;
         _loading = false;
       });
+      while (loaded.length >= _firstPage) {
+        final next = await _repository.getPage(
+          limit: _nextPage,
+          offset: loaded.length,
+        );
+        if (!mounted) return;
+        if (next.isEmpty) break;
+        loaded = [...loaded, ...next];
+        setState(() => _activities = loaded);
+        if (next.length < _nextPage) break;
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {

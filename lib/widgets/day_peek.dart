@@ -14,6 +14,7 @@ import '../screens/today/readiness_card.dart'
     show readinessColor, readinessLevelLabel;
 import '../util/dates.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// Reads what a day holds from the local cache — never the network — for a
 /// [DayPeek]. Planned items come from [PlannedItemsRepository], the same
@@ -54,7 +55,8 @@ class DayPeekSource {
       final days = await ReadinessService(clock: _clock).loadDays(day, day);
       final r = days.isEmpty ? null : days.first;
       return r != null && r.dataState == ReadinessDataState.complete ? r : null;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('day_peek', caughtError, caughtStack);
       return null;
     }
   }

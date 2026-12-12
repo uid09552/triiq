@@ -9,6 +9,7 @@ import '../../evaluation/fatigue_warning_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/ask_trainer.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// One line per firing signal, e.g. "HRV below your normal on 4 of the last
 /// 5 days".
@@ -115,7 +116,8 @@ Future<FatigueWarning?> loadVisibleFatigueWarning({
       w.level,
     );
     return hidden ? null : w;
-  } catch (_) {
+  } catch (caughtError, caughtStack) {
+    logCaught('fatigue_warning_card', caughtError, caughtStack);
     // Optional card: Today works without it.
     return null;
   }

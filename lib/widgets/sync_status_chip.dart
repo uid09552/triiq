@@ -9,6 +9,7 @@ import '../data/sync/auto_sync_service.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/sync/sync_screen.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// How long ago a sync was, in the units a glance wants: "just now", minutes,
 /// hours, days.
@@ -155,7 +156,8 @@ class _SyncStatusChipState extends State<SyncStatusChip> {
       final times = [?a?.lastSyncedAt, ?w?.lastSyncedAt]
         ..sort((x, y) => y.compareTo(x));
       if (mounted) setState(() => _lastSyncedAt = times.firstOrNull);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('sync_status_chip', caughtError, caughtStack);
       // The chip is a hint; a cache that can't be read just shows no time.
     }
   }

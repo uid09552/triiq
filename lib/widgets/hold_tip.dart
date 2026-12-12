@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../diagnostics/error_log.dart';
 
 /// Whether the one-time "hold to preview" tip has been dismissed. Plain
 /// `shared_preferences`, same pattern as the other small stores.
@@ -19,7 +20,8 @@ class HoldTipStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(dismissedKey) ?? false;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('hold_tip', caughtError, caughtStack);
       return false;
     }
   }
@@ -28,7 +30,8 @@ class HoldTipStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(dismissedKey, true);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('hold_tip', caughtError, caughtStack);
       // A tip is a convenience: it just shows once more.
     }
   }

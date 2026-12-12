@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// One standing preference the trainer remembers, e.g. "No hard sessions on
 /// Fridays".
@@ -170,7 +171,8 @@ class AgentMemoryStore extends ChangeNotifier {
     try {
       return (await SharedPreferences.getInstance()).getBool(enabledKey) ??
           true;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('agent_memory', caughtError, caughtStack);
       return true;
     }
   }
@@ -220,7 +222,8 @@ class TrainerStyle extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       return TrainerTone.values.asNameMap()[prefs.getString(toneKey)] ??
           TrainerTone.balanced;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('agent_memory', caughtError, caughtStack);
       return TrainerTone.balanced;
     }
   }
@@ -230,7 +233,8 @@ class TrainerStyle extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       return CheckInCadence.values.asNameMap()[prefs.getString(cadenceKey)] ??
           CheckInCadence.onRequest;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('agent_memory', caughtError, caughtStack);
       return CheckInCadence.onRequest;
     }
   }

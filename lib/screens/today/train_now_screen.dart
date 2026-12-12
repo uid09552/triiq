@@ -31,6 +31,7 @@ import 'planned_session_card.dart';
 import 'strength_target_chips.dart';
 import '../../agent/ai_label.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 enum _Intensity { recovery, endurance, intervals }
 
@@ -517,7 +518,8 @@ class _TrainNowScreenState extends State<TrainNowScreen> {
           await _syncService.syncTodayWindow();
         }
         AutoSyncService.instance.notifyCacheChanged();
-      } catch (_) {
+      } catch (caughtError, caughtStack) {
+        logCaught('train_now_screen', caughtError, caughtStack);
         // The workout is on Intervals.icu either way; the cache catches up
         // on the next sync.
       }

@@ -43,6 +43,7 @@ class ErrorLog {
       await dir.create(recursive: true);
       return _directory = dir;
     } catch (_) {
+      // expected: the log must never throw
       return null;
     }
   }
@@ -72,7 +73,7 @@ class ErrorLog {
       debugPrint(line);
       _tail = _tail.then((_) => _append(line)).catchError((Object _) {});
     } catch (_) {
-      // Logging must never be the thing that fails.
+      // expected: logging must never be the thing that fails.
     }
   }
 

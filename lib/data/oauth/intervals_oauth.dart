@@ -350,6 +350,7 @@ class IntervalsOAuth {
       try {
         body = jsonDecode(body);
       } catch (_) {
+        // expected: not JSON
         body = null;
       }
     }
@@ -374,6 +375,7 @@ class IntervalsOAuth {
       try {
         body = jsonDecode(text);
       } catch (_) {
+        // expected: not JSON
         if (text.isEmpty) return '';
         return ': ${text.length > 120 ? text.substring(0, 120) : text}';
       }

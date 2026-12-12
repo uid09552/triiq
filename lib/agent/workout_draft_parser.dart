@@ -136,6 +136,7 @@ Map<String, dynamic>? _extractObject(String reply) {
           final decoded = jsonDecode(reply.substring(start, i + 1));
           return decoded is Map<String, dynamic> ? decoded : null;
         } catch (_) {
+          // expected: not JSON
           return null;
         }
       }

@@ -16,6 +16,7 @@ import 'system_prompt.dart';
 import 'usage.dart';
 import 'tools/training_data_tools.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// Something the agent did while answering, streamed to the UI as it
 /// happens so a multi-step answer doesn't look like a hang.
@@ -397,7 +398,8 @@ class TrainingAgent {
         ...?(json['proposal_ids'] as List?),
       ].whereType<String>();
       return [for (final id in ids) ?_proposals[id]];
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('training_agent', caughtError, caughtStack);
       return const [];
     }
   }
@@ -410,7 +412,8 @@ class TrainingAgent {
       if (json is! Map) return null;
       final id = json['navigation_id'];
       return id is String ? id : null;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('training_agent', caughtError, caughtStack);
       return null;
     }
   }

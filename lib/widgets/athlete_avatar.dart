@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/intervals_session.dart';
+import '../theme/design_tokens.dart';
 
 /// The athlete's Intervals.icu profile picture, falling back to a
 /// gradient-filled initial (or a person icon when there's no name yet).
@@ -40,7 +41,7 @@ class AthleteAvatar extends StatelessWidget {
             shape: BoxShape.circle,
             color: onSurface
                 ? colorScheme.primaryContainer
-                : Colors.white.withValues(alpha: 0.2),
+                : DesignColors.onInk.withValues(alpha: 0.2),
           ),
           child: url != null
               ? Image.network(
@@ -60,7 +61,7 @@ class AthleteAvatar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final foreground = onSurface
         ? colorScheme.onPrimaryContainer
-        : Colors.white;
+        : DesignColors.onInk;
     if (initial == null) {
       return Icon(Icons.person, size: size * 0.5, color: foreground);
     }

@@ -18,6 +18,7 @@ import '../screens/settings/weekly_targets_settings.dart';
 import '../screens/settings/year_goals_settings.dart';
 import 'onboarding_settings.dart';
 import 'setup_checks.dart';
+import '../diagnostics/error_log.dart';
 
 /// First-run flow, and the guided setup in Settings: welcome, connect
 /// Intervals.icu (and sync this month), sync more history, sports and weekly
@@ -272,7 +273,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _synced = count;
         _sync = _Sync.synced;
       });
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('onboarding_screen', caughtError, caughtStack);
       if (mounted) setState(() => _sync = _Sync.failed);
     }
   }
@@ -304,7 +306,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               for (final s in _sports)
                 {'swim': 'Swim', 'ride': 'Ride', 'run': 'Run'}[s] ?? s,
             ]);
-      } catch (_) {}
+      } catch (caughtError, caughtStack) {
+        logCaught('onboarding_screen', caughtError, caughtStack);
+      }
       if (!mounted) return;
       setState(() {
         _dataResult = result;

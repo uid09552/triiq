@@ -16,6 +16,8 @@ import 'activity_picker.dart';
 import 'compare_format.dart';
 import 'compare_route_map.dart';
 import 'compare_table.dart';
+import '../../theme/design_tokens.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Two runs or two rides overlaid: one chart per stream on a shared distance
 /// or time axis, both courses on one map, and the headline figures side by
@@ -82,11 +84,15 @@ class _CompareActivitiesTabState extends State<CompareActivitiesTab> {
     ActivityRoute? route;
     try {
       streams = await widget.streams.loadForCompare(a.id);
-    } catch (_) {}
+    } catch (caughtError, caughtStack) {
+      logCaught('compare_activities_tab', caughtError, caughtStack);
+    }
     if (hasRouteMap(a)) {
       try {
         route = await widget.routes.load(a.id);
-      } catch (_) {}
+      } catch (caughtError, caughtStack) {
+        logCaught('compare_activities_tab', caughtError, caughtStack);
+      }
     }
     return _Loaded(streams: streams, route: route);
   }
@@ -256,7 +262,7 @@ class _CompareActivitiesTabState extends State<CompareActivitiesTab> {
           child: Text(
             first ? l10n.cmpFirst : l10n.cmpSecond,
             style: const TextStyle(
-              color: Colors.white,
+              color: DesignColors.onInk,
               fontWeight: FontWeight.w700,
             ),
           ),

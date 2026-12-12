@@ -60,7 +60,7 @@ class _PickerSheet extends StatelessWidget {
             ),
             Expanded(
               child: FutureBuilder<List<LocalActivity>>(
-                future: repository.getAll(),
+                future: repository.getPage(limit: 1000),
                 builder: (context, snap) {
                   if (!snap.hasData) {
                     return const Center(child: CircularProgressIndicator());

@@ -39,6 +39,7 @@ import 'app_feature_tools.dart';
 import 'plan_assistant_tools.dart';
 import 'season_tools.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// The tools the training agent can call.
 ///
@@ -1226,14 +1227,16 @@ class TrainingDataTools {
       )) {
         all.add(_attributed('Training reference', section));
       }
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('training_data_tools', caughtError, caughtStack);
       // No bundled reference installed — imported documents may cover it.
     }
     try {
       for (final match in await _knowledgeLibrary.enabledSections()) {
         all.add(_attributed(match.document, match.section));
       }
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('training_data_tools', caughtError, caughtStack);
       // e.g. web: no local SQLite — bundled reference only.
     }
 

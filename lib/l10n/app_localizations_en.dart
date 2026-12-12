@@ -7455,4 +7455,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String goalWithSession(int percent) {
     return '$percent% of the goal with this session';
   }
+
+  @override
+  String goalWeekPlanned(String planned, String goal) {
+    return 'All planned this week: $planned of $goal';
+  }
 }

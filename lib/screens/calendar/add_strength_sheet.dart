@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../plan/bodyweight_strength.dart';
 import '../today/strength_target_chips.dart';
 import '../today/train_now_screen.dart';
+import '../../diagnostics/error_log.dart';
 
 /// What the sheet hands back: put the default session on the calendar, or
 /// let the trainer write one.
@@ -95,7 +96,8 @@ Future<void> showAddStrengthSheet(
             .createPlannedWorkout(draft);
         try {
           await (afterCreate ?? _resync)(day);
-        } catch (_) {
+        } catch (caughtError, caughtStack) {
+          logCaught('add_strength_sheet', caughtError, caughtStack);
           // It is on Intervals.icu either way; the next sync brings it in.
         }
         messenger.showSnackBar(

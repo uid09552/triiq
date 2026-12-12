@@ -11,6 +11,7 @@ import '../../util/clock.dart';
 import '../../util/dates.dart';
 import '../../widgets/section_card.dart';
 import '../activities/activity_icons.dart';
+import '../../diagnostics/error_log.dart';
 
 /// One calendar week (Monday start) of training, for the progress chart.
 class WeekProgress {
@@ -120,7 +121,8 @@ class _ProgressCardState extends State<ProgressCard> {
         isoDate(today),
       );
       if (mounted) setState(() => _activities = rows);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('progress_card', caughtError, caughtStack);
       if (mounted) setState(() => _activities = const []);
     }
   }

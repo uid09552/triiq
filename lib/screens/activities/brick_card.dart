@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../season/brick_analysis.dart';
 import '../../widgets/section_card.dart';
 import '../season/season_format.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Loads what the brick card needs: the same-day activities and, for the
 /// second leg of a bike→run, its streams (cached after the first look).
@@ -29,7 +30,8 @@ class BrickLoader {
     if (brick.kind == BrickKind.bikeRun) {
       try {
         streams = await _streams.load(brick.second.id);
-      } catch (_) {
+      } catch (caughtError, caughtStack) {
+        logCaught('brick_card', caughtError, caughtStack);
         // Offline or not available: judge the transition only.
       }
     }

@@ -17,6 +17,7 @@ import '../../widgets/skeleton.dart';
 import '../activities/session_analysis.dart';
 import '../../widgets/status_message.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// A week against its plan: per-day planned and done, compliance, the 80/20
 /// split, load against recent weeks and the fitness change — all from the
@@ -143,7 +144,8 @@ class _WeeklyReviewScreenState extends State<WeeklyReviewScreen> {
             },
             cancelOnError: true,
           );
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('weekly_review_screen', caughtError, caughtStack);
       setState(() => _noteBusy = false);
     }
   }

@@ -9,6 +9,7 @@ import '../../evaluation/session_evaluator.dart' show sportFamily;
 import '../../l10n/app_localizations.dart';
 import '../../widgets/osm_layers.dart';
 import '../../widgets/section_card.dart';
+import '../../theme/design_tokens.dart';
 
 /// Whether the activity can have a GPS track worth a map: outdoor running
 /// and cycling. Indoor rides (trainer, virtual) and other sports are left
@@ -74,7 +75,7 @@ class RouteMap extends StatelessWidget {
               strokeWidth: 4,
               color: scheme.primary,
               borderStrokeWidth: 1.5,
-              borderColor: Colors.white.withValues(alpha: 0.85),
+              borderColor: DesignColors.onInk.withValues(alpha: 0.85),
             ),
           ],
         ),
@@ -101,9 +102,12 @@ class RouteMap extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: scheme.tertiary,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
+                        border: Border.all(color: DesignColors.onInk, width: 3),
                         boxShadow: const [
-                          BoxShadow(color: Colors.black38, blurRadius: 4),
+                          BoxShadow(
+                            color: DesignColors.shadowInk,
+                            blurRadius: 4,
+                          ),
                         ],
                       ),
                     ),
@@ -125,7 +129,7 @@ class RouteMap extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
+        border: Border.all(color: DesignColors.onInk, width: 2),
       ),
     ),
   );

@@ -4,6 +4,7 @@ import '../../data/models/local_activity.dart';
 import '../../data/repositories/activities_repository.dart';
 import '../../evaluation/performance_trend.dart';
 import '../../l10n/app_localizations.dart';
+import '../../diagnostics/error_log.dart';
 
 /// A small trending-up/down icon for a completed activity: efficiency
 /// better or worse than the athlete's recent norm for that sport. Renders
@@ -43,7 +44,8 @@ class _PerformanceTrendIconState extends State<PerformanceTrendIcon> {
         widget.activity.date,
       );
       return performanceTrend(widget.activity, history);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('performance_trend_icon', caughtError, caughtStack);
       return null;
     }
   }

@@ -11,6 +11,7 @@ import '../../theme_controller.dart';
 import '../../widgets/section_card.dart';
 import '../settings/privacy_screen.dart';
 import 'sbom_screen.dart';
+import '../../diagnostics/error_log.dart';
 
 /// More → Info: which version is running, where the project lives, the
 /// open-source licenses and the software bill of materials (SBOM) — and a
@@ -52,7 +53,9 @@ class _InfoScreenState extends State<InfoScreen> {
     var ok = false;
     try {
       ok = await (widget.openUrl ?? (u) => launchUrl(u))(url);
-    } catch (_) {}
+    } catch (caughtError, caughtStack) {
+      logCaught('info_screen', caughtError, caughtStack);
+    }
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.infoLinkFailed(url.toString()))),

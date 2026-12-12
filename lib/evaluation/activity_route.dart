@@ -155,6 +155,7 @@ class ActivityRouteRepository {
     try {
       route = await _fetch(activityId);
     } catch (_) {
+      // expected: offline, rethrown below
       if (hit != null) return hit; // offline: the old track still draws
       rethrow;
     }

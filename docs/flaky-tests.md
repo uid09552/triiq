@@ -21,3 +21,10 @@ test outside this list fails, treat it as a real regression.
 
 Date-dependent tests must use the injectable clock (`debugSetClock`, see
 `lib/util/clock.dart`) instead of `DateTime.now()`.
+
+## Diagnosing a hung shard
+
+Each CI attempt writes a JSON report (`report-<n>.json`). When an attempt
+fails or hangs, `tool/ci_hang_report.py` prints the tests that started but
+never finished, and the reports are uploaded as the `test-report-shard-<n>`
+artifact. Add the culprit to the table above with a link to the fix.

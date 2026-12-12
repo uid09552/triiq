@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// How often the closed-app background sync runs (Android, WorkManager).
 /// [nightly] is the original behaviour and the default.
@@ -84,7 +85,8 @@ class SyncSettings extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(_copyEventsKey) ?? true;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('sync_settings', caughtError, caughtStack);
       return true;
     }
   }

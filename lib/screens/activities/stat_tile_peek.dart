@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../evaluation/session_streams.dart';
 import '../../l10n/app_localizations.dart';
 import 'activity_icons.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Which stream an activity tile's peek is drawn from.
 enum StatStream { heartrate, power, speed }
@@ -165,7 +166,8 @@ class _StatTilePeekState extends State<StatTilePeek> {
     try {
       return await widget.streams.cached(widget.activityId) ??
           await widget.streams.load(widget.activityId);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('stat_tile_peek', caughtError, caughtStack);
       return null;
     }
   }

@@ -9,6 +9,7 @@ import '../plan/plan_adaptation.dart';
 import '../plan/proposal_safety.dart';
 import '../plan/plan_models.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// Where a proposal is in its life. Only [pending] and [failed] can still
 /// be applied.
@@ -280,7 +281,8 @@ PlanProposal? proposalFromJson(Object? json) {
         ? ProposalState.pending
         : state;
     return proposal;
-  } catch (_) {
+  } catch (caughtError, caughtStack) {
+    logCaught('plan_proposals', caughtError, caughtStack);
     return null;
   }
 }

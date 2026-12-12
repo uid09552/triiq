@@ -27,6 +27,7 @@ import '../activities/activities_screen.dart';
 import '../activities/activity_icons.dart';
 import 'insights_grid.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Training-load trends and volume, all of it read from the local cache:
 /// the CTL/ATL curve over the chosen window, completed-vs-planned load per
@@ -93,7 +94,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       // no-ops when disconnected or within
       // `SyncService.refreshMinGap` of the last one.
       await _syncService.refreshMonthWindow();
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('statistics_screen', caughtError, caughtStack);
       // Reading the cache is still worth doing when the network isn't
       // there; the Sync screen is where sync errors belong.
     }

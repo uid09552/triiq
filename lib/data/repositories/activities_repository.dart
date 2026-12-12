@@ -53,6 +53,22 @@ class ActivitiesRepository {
     return rows.map(LocalActivity.fromMap).toList();
   }
 
+  /// One page of cached activities, most recent first. [offset] counts rows
+  /// already shown.
+  Future<List<LocalActivity>> getPage({
+    required int limit,
+    int offset = 0,
+  }) async {
+    final db = await _database.database;
+    final rows = await db.query(
+      'activities',
+      orderBy: 'date DESC, id DESC',
+      limit: limit,
+      offset: offset,
+    );
+    return rows.map(LocalActivity.fromMap).toList();
+  }
+
   Future<List<LocalActivity>> getRange(String oldest, String newest) async {
     final db = await _database.database;
     final rows = await db.query(

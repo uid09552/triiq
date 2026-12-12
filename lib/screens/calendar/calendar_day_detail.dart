@@ -24,6 +24,7 @@ import '../events/event_editor_screen.dart';
 import '../events/event_labels.dart';
 import 'performance_trend_icon.dart';
 import '../../util/clock.dart';
+import '../../theme/design_tokens.dart';
 
 /// Planned and completed sessions for one selected day, colour-coded the
 /// same way as the grid/list markers and tappable through to full detail.
@@ -128,7 +129,6 @@ class CalendarDayDetail extends StatelessWidget {
       if (tss != null) return '$tss TSS';
       return '';
     }
-
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -296,8 +296,7 @@ class CalendarDayDetail extends StatelessWidget {
                     markerKind: MarkerKind.planned,
                     type: event.type,
                     title: plannedWorkoutTitle(l10n, event),
-                    subtitle:
-                        detail(event.plannedTime, event.plannedLoad),
+                    subtitle: detail(event.plannedTime, event.plannedLoad),
                     status: covered(event)
                         ? Icon(
                             Icons.check_circle,
@@ -331,7 +330,10 @@ class CalendarDayDetail extends StatelessWidget {
                     type: activity.type,
                     title:
                         activity.name ?? activity.type ?? l10n.activityFallback,
-                    subtitle: detail(activity.movingTime, activity.trainingLoad),
+                    subtitle: detail(
+                      activity.movingTime,
+                      activity.trainingLoad,
+                    ),
                     body: ActivityFeedTile(
                       activity: activity,
                       routes: routes,
@@ -531,12 +533,12 @@ class _Row extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: Colors.white, size: 20),
+                Icon(icon, color: DesignColors.onInk, size: 20),
                 const SizedBox(width: 6),
                 Text(
                   label,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: DesignColors.onInk,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

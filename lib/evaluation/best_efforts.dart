@@ -189,6 +189,7 @@ class BestEffortsRepository {
       }, conflictAlgorithm: ConflictAlgorithm.replace);
       return sessions;
     } catch (_) {
+      // expected: offline, rethrown below
       if (cached != null) return cached; // offline: the last copy still draws
       rethrow;
     }

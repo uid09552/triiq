@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import '../theme/design_tokens.dart';
 
 /// Press and hold [child] to peek: [preview] appears in a floating card
 /// over a dimmed screen, and goes away again the moment the press ends —
@@ -95,7 +96,9 @@ class _HoldPreviewState extends State<HoldPreview> {
       children: [
         Positioned.fill(
           child: IgnorePointer(
-            child: ColoredBox(color: Colors.black.withValues(alpha: 0.32)),
+            child: ColoredBox(
+              color: DesignColors.blackInk.withValues(alpha: 0.32),
+            ),
           ),
         ),
         Positioned(

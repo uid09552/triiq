@@ -17,6 +17,7 @@ import '../activities/activity_icons.dart';
 import '../calendar/performance_trend_icon.dart';
 import 'readiness_card.dart';
 import '../season/life_mode_sheet.dart';
+import '../../theme/design_tokens.dart';
 
 /// The one thing the hero card's main button does, chosen from the day.
 enum HeroAction {
@@ -787,14 +788,14 @@ class _SessionRow extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: Colors.white, size: 20),
+              Icon(icon, color: DesignColors.onInk, size: 20),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: DesignColors.onInk,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

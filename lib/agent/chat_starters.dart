@@ -5,6 +5,7 @@ import '../data/repositories/activities_repository.dart';
 import '../data/repositories/events_repository.dart';
 import '../data/repositories/wellness_repository.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// What the empty chat can say about the athlete's right now.
 class StarterFacts {
@@ -73,7 +74,8 @@ Future<StarterFacts> loadStarterFacts({
       missedDate: missedSessionDate(today, e, a),
       form: formOf(latest),
     );
-  } catch (_) {
+  } catch (caughtError, caughtStack) {
+    logCaught('chat_starters', caughtError, caughtStack);
     return const StarterFacts();
   }
 }
