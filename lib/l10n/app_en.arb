@@ -2629,5 +2629,7 @@
   "goalWeekLabel": "This week",
   "goalYearLabel": "This year",
   "goalWithSession": "{percent}% of the goal with this session",
-  "@goalWithSession": {"placeholders": {"percent": {"type": "int"}}}
+  "@goalWithSession": {"placeholders": {"percent": {"type": "int"}}},
+  "goalWeekPlanned": "All planned this week: {planned} of {goal}",
+  "@goalWeekPlanned": {"placeholders": {"planned": {"type": "String"}, "goal": {"type": "String"}}}
 }

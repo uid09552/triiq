@@ -6,6 +6,7 @@ import '../client/intervalls/intervalls_client.dart';
 import '../data/db/app_database.dart';
 import '../data/intervals_session.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// One interval Intervals.icu detected in an activity, by sample index.
 class SessionInterval {
@@ -204,6 +205,7 @@ class ActivityStreamsRepository {
     try {
       fresh = await _fetch(activityId);
     } catch (_) {
+      // expected: offline, rethrown below
       if (hit != null) return hit;
       rethrow;
     }
@@ -233,7 +235,8 @@ class ActivityStreamsRepository {
     IntervalsDTO? intervals;
     try {
       intervals = (await api.getIntervals(id: activityId)).data;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('session_streams', caughtError, caughtStack);
       // Intervals are a bonus on top of the curves; a failure here should
       // not hide the chart.
     }

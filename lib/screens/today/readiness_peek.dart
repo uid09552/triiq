@@ -10,6 +10,7 @@ import '../../widgets/charts/line_chart.dart';
 import '../../widgets/peek_parts.dart';
 import 'readiness_card.dart';
 import 'readiness_format.dart';
+import '../../theme/design_tokens.dart';
 
 /// The card shown while a pill on the readiness tile is held: what the
 /// signal is, how it is rated, its last weeks as a small chart against the
@@ -109,7 +110,7 @@ class ReadinessPeek extends StatelessWidget {
                     color: scheme.brightness == Brightness.dark
                         ? ratingColor
                         : Color.alphaBlend(
-                            Colors.black.withValues(alpha: 0.3),
+                            DesignColors.blackInk.withValues(alpha: 0.3),
                             ratingColor,
                           ),
                   ),

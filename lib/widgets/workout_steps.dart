@@ -286,7 +286,9 @@ class WorkoutDescription extends StatelessWidget {
                             color: scheme.brightness == Brightness.dark
                                 ? color
                                 : Color.alphaBlend(
-                                    Colors.black.withValues(alpha: 0.35),
+                                    DesignColors.blackInk.withValues(
+                                      alpha: 0.35,
+                                    ),
                                     color,
                                   ),
                           ),

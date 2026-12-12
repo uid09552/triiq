@@ -28,6 +28,15 @@ abstract final class DesignColors {
   /// Flat dark surface for headers and avatars that carry white text (the
   /// former indigo→amber gradients). Same in both modes, bordered in dark.
   static const ink = Color(0xFF111114);
+
+  /// Content on [ink] and on map overlays: white in both themes.
+  static const onInk = Color(0xFFFFFFFF);
+
+  /// Pure black for scrims and shadows (never for text).
+  static const blackInk = Color(0xFF000000);
+
+  /// Soft drop shadow under map markers (black at 38 %).
+  static const shadowInk = Color(0x61000000);
   static const inkDark = Color(0xFF26262C);
 
   // Dark, derived.

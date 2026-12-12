@@ -61,9 +61,19 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             if timeout --signal=KILL 7m flutter test --timeout 120s \
+                --file-reporter json:report-$attempt.json \
                 --total-shards 4 --shard-index $((${{ matrix.shard }} - 1)); then
               exit 0
             fi
             echo "::warning::flutter test attempt $attempt failed or hung"
+            # Which test never finished? (see docs/flaky-tests.md)
+            python3 tool/ci_hang_report.py report-$attempt.json || true
           done
           exit 1
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-shard-${{ matrix.shard }}
+          path: report-*.json
+          retention-days: 7

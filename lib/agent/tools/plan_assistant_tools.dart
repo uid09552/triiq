@@ -8,6 +8,7 @@ import '../../plan/plan_service.dart';
 import '../../util/dates.dart';
 import '../plan_proposals.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// The agent's view of the training plan and the proposals it may make on
 /// it. Every number comes from the plan engine and the cache; nothing here
@@ -403,7 +404,8 @@ class PlanAssistantTools {
       final List<LocalEvent> found = await (events ?? EventsRepository())
           .getRange(isoDate(from), isoDate(day));
       return currentHealthIssue(found, day);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('plan_assistant_tools', caughtError, caughtStack);
       return null;
     }
   }

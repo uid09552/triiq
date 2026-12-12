@@ -13,6 +13,7 @@ import '../../widgets/chart_options.dart';
 import '../../widgets/charts/stream_chart.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/status_message.dart';
+import '../../diagnostics/error_log.dart';
 
 String _clock(int seconds) {
   final h = seconds ~/ 3600;
@@ -335,7 +336,8 @@ class _SessionEvaluationCardState extends State<SessionEvaluationCard> {
     List<LocalEvent> planned;
     try {
       planned = await widget.plannedItems.getByDate(widget.activity.date);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('session_analysis', caughtError, caughtStack);
       planned = const [];
     }
     return const SessionEvaluator().evaluate(

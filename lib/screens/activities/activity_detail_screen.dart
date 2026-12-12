@@ -802,13 +802,13 @@ class _Header extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: DesignColors.onInk.withValues(alpha: 0.12),
               shape: BoxShape.circle,
               border: Border.all(color: accent, width: 2),
             ),
             child: Icon(
               activityTypeIcon(activity.type),
-              color: Colors.white,
+              color: DesignColors.onInk,
               size: 24,
             ),
           ),
@@ -820,7 +820,7 @@ class _Header extends StatelessWidget {
                 Text(
                   activity.name ?? activity.type ?? l10n.activityFallback,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
+                    color: DesignColors.onInk,
                     fontWeight: FontWeight.w700,
                   ),
                   maxLines: 2,
@@ -832,7 +832,7 @@ class _Header extends StatelessWidget {
                     if (activity.type != null) activity.type!,
                   ].join(' · '),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: DesignColors.onInk.withValues(alpha: 0.9),
                   ),
                 ),
                 if (figures.isNotEmpty) ...[
@@ -849,14 +849,16 @@ class _Header extends StatelessWidget {
                             Text(
                               f.$1,
                               style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white,
+                                color: DesignColors.onInk,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             Text(
                               f.$2,
                               style: theme.textTheme.labelSmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: DesignColors.onInk.withValues(
+                                  alpha: 0.7,
+                                ),
                               ),
                             ),
                           ],

@@ -14,6 +14,7 @@ import 'readiness_service.dart';
 import 'wellness_baseline.dart';
 import 'weekly_review.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// Which way a wellness signal moved over the week.
 enum TrendDirection { up, down, stable }
@@ -488,14 +489,18 @@ class WeeklyReviewSummaryLoader {
         if (start == monday) planWeek = w;
         if (start == nextMonday) nextPlanWeek = w;
       }
-    } catch (_) {}
+    } catch (caughtError, caughtStack) {
+      logCaught('weekly_review_summary', caughtError, caughtStack);
+    }
 
     final readinessEnd = today.isBefore(sunday) ? today : sunday;
     var readiness = const <Readiness>[];
     if (!readinessEnd.isBefore(monday)) {
       try {
         readiness = await _readiness.loadDays(monday, readinessEnd);
-      } catch (_) {}
+      } catch (caughtError, caughtStack) {
+        logCaught('weekly_review_summary', caughtError, caughtStack);
+      }
     }
 
     final wellness = await _wellness.getRange(

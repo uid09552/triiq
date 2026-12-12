@@ -7,6 +7,7 @@ import '../../season/illness_mode.dart';
 import '../../season/season_service.dart';
 import '../../util/dates.dart';
 import '../events/events_screen.dart';
+import '../../diagnostics/error_log.dart';
 
 /// The illness / injury banner: what is logged, what it means for the
 /// planned sessions, and one confirmed action to apply the proposed
@@ -230,7 +231,8 @@ class _HealthBannerState extends State<HealthBanner> {
     try {
       final s = await (widget.service ?? SeasonService()).load(horizonDays: 60);
       if (mounted) setState(() => _snapshot = s);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('health_card', caughtError, caughtStack);
       // The banner is optional; Today works without it.
     }
   }

@@ -12092,6 +12092,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% of the goal with this session'**
   String goalWithSession(int percent);
+
+  /// No description provided for @goalWeekPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'All planned this week: {planned} of {goal}'**
+  String goalWeekPlanned(String planned, String goal);
 }
 
 class _AppLocalizationsDelegate

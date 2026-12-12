@@ -96,13 +96,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
+                              color: DesignColors.onInk.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
                             child: const Padding(
                               padding: EdgeInsets.all(18),
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: DesignColors.onInk,
                                 strokeWidth: 2.5,
                               ),
                             ),
@@ -116,7 +116,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ? (_session.athleteName ?? l10n.connectedLabel)
                           : l10n.notConnected,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
+                        color: DesignColors.onInk,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

@@ -352,7 +352,7 @@ class _ProfileHeader extends StatelessWidget {
                 Text(
                   session.athleteName ?? l10n.titleAthlete,
                   style: theme.textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
+                    color: DesignColors.onInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -362,7 +362,7 @@ class _ProfileHeader extends StatelessWidget {
                       ? l10n.athleteIdLine(session.athleteId ?? '—')
                       : facts.join(' · '),
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: DesignColors.onInk.withValues(alpha: 0.9),
                   ),
                 ),
               ],

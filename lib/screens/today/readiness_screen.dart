@@ -15,6 +15,7 @@ import '../statistics/wellness_trends_screen.dart';
 import 'readiness_format.dart';
 import 'readiness_options.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Every signal behind today's readiness: its value, the athlete's normal
 /// range and how it was rated, plus the last 30 days of HRV and resting HR.
@@ -60,7 +61,8 @@ class _ReadinessScreenState extends State<ReadinessScreen> {
     try {
       final next = await (widget.service ?? ReadinessService()).load();
       if (mounted) setState(() => _report = next);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('readiness_screen', caughtError, caughtStack);
       // Keep showing the last rating.
     }
   }
