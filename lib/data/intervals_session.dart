@@ -5,6 +5,7 @@ import '../client/intervalls/intervalls_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'secure_key_store.dart';
+import '../diagnostics/error_log.dart';
 
 /// Why [IntervalsSession.restore] did not end up connected.
 enum RestoreFailure {
@@ -154,7 +155,8 @@ class IntervalsSession extends ChangeNotifier {
       const wait = Duration(seconds: 2);
       return await _tokenStore.read().timeout(wait) != null ||
           await _apiKeyStore.read().timeout(wait) != null;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('intervals_session', caughtError, caughtStack);
       return false;
     }
   }
@@ -198,7 +200,8 @@ class IntervalsSession extends ChangeNotifier {
       } else {
         lastRestoreFailure = RestoreFailure.network;
       }
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('intervals_session', caughtError, caughtStack);
       await store.delete();
       lastRestoreFailure = RestoreFailure.rejected;
     }
@@ -281,7 +284,8 @@ class IntervalsSession extends ChangeNotifier {
     if (current != null) return current;
     try {
       return (await SharedPreferences.getInstance()).getString(lastAthleteKey);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('intervals_session', caughtError, caughtStack);
       return null;
     }
   }

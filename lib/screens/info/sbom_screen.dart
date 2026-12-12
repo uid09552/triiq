@@ -5,6 +5,7 @@ import '../../info/sbom.dart';
 import '../../info/sbom_files.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/section_card.dart';
+import '../../diagnostics/error_log.dart';
 
 String sbomKindLabel(AppLocalizations l10n, SbomKind kind) => switch (kind) {
   SbomKind.direct => l10n.sbomKindDirect,
@@ -70,7 +71,9 @@ class _SbomScreenState extends State<SbomScreen> {
     var ok = false;
     try {
       ok = await (widget.openUrl ?? (u) => launchUrl(u))(url);
-    } catch (_) {}
+    } catch (caughtError, caughtStack) {
+      logCaught('sbom_screen', caughtError, caughtStack);
+    }
     if (!ok && mounted) _say(l10n.infoLinkFailed(url.toString()));
   }
 

@@ -29,6 +29,7 @@ import 'navigation_card.dart';
 import 'proposal_card.dart';
 import '../../season/life_modes.dart';
 import '../season/life_mode_sheet.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Chat with the training-analysis agent about your Intervals.icu data.
 ///
@@ -364,7 +365,8 @@ class _ChatScreenState extends State<ChatScreen> {
               () async => (await SyncStateRepository().get(
                 'activities',
               ))?.lastSyncedAt)();
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('chat_screen', caughtError, caughtStack);
       asOf = null;
     }
     if (asOf == null || !mounted) return;

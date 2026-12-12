@@ -5,6 +5,7 @@ import '../plan/knowledge.dart';
 import '../util/dates.dart';
 import 'fatigue_warning.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// Reads the wellness window from the cache and rates the multi-day trend.
 /// Baseline length follows the readiness rules so both agree on "normal".
@@ -31,7 +32,8 @@ class FatigueWarningService {
         minBaselineDays: r.minBaselineDays,
         outlierMad: r.outlierMad,
       );
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('fatigue_warning_service', caughtError, caughtStack);
       // Defaults are fine when the knowledge can't be read.
     }
     final records = await _wellness.getRange(

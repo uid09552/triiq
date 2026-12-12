@@ -132,7 +132,8 @@ class SyncService {
         done: parts[1],
         at: DateTime.fromMillisecondsSinceEpoch(int.parse(parts[2])),
       );
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('sync_service', caughtError, caughtStack);
       return null;
     }
   }

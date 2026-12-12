@@ -18,6 +18,7 @@ import '../../widgets/skeleton.dart';
 import '../activities/activity_icons.dart';
 import 'load_heatmap_screen.dart' show heatColor;
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// What the peeks draw from: the local cache, never the network, so a peek
 /// is instant and works offline.
@@ -73,7 +74,8 @@ class InsightPreviewSource {
     PerformanceCurves? power;
     try {
       power = await curves.cached(CurveSport.ride, CurveMetric.power);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('insight_previews', caughtError, caughtStack);
       power = null;
     }
     return InsightPreviewData(

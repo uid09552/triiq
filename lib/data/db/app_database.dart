@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Local SQLite cache of data fetched from Intervals.icu.
 ///
@@ -68,7 +69,8 @@ class AppDatabase {
       if (pending != null) {
         try {
           await pending;
-        } catch (_) {
+        } catch (caughtError, caughtStack) {
+          logCaught('app_database', caughtError, caughtStack);
           return;
         }
         continue;
@@ -77,7 +79,8 @@ class AppDatabase {
       // was already asked of the handle has finished.
       try {
         await _db?.rawQuery('SELECT 1');
-      } catch (_) {
+      } catch (caughtError, caughtStack) {
+        logCaught('app_database', caughtError, caughtStack);
         return;
       }
       final idle = _lastUse.elapsed;
@@ -122,7 +125,8 @@ class AppDatabase {
     // the file so erased data is really gone.
     try {
       await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('app_database', caughtError, caughtStack);
       // Not in WAL mode: nothing to flush.
     }
     await db.execute('VACUUM');

@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme_controller.dart';
+import '../diagnostics/error_log.dart';
 
 /// Where the project lives; the Info screen links to these.
 final githubUrl = Uri.parse('https://github.com/uid09552/triiq');
@@ -65,7 +66,8 @@ String? get osDescription {
   if (kIsWeb) return null;
   try {
     return Platform.operatingSystemVersion;
-  } catch (_) {
+  } catch (caughtError, caughtStack) {
+    logCaught('app_info', caughtError, caughtStack);
     return null;
   }
 }
@@ -75,7 +77,8 @@ String? get dartVersion {
   if (kIsWeb) return null;
   try {
     return Platform.version.split(' ').first;
-  } catch (_) {
+  } catch (caughtError, caughtStack) {
+    logCaught('app_info', caughtError, caughtStack);
     return null;
   }
 }

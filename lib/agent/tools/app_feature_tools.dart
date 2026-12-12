@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../locale_controller.dart';
 import '../../navigation/app_destinations.dart';
 import '../../navigation/okf_index.dart';
+import '../../diagnostics/error_log.dart';
 
 /// `search_app_features` and `open_app_page`: the trainer answering "how do
 /// I… / where is…" from the app's own docs (`docs/okf.md`), and offering a
@@ -43,7 +44,8 @@ class AppFeatureTools {
   Future<OkfIndex?> _okf() async {
     try {
       return await _loadOkf();
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('app_feature_tools', caughtError, caughtStack);
       return null; // Titles and keywords still answer.
     }
   }

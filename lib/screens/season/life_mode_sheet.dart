@@ -9,6 +9,7 @@ import '../../season/illness_mode.dart';
 import '../../season/life_modes.dart';
 import '../../util/dates.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// Sick or niggle, travel, short on time: pick the days and how much to
 /// train, see every change before → after, apply them in one go. Only the
@@ -75,7 +76,8 @@ class _LifeModeSheetState extends State<LifeModeSheet> {
                 isoDate(b),
               ))(_start, _end);
       if (mounted) setState(() => _sessions = list);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('life_mode_sheet', caughtError, caughtStack);
       if (mounted) setState(() => _sessions = const []);
     } finally {
       if (mounted) setState(() => _loading = false);

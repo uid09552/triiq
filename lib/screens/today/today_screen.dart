@@ -79,6 +79,7 @@ import 'progress_card.dart';
 import 'week_ribbon.dart';
 import 'weekly_load_screen.dart';
 import '../../util/clock.dart';
+import '../../diagnostics/error_log.dart';
 
 /// From this content width Today lays its sections out in two columns.
 const todayTwoColumnWidth = 900.0;
@@ -1070,7 +1071,8 @@ class _MetricTilesState extends State<_MetricTiles> {
     try {
       final spark = await (widget.sparkLoader ?? TileSparkLoader()).load();
       if (mounted) setState(() => _spark = spark);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('today_screen', caughtError, caughtStack);
       // Sparklines are decoration: the tiles work without them.
     }
   }

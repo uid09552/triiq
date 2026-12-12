@@ -37,6 +37,19 @@ void main() {
     expect(hits(RegExp(r'(?<![A-Za-z])Colors\.(white|black)\b')), isEmpty);
   });
 
+  test('no silent catch (_): log it with logCaught or say why', () {
+    final bare = RegExp(r'catch \(_\)(?!\s*\{\s*// expected:)');
+    final found = [
+      for (final f in files)
+        if (bare.hasMatch(f.readAsStringSync())) f.path,
+    ];
+    expect(
+      found,
+      isEmpty,
+      reason: 'call logCaught(source, error, stack) or add "// expected: why"',
+    );
+  });
+
   test('no decorative gradients (chart area fills are data)', () {
     expect(
       hits(

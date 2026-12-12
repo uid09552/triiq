@@ -7,6 +7,7 @@ import 'performance_curves.dart';
 import 'session_streams.dart';
 import 'training_analytics.dart' show LoadSport, loadSportOf;
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// Durability: how much of your fresh power (or pace) is left once you have
 /// already done a lot of work. Intervals.icu only offers two predefined
@@ -324,7 +325,8 @@ class DurabilityLoader {
       SessionStreams? streams;
       try {
         streams = await _streams.load(chosen[n].id);
-      } catch (_) {
+      } catch (caughtError, caughtStack) {
+        logCaught('durability', caughtError, caughtStack);
         streams = null;
       }
       final result = streams == null
@@ -397,7 +399,8 @@ class DurabilityLoader {
       curves =
           await _curves.cached(sport, metric) ??
           await _curves.load(sport, metric);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('durability', caughtError, caughtStack);
       curves = null;
     }
     final period = curves == null

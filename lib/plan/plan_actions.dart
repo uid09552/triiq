@@ -18,6 +18,7 @@ import 'plan_changes.dart';
 import 'plan_models.dart';
 import 'plan_writer.dart';
 import '../util/clock.dart';
+import '../diagnostics/error_log.dart';
 
 /// How a replacement went.
 enum ReplaceOutcome {
@@ -532,7 +533,8 @@ class PlanActions {
     await moveSession(a, second.date);
     try {
       await moveSession(b, first.date);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      logCaught('plan_actions', caughtError, caughtStack);
       try {
         await moveSession(a, first.date);
       } catch (rollback) {
