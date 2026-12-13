@@ -669,6 +669,30 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:pub/cupertino_ui@1.1.8",
+      "name": "cupertino_ui",
+      "version": "1.1.8",
+      "scope": "required",
+      "purl": "pkg:pub/cupertino_ui@1.1.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "triiq:dependency",
+          "value": "transitive"
+        },
+        {
+          "name": "triiq:source",
+          "value": "hosted"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:pub/dart_earcut@1.2.0",
       "name": "dart_earcut",
       "version": "1.2.0",
@@ -1008,7 +1032,7 @@
       "bom-ref": "pkg:pub/file_selector_platform_interface@2.7.0",
       "name": "file_selector_platform_interface",
       "version": "2.7.0",
-      "scope": "required",
+      "scope": "optional",
       "purl": "pkg:pub/file_selector_platform_interface@2.7.0",
       "hashes": [
         {
@@ -1019,7 +1043,7 @@
       "properties": [
         {
           "name": "triiq:dependency",
-          "value": "transitive"
+          "value": "dev"
         },
         {
           "name": "triiq:source",
@@ -2349,6 +2373,30 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:pub/material_ui@1.13.0",
+      "name": "material_ui",
+      "version": "1.13.0",
+      "scope": "required",
+      "purl": "pkg:pub/material_ui@1.13.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "triiq:dependency",
+          "value": "direct"
+        },
+        {
+          "name": "triiq:source",
+          "value": "hosted"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:pub/meta@1.19.0",
       "name": "meta",
       "version": "1.19.0",
@@ -2808,7 +2856,7 @@
       "bom-ref": "pkg:pub/plugin_platform_interface@2.1.8",
       "name": "plugin_platform_interface",
       "version": "2.1.8",
-      "scope": "required",
+      "scope": "optional",
       "purl": "pkg:pub/plugin_platform_interface@2.1.8",
       "hashes": [
         {
@@ -2819,7 +2867,7 @@
       "properties": [
         {
           "name": "triiq:dependency",
-          "value": "transitive"
+          "value": "dev"
         },
         {
           "name": "triiq:source",

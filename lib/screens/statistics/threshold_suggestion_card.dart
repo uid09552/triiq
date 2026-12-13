@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/threshold_dismissals_store.dart';
 import '../../data/threshold_suggestions_service.dart';

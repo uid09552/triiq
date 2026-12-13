@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../agent/llm_settings.dart';
@@ -60,8 +60,7 @@ class LlmModelsSection extends StatelessWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 buildDefaultDragHandles: false,
-                onReorder: (from, to) =>
-                    llm.moveEntry(from, to > from ? to - 1 : to),
+                onReorderItem: llm.moveEntry,
                 children: [
                   for (var i = 0; i < entries.length; i++)
                     _ModelTile(

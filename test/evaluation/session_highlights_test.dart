@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/evaluation/session_highlights.dart';
@@ -23,8 +23,8 @@ LocalActivity ride(
   trainingLoad: load,
   raw: {
     'id': id,
-    if (watts != null) 'icu_weighted_avg_watts': watts,
-    if (hr != null) 'average_heartrate': hr,
+    'icu_weighted_avg_watts': ?watts,
+    'average_heartrate': ?hr,
   },
   syncedAt: DateTime(2026, 12, 1),
 );

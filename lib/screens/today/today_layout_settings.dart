@@ -246,8 +246,9 @@ class TodayLayoutSettings extends ChangeNotifier {
     return (order: order, hidden: hidden, changed: changed);
   }
 
+  /// Moves the section at [oldIndex] to [newIndex], counted in the list
+  /// without it (what `onReorderItem` passes).
   Future<void> move(int oldIndex, int newIndex) async {
-    if (newIndex > oldIndex) newIndex -= 1;
     final next = List.of(_order);
     next.insert(newIndex, next.removeAt(oldIndex));
     _order = next;

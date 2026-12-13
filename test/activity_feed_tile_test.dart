@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/evaluation/activity_route.dart';

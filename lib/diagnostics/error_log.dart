@@ -15,8 +15,7 @@ import 'redactor.dart';
 /// `triiq-diagnostics.log` and, once that reaches [maxBytes], the previous
 /// one as `triiq-diagnostics.1.log` — so the log never exceeds twice the cap.
 class ErrorLog {
-  ErrorLog({Directory? directory, this.maxBytes = 256 * 1024})
-    : _directory = directory;
+  ErrorLog({this._directory, this.maxBytes = 256 * 1024});
 
   static final ErrorLog instance = ErrorLog();
 

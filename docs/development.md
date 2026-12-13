@@ -15,7 +15,7 @@ flutter build windows --release # Windows
 ## Checks
 
 ```bash
-flutter analyze                 # must be 0 errors
+flutter analyze                 # must report no issues (infos fail CI)
 flutter test                    # all tests
 flutter test test/widget_test.dart --plain-name "test name"
 flutter test --dart-define=INTERVALS_API_KEY=<key>   # also the live Intervals.icu suite

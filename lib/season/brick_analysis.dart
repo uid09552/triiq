@@ -235,8 +235,9 @@ BrickAnalysis analyseBrick(Brick brick, SessionStreams? secondStreams) {
   }
   if (speedRatio < 0.93) notes.add(BrickNote.slowStart);
   if (hrCost != null && hrCost > 1.08) notes.add(BrickNote.highEarlyCost);
-  if (hardFirst && verdict != BrickVerdict.good)
+  if (hardFirst && verdict != BrickVerdict.good) {
     notes.add(BrickNote.hardFirstLeg);
+  }
 
   return BrickAnalysis(
     brick: brick,

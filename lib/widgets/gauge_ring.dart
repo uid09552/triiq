@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A round gauge: a fine tick scale around the edge that lights up as the
 /// value grows, inside it a soft gradient arc with a glow and a round knob at

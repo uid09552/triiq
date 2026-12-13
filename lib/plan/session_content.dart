@@ -22,14 +22,13 @@ class SessionContentGenerator {
     LlmSettings? settings,
     Future<AIChatMessage> Function(LlmSettings settings, List<ChatMessage>)?
     chatCall,
-    Duration timeout = const Duration(seconds: 20),
+    this._timeout = const Duration(seconds: 20),
   }) : _settings = settings ?? LlmSettings.instance,
        _chatCall =
            chatCall ??
            ((settings, messages) => LlmGateway(
              settings: settings,
-           ).invoke(messages).then((reply) => reply.message)),
-       _timeout = timeout;
+           ).invoke(messages).then((reply) => reply.message));
 
   final LlmSettings _settings;
   final Future<AIChatMessage> Function(LlmSettings, List<ChatMessage>)

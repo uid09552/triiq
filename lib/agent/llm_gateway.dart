@@ -105,12 +105,11 @@ class LlmReply {
 class LlmGateway {
   LlmGateway({
     LlmSettings? settings,
-    ChatModelBuilder? buildModel,
+    this._buildModel,
     this.policy = const FailoverPolicy(),
     this.firstChunkTimeout = const Duration(seconds: 90),
     this.idleTimeout = const Duration(seconds: 60),
-  }) : settings = settings ?? LlmSettings.instance,
-       _buildModel = buildModel;
+  }) : settings = settings ?? LlmSettings.instance;
 
   final LlmSettings settings;
   final ChatModelBuilder? _buildModel;

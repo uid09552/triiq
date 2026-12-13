@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/data/models/local_event.dart';
@@ -42,7 +42,7 @@ LocalEvent ev(
   plannedTime: minutes * 60,
   plannedDistance: null,
   indoor: false,
-  raw: {if (end != null) 'end_date_local': end},
+  raw: {'end_date_local': ?end},
   syncedAt: DateTime(2026),
 );
 

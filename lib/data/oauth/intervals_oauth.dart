@@ -215,11 +215,10 @@ class IntervalsOAuth {
     OAuthCallbackSource Function(Uri? redirect)? callbackSource,
     Future<bool> Function(Uri url)? launch,
     this.timeout = const Duration(minutes: 5),
-    Random? random,
+    this._random,
   }) : _dio = dio ?? Dio(),
        _callbackSource = callbackSource ?? _platformSource,
-       _launch = launch ?? _launchInBrowser,
-       _random = random;
+       _launch = launch ?? _launchInBrowser;
 
   final IntervalsOAuthConfig config;
   final Dio _dio;

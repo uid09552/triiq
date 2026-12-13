@@ -93,7 +93,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.1
+          flutter-version: 3.50.3
           cache: true
 
       # Android opens its database through sqflite, i.e. the platform's own

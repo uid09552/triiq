@@ -30,7 +30,7 @@ bool isOfflineError(Object error) {
       _ => false,
     };
   }
-  return error is StateError && '${error.message}'.startsWith('Not connected');
+  return error is StateError && error.message.startsWith('Not connected');
 }
 
 /// Thrown by [QueuedWorkoutWriter.createPlannedWorkout] when the create was

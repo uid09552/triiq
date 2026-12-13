@@ -29,12 +29,12 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.1
+          flutter-version: 3.50.3
           cache: true
       - run: flutter pub get
-      # Errors and warnings fail the build; infos are allowed (the generated
-      # client emits constant_identifier_names lints).
-      - run: flutter analyze --no-fatal-infos
+      # Every issue fails the build, infos included (the generated client is
+      # excluded in analysis_options.yaml).
+      - run: flutter analyze
 
   test:
     name: Test (shard ${{ matrix.shard }}/4)
@@ -49,7 +49,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.1
+          flutter-version: 3.50.3
           cache: true
       - run: flutter pub get
       # Live Intervals.icu tests skip without INTERVALS_API_KEY. Known flaky

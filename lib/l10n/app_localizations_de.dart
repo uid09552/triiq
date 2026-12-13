@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -625,8 +626,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count Modelle verfügbar.',
       one: '1 Modell verfügbar.',
-      zero:
-          'verbunden, aber auf diesem Server sind noch keine Modelle verfügbar.',
+      zero: 'verbunden, aber auf diesem Server sind noch keine Modelle verfügbar.',
     );
     return '$prefix — $_temp0';
   }
@@ -7062,8 +7062,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'An $count Tagen hat das Training mehr als die Hälfte des Gegessenen verbraucht.',
-      one:
-          'An 1 Tag hat das Training mehr als die Hälfte des Gegessenen verbraucht.',
+      one: 'An 1 Tag hat das Training mehr als die Hälfte des Gegessenen verbraucht.',
     );
     return '$_temp0';
   }

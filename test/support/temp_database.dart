@@ -21,6 +21,7 @@ void useTempAppDatabase() {
     // sqflite starts a 10 s "database is locked" timer per read; a read
     // still running when a widget test ends leaves it pending and fails the
     // test ("A Timer is still pending"). Tests don't need the warning.
+    // ignore: deprecated_member_use
     sqflite_utils.lockWarningDuration = null;
     dir = await Directory.systemTemp.createTemp('triiq_test_db');
     await AppDatabase.instance.useTestPath(p.join(dir.path, 'triiq.db'));

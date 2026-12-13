@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/intervals_session.dart';
@@ -30,9 +30,8 @@ import '../../util/clock.dart';
 /// each week's target against what was actually done, its 80/20 split and a
 /// Monday-Sunday calendar row.
 class PlanScreen extends StatefulWidget {
-  const PlanScreen({super.key, PlanService? service, SyncSettings? settings})
-    : _service = service,
-      _settingsOverride = settings;
+  const PlanScreen({super.key, this._service, SyncSettings? settings})
+    : _settingsOverride = settings;
 
   final PlanService? _service;
   final SyncSettings? _settingsOverride;

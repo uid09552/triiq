@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'chart_theme.dart';
 import 'line_chart.dart' show chartL10n;

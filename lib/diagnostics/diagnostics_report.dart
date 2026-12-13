@@ -16,10 +16,9 @@ import 'error_log.dart';
 class DiagnosticsReport {
   DiagnosticsReport({
     ErrorLog? log,
-    SyncStateRepository? syncState,
+    this._syncState,
     Future<AppInfo?> Function()? appInfo,
   }) : _log = log ?? ErrorLog.instance,
-       _syncState = syncState,
        _appInfo = appInfo ?? AppInfo.load;
 
   final ErrorLog _log;

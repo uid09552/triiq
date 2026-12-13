@@ -32,7 +32,7 @@ class PushBudget {
       return (
         sent: [
           for (final s in j['sent'] as List? ?? const [])
-            if (DateTime.tryParse('$s') case final d?) d,
+            ?DateTime.tryParse('$s'),
         ],
         ignored: (j['ignored'] as num?)?.toInt() ?? 0,
       );

@@ -59,8 +59,7 @@ class ThresholdDismissalsStore extends ChangeNotifier {
   Map<(CurveSport, ThresholdDirection), ThresholdDismissal> get all => {
     for (final sport in CurveSport.values)
       for (final direction in ThresholdDirection.values)
-        if (_dismissals[_storageKey(sport, direction)] case final d?)
-          (sport, direction): d,
+        (sport, direction): ?_dismissals[_storageKey(sport, direction)],
   };
 
   Future<void> dismiss(

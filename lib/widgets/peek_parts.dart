@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One labelled figure in a peek card ("66" over "CTL").
 class PeekFigure {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide Adaptation;
+import 'package:material_ui/material_ui.dart' hide Adaptation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/agent/plan_proposals.dart';
 import 'package:triiq/client/intervalls/intervalls_client.dart';

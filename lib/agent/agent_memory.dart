@@ -79,7 +79,7 @@ class AgentMemoryStore extends ChangeNotifier {
       if (list is! List) return const [];
       return [
         for (final j in list)
-          if (MemoryItem.fromJson(j) case final item?) item,
+          ?MemoryItem.fromJson(j),
       ];
     } catch (e) {
       debugPrint('AgentMemoryStore: cannot read memory: $e');

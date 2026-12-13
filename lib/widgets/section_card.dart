@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A titled card used to group related content on a screen. Optionally
 /// shows a leading icon badge and a trailing widget in the header row.

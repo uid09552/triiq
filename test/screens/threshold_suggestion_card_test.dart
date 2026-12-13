@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/threshold_suggestions_service.dart';
 import 'package:triiq/evaluation/performance_curves.dart';

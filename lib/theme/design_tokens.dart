@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The design system from `Design.md` (repo root), as code. Every colour,
 /// radius, spacing step and font family the app uses comes from here; see

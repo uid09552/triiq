@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langchain_core/chat_models.dart';
 import 'package:langchain_core/language_models.dart';
@@ -216,8 +216,8 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
 
   @override
   Future<ChatResult> invoke(
-    final PromptValue input, {
-    final FakeChatModelOptions? options,
+    PromptValue input, {
+    FakeChatModelOptions? options,
   }) async {
     prompts.add(input.toChatMessages());
     return ChatResult(
@@ -233,8 +233,8 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
   /// exercised the way a real provider would exercise it.
   @override
   Stream<ChatResult> stream(
-    final PromptValue input, {
-    final FakeChatModelOptions? options,
+    PromptValue input, {
+    FakeChatModelOptions? options,
   }) async* {
     prompts.add(input.toChatMessages());
     final turn = turns[_index++];
@@ -252,8 +252,8 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
 
   @override
   Future<List<int>> tokenize(
-    final PromptValue promptValue, {
-    final FakeChatModelOptions? options,
+    PromptValue promptValue, {
+    FakeChatModelOptions? options,
   }) async => const [];
 }
 

@@ -217,8 +217,8 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
 
   @override
   Future<ChatResult> invoke(
-    final PromptValue input, {
-    final FakeChatModelOptions? options,
+    PromptValue input, {
+    FakeChatModelOptions? options,
   }) async {
     prompts.add(input.toChatMessages());
     return ChatResult(
@@ -234,8 +234,8 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
   /// exercised the way a real provider would exercise it.
   @override
   Stream<ChatResult> stream(
-    final PromptValue input, {
-    final FakeChatModelOptions? options,
+    PromptValue input, {
+    FakeChatModelOptions? options,
   }) async* {
     prompts.add(input.toChatMessages());
     final turn = turns[_index++];
@@ -253,8 +253,8 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
 
   @override
   Future<List<int>> tokenize(
-    final PromptValue promptValue, {
-    final FakeChatModelOptions? options,
+    PromptValue promptValue, {
+    FakeChatModelOptions? options,
   }) async => const [];
 }
 

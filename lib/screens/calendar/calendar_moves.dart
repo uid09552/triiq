@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -16,9 +16,8 @@ import '../../util/clock.dart';
 /// The app uses [PlanActions.movePlanned] (plan rules, offline queue);
 /// tests override [move].
 class CalendarMover {
-  CalendarMover({PlanActions? actions, DateTime Function()? clock})
-    : _actions = actions,
-      _clock = clock ?? clockNow;
+  CalendarMover({this._actions, DateTime Function()? clock})
+    : _clock = clock ?? clockNow;
 
   final PlanActions? _actions;
   final DateTime Function() _clock;

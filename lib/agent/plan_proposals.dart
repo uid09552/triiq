@@ -612,7 +612,7 @@ class AppliedChangesLog extends ChangeNotifier {
       if (raw == null) return;
       _entries = [
         for (final j in jsonDecode(raw) as List)
-          if (AppliedChange.fromJson(j) case final e?) e,
+          ?AppliedChange.fromJson(j),
       ];
       notifyListeners();
     } catch (error) {

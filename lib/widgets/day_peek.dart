@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../data/models/local_activity.dart';
@@ -21,12 +21,10 @@ import '../diagnostics/error_log.dart';
 /// place the calendar and Today read, so the peek always agrees with them.
 class DayPeekSource {
   DayPeekSource({
-    PlannedItemsRepository? planned,
-    ActivitiesRepository? activities,
+    this._planned,
+    this._activities,
     DateTime Function()? clock,
-  }) : _planned = planned,
-       _activities = activities,
-       _clock = clock ?? clockNow;
+  }) : _clock = clock ?? clockNow;
 
   final PlannedItemsRepository? _planned;
   final ActivitiesRepository? _activities;

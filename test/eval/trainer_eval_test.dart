@@ -24,8 +24,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:triiq/agent/agent_memory.dart';
-import 'package:triiq/agent/llm_model_entry.dart';
-import 'package:triiq/agent/llm_provider.dart';
 import 'package:triiq/agent/llm_settings.dart';
 import 'package:triiq/agent/plan_proposals.dart';
 import 'package:triiq/agent/tools/training_data_tools.dart';
@@ -239,7 +237,7 @@ void main() {
     if (_skip != null) return;
     // ignore: avoid_print
     print(
-      '\n=== ${_provider}/${_model}: '
+      '\n=== $_provider/$_model: '
       '${results.where((r) => r.startsWith('PASS')).length}/${results.length} passed',
     );
     // ignore: avoid_print

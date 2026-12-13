@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -69,7 +69,7 @@ class _CustomizeNavigationSheetState extends State<CustomizeNavigationSheet> {
     final rows = _rows;
     final id = rows[oldIndex];
     if (id == _barHeader || id == _moreHeader) return;
-    if (newIndex > oldIndex) newIndex -= 1;
+    // onReorderItem: newIndex already counts the list without the moved row.
     final rest = List.of(rows)..removeAt(oldIndex);
     final moreAt = rest.indexOf(_moreHeader);
     final inBar = newIndex <= moreAt;
@@ -123,7 +123,7 @@ class _CustomizeNavigationSheetState extends State<CustomizeNavigationSheet> {
                   key: const ValueKey('nav-customize-list'),
                   shrinkWrap: true,
                   buildDefaultDragHandles: false,
-                  onReorder: _onReorder,
+                  onReorderItem: _onReorder,
                   header: _Intro(
                     bar: _layout.barWithMore,
                     count: bar.length,

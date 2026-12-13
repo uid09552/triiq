@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/client/intervalls/intervalls_client.dart';
 import 'package:triiq/data/intervals_session.dart';
