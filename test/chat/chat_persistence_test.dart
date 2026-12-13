@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:triiq/agent/chat_starters.dart';
 import 'package:triiq/agent/chat_transcript.dart';
 import 'package:triiq/evaluation/fatigue_warning.dart';
 import 'package:triiq/evaluation/fatigue_warning_service.dart';
-import 'package:triiq/agent/llm_model_entry.dart';
 import 'package:triiq/agent/llm_settings.dart';
 import 'package:triiq/agent/plan_proposals.dart';
 import 'package:triiq/agent/training_agent.dart';

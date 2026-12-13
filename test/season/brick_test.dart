@@ -20,7 +20,7 @@ LocalActivity act(
   raw: {
     'start_date_local': start,
     'elapsed_time': seconds,
-    if (intensity != null) 'icu_intensity': intensity,
+    'icu_intensity': ?intensity,
   },
   syncedAt: DateTime(2026),
 );

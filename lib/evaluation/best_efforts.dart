@@ -73,7 +73,7 @@ List<EffortSession> parsePowerEfforts(
 }
 
 /// Parses `activity-pace-curves`: `{distances: [...], curves: [{id,
-/// start_date_local, <list>}]}`. The response isn't documented, so the list
+/// start_date_local, [figures]}]}`. The response isn't documented, so the list
 /// of figures is whichever numeric list matches `distances` in length; values
 /// small enough to be a speed (under 30) are turned into the time over the
 /// distance, so the result is always seconds.

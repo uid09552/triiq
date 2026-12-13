@@ -186,10 +186,12 @@ class SessionEvaluator {
           hardShare < hardMinimumShare;
 
       if (cutShort) reasons.add(ShortReason(aMin, pMin));
-      if (tooIntense)
+      if (tooIntense) {
         reasons.add(TooIntenseReason(hardShare, easyHardShareLimit));
-      if (notIntense)
+      }
+      if (notIntense) {
         reasons.add(NotIntenseReason(hardShare, hardMinimumShare));
+      }
       if (overLoad || (intent == SessionIntent.hard && underLoad)) {
         reasons.add(LoadReason(aLoad, pLoad));
       }

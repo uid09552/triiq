@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../activities/activity_icons.dart';
 import '../../theme/design_tokens.dart';

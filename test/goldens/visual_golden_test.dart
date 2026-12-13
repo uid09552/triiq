@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/screens/activities/planned_session_insights.dart';
 import 'package:triiq/screens/calendar/calendar_day_marker.dart';

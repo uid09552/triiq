@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:intl/intl.dart';
 
@@ -123,8 +123,9 @@ class CalendarDayDetail extends StatelessWidget {
       final mins = seconds == null || seconds <= 0
           ? null
           : (seconds / 60).round();
-      if (mins != null && tss != null)
+      if (mins != null && tss != null) {
         return l10n.planSessionMinutes(mins, tss);
+      }
       if (mins != null) return '$mins min';
       if (tss != null) return '$tss TSS';
       return '';

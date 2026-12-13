@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/intervals_session.dart';
 import '../../data/sync/sync_service.dart';
@@ -14,12 +14,10 @@ class CalendarSettingsSection extends StatelessWidget {
   CalendarSettingsSection({
     super.key,
     SyncSettings? settings,
-    PlanService? planService,
-    Future<void> Function(DateTime oldest, DateTime newest)? syncRange,
+    this._planService,
+    this._syncRange,
     IntervalsSession? session,
   }) : settings = settings ?? SyncSettings.instance,
-       _planService = planService,
-       _syncRange = syncRange,
        _session = session ?? IntervalsSession.instance;
 
   final SyncSettings settings;

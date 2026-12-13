@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/models/local_activity.dart';
@@ -44,14 +44,11 @@ class InsightPreviewData {
 /// days of wellness, plus the cached ride power curves.
 class InsightPreviewSource {
   InsightPreviewSource({
-    ActivitiesRepository? activities,
-    WellnessRepository? wellness,
-    PerformanceCurvesRepository? curves,
+    this._activities,
+    this._wellness,
+    this._curves,
     DateTime Function()? clock,
-  }) : _activities = activities,
-       _wellness = wellness,
-       _curves = curves,
-       _clock = clock ?? clockNow;
+  }) : _clock = clock ?? clockNow;
 
   final ActivitiesRepository? _activities;
   final WellnessRepository? _wellness;
@@ -377,8 +374,9 @@ class _InsightPreviewState extends State<InsightPreview> {
     required String label,
   }) {
     final period = d.powerCurves?.period(id);
-    if (period == null || period.isEmpty)
+    if (period == null || period.isEmpty) {
       return PeekHint(l10n.insPeekOpenToLoad);
+    }
     String at(double seconds) {
       final v = period.at(seconds)?.value;
       return v == null ? '–' : '${v.round()} W';

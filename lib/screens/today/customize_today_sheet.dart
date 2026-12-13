@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'today_layout_settings.dart';
@@ -90,7 +90,7 @@ class _CustomizeTodaySheet extends StatelessWidget {
             Flexible(
               child: ReorderableListView(
                 shrinkWrap: true,
-                onReorder: layout.move,
+                onReorderItem: layout.move,
                 children: [
                   for (final (index, section) in layout.order.indexed)
                     SwitchListTile(

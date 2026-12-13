@@ -34,12 +34,10 @@ class PlanWriteReport {
 /// activities or entries the athlete added themselves.
 class PlanWriter {
   PlanWriter({
-    required PlannedWorkoutWriter workouts,
-    required PlansRepository plans,
+    required this._workouts,
+    required this._plans,
     Future<void> Function(DateTime oldest, DateTime newest)? afterWrite,
-  }) : _workouts = workouts,
-       _plans = plans,
-       _afterWrite = afterWrite ?? _resyncAndNotify;
+  }) : _afterWrite = afterWrite ?? _resyncAndNotify;
 
   final PlannedWorkoutWriter _workouts;
   final PlansRepository _plans;

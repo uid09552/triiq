@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
@@ -32,12 +31,15 @@ class TriiqApp extends StatelessWidget {
             : buildAppTheme(Brightness.dark),
         locale: LocaleController.instance.locale,
         supportedLocales: LocaleController.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        // flutter_map and flutter_markdown_plus still build on
+        // package:flutter/material.dart, whose Theme and
+        // MaterialLocalizations are separate from material_ui's. The bridge
+        // hands them the app's theme and localizations (issue #157); drop it
+        // once those packages have migrated.
+        builder: (context, child) =>
+            // ignore: deprecated_member_use
+            MaterialUiCompatibilityBridge(child: child ?? const SizedBox()),
         home: const MainShell(),
       ),
     );

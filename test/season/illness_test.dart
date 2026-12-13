@@ -21,7 +21,7 @@ LocalEvent ev(
   plannedTime: minutes * 60,
   plannedDistance: null,
   indoor: false,
-  raw: {if (end != null) 'end_date_local': end},
+  raw: {'end_date_local': ?end},
   syncedAt: DateTime(2026),
 );
 

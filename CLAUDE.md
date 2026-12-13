@@ -47,7 +47,7 @@ mapped onto Material in `lib/theme/app_theme.dart`. Rules:
 ```bash
 flutter pub get                 # install deps
 flutter run                     # run on connected device/emulator
-flutter analyze                 # static analysis (must be 0 errors; generated client emits only info-level constant_identifier_names lints)
+flutter analyze                 # static analysis: must report no issues at all (infos fail CI too)
 flutter test                    # run all tests
 flutter test test/widget_test.dart --plain-name "test name"   # run a single test
 flutter test --dart-define=INTERVALS_API_KEY=<key>            # also run the live Intervals.icu suite (test/sync_live_test.dart); without the key those tests skip
@@ -56,7 +56,7 @@ dart run build_runner build --delete-conflicting-outputs      # regenerate *.g.d
 
 `test/flutter_test_config.dart` points the shared database at a temp file for every test, so tests need no `triiq.db` or SQLite setup of their own (tests that build their own `AppDatabase.atPath(...)` are unaffected).
 
-**CI gate:** `.github/workflows/ci.yml` runs `flutter analyze --no-fatal-infos` and the full `flutter test` suite (4 shards) on every pull request and push to `main`, and the Android release workflow depends on it. Run both locally before pushing; known flakes are listed in [docs/flaky-tests.md](docs/flaky-tests.md).
+**CI gate:** `.github/workflows/ci.yml` runs `flutter analyze` (infos are fatal) and the full `flutter test` suite (4 shards) on every pull request and push to `main`, and the Android release workflow depends on it. Run both locally before pushing; known flakes are listed in [docs/flaky-tests.md](docs/flaky-tests.md).
 
 No backend/server in this repo — it's Flutter-only. **Supported targets are Android and Windows.** `ios/` and `web/` still exist and build, but are not actively targeted; Linux and macOS were removed (regenerate with `flutter create --platforms=linux,macos .` if they are ever wanted back).
 
@@ -92,5 +92,6 @@ No backend/server in this repo — it's Flutter-only. **Supported targets are An
   **Exception to reapply after regenerating**: `upload_activity_request.dart`, `upload_activity_streams_csv_request.dart`, `upload_wellness_request.dart` need hand-patched `fromJson`/`toJson` (they wrap a `MultipartFile`, which the generator can't (de)serialize as JSON — the stock generated code fails to compile). Drop `@JsonSerializable(...)` from the class (keep `@CopyWith()`), and replace the `fromJson`/`toJson` bodies with `throw UnsupportedError(...)`.
 
 - `build.yaml` (repo root) — `json_serializable` builder options for the codegen above.
-- `analysis_options.yaml` — excludes `lib/client/intervalls/src/model/*.g.dart` from the analyzer.
+- `analysis_options.yaml` — excludes the generated client (`lib/client/intervalls/**`) from the analyzer.
+- **Material comes from `package:material_ui/material_ui.dart`** (it also exports `widgets.dart`); `package:flutter/material.dart` and `flutter_localizations`' `Global*Localizations` are deprecated since Flutter 3.47 and fail `flutter analyze`. `flutter_map` and `flutter_markdown_plus` still build on the old library, whose `Theme`/`MaterialLocalizations` are separate types: `lib/app.dart` wraps the app in `MaterialUiCompatibilityBridge` for them, and `MarkdownReply` builds its `MarkdownStyleSheet` by hand (`fromTheme` takes the old `ThemeData`). Drop both once those packages migrate. Tests that pump such widgets in their own `MaterialApp` may need the bridge too.
 - **Running on Windows**: these plugins need symlink support — if `flutter run`/`flutter build` complains, enable Developer Mode (`start ms-settings:developers`).

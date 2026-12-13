@@ -89,8 +89,9 @@ class TileSparkLoader {
       final s = series(read);
       final trend = lineTrend(s);
       final values = s.whereType<double>().toList();
-      if (trend != null && values.length >= 2)
+      if (trend != null && values.length >= 2) {
         out[m] = TileSpark(values, trend);
+      }
     }
 
     line(TileMetric.ctl, (r) => r?.ctl as double?);

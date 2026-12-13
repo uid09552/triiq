@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
@@ -40,7 +40,7 @@ class HoldTipStore {
 /// One dismissible line on Today telling the athlete that items can be held
 /// to preview them. Shown until dismissed once, then never again.
 class HoldTipCard extends StatefulWidget {
-  const HoldTipCard({super.key, HoldTipStore? store}) : _store = store;
+  const HoldTipCard({super.key, this._store});
 
   final HoldTipStore? _store;
 

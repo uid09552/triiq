@@ -79,7 +79,7 @@ class PlanAssistantTools {
     'weekly_hours': g.weeklyHours,
     'plan_weeks': g.planWeeks(PlanService.defaultStart(_clock())),
     if (g.eventDate != null) 'event_date': isoDate(g.eventDate!),
-    if (_daysTo(g.eventDate) case final days?) 'days_to_event': days,
+    'days_to_event': ?_daysTo(g.eventDate),
     if (g.eventDate != null)
       'phase_note':
           'A plan that ends in the event week tapers: "taper" weeks step the '

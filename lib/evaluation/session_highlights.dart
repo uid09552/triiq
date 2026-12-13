@@ -58,8 +58,9 @@ num? _num(Map<String, dynamic> raw, String key) {
       _num(a.raw, 'icu_weighted_avg_watts') ?? _num(a.raw, 'icu_average_watts');
   if (np != null && np > 0) return (value: np / hr, power: true);
   final speed = _num(a.raw, 'average_speed');
-  if (speed != null && speed > 0)
+  if (speed != null && speed > 0) {
     return (value: speed * 100 / hr, power: false);
+  }
   return null;
 }
 

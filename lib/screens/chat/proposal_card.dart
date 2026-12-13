@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide Adaptation;
+import 'package:material_ui/material_ui.dart' hide Adaptation;
 import 'package:intl/intl.dart';
 
 import '../../agent/plan_proposals.dart';
@@ -24,11 +24,9 @@ class ProposalCard extends StatelessWidget {
     super.key,
     required this.proposal,
     PlanProposals? proposals,
-    PlanActions? actions,
-    PlanService? planService,
-  }) : proposals = proposals ?? PlanProposals.instance,
-       _actions = actions,
-       _planService = planService;
+    this._actions,
+    this._planService,
+  }) : proposals = proposals ?? PlanProposals.instance;
 
   final PlanProposal proposal;
   final PlanProposals proposals;

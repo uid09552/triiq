@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
 import '../theme/design_tokens.dart';
@@ -41,7 +41,28 @@ class MarkdownReply extends StatelessWidget {
         'h3': _HeadingBuilder(_HeadingLevel.eyebrow),
       },
       bulletBuilder: (parameters) => _Bullet(parameters),
-      styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
+      // Built from material_ui's theme: MarkdownStyleSheet.fromTheme takes
+      // package:flutter/material.dart's ThemeData (issue #157). These are the
+      // theme-derived styles fromTheme would set.
+      styleSheet: MarkdownStyleSheet(
+        h1: textTheme.headlineSmall,
+        h2: textTheme.titleLarge,
+        h3: textTheme.titleMedium,
+        h4: textTheme.bodyLarge,
+        h5: textTheme.bodyLarge,
+        h6: textTheme.bodyLarge,
+        h1Padding: EdgeInsets.zero,
+        h2Padding: EdgeInsets.zero,
+        h3Padding: EdgeInsets.zero,
+        h4Padding: EdgeInsets.zero,
+        h5Padding: EdgeInsets.zero,
+        h6Padding: EdgeInsets.zero,
+        del: const TextStyle(decoration: TextDecoration.lineThrough),
+        blockquote: textTheme.bodyMedium,
+        img: textTheme.bodyMedium,
+        checkbox: textTheme.bodyMedium?.copyWith(color: scheme.primary),
+        listBullet: textTheme.bodyMedium,
+        tablePadding: const EdgeInsets.only(bottom: 4),
         p: body,
         pPadding: const EdgeInsets.only(bottom: 2),
         strong: body?.copyWith(

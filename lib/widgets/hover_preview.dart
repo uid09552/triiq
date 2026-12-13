@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows [preview] in a floating card next to [child] once a mouse pointer
 /// has rested on it for [delay], and hides it when the pointer leaves.

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../evaluation/session_streams.dart';
 import 'chart_theme.dart';
@@ -266,9 +266,7 @@ class _StreamChartState extends State<StreamChart> {
             final end = vp.hi.ceil();
             final averages = <String, double>{
               for (final t in types)
-                if (_average(widget.streams.series[t]!, start, end)
-                    case final avg?)
-                  t: avg,
+                t: ?_average(widget.streams.series[t]!, start, end),
             };
             return SizedBox(
               height: 36,
@@ -355,13 +353,7 @@ class _StreamChartState extends State<StreamChart> {
                           },
                           averages: {
                             for (final t in types)
-                              if (_average(
-                                    widget.streams.series[t]!,
-                                    start,
-                                    end,
-                                  )
-                                  case final avg?)
-                                t: avg,
+                              t: ?_average(widget.streams.series[t]!, start, end),
                           },
                           readoutValues: {
                             if (readout != null)

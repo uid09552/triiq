@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/agent/training_detail.dart';
 import 'package:triiq/agent/workout_draft_parser.dart';

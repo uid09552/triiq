@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/intervals_session.dart';
 import '../../data/repositories/sync_state_repository.dart';

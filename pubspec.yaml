@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.5
+  sdk: ^3.13.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -99,6 +99,7 @@ dependencies:
   # The running app's version and build number (lib/info) — read from the
   # platform at runtime, so pubspec.yaml's `version:` stays the only place.
   package_info_plus: ^9.0.1
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
@@ -118,6 +119,10 @@ dev_dependencies:
 
   # Generates platform app icons from assets/icon/ (see `dart run flutter_launcher_icons`)
   flutter_launcher_icons: ^0.13.1
+
+  # Faked in test/screens/knowledge_library_screen_test.dart (the file picker).
+  file_selector_platform_interface: ^2.7.0
+  plugin_platform_interface: ^2.1.8
 
 flutter_launcher_icons:
   image_path: "assets/icon/icon.png"

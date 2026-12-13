@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lays [children] out one under the other on a phone, and two side by
 /// side from [twoColumnWidth] — charts on Insights, for instance, so a wide

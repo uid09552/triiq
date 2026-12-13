@@ -26,14 +26,11 @@ class YearSnapshot {
 /// when the day changes. Listeners hear when that happens.
 class YearStatsService extends ChangeNotifier {
   YearStatsService({
-    ActivitiesRepository? activities,
-    SyncStateRepository? syncState,
-    Listenable? invalidation,
+    this._activities,
+    this._syncState,
+    this._invalidation,
     DateTime Function()? clock,
-  }) : _activities = activities,
-       _syncState = syncState,
-       _clock = clock ?? clockNow,
-       _invalidation = invalidation {
+  }) : _clock = clock ?? clockNow {
     _invalidation?.addListener(invalidate);
   }
 

@@ -327,8 +327,9 @@ class SessionTemplate {
 
   factory SessionTemplate.fromJson(Map<String, dynamic> json) {
     final slot = SessionSlot.values.asNameMap()[json['slot']];
-    if (slot == null || slot == SessionSlot.strength)
+    if (slot == null || slot == SessionSlot.strength) {
       throw FormatException('Unknown slot "${json['slot']}".');
+    }
     final steps = [
       for (final s in json['steps'] as List)
         StepSpec.fromJson(s as Map<String, dynamic>),

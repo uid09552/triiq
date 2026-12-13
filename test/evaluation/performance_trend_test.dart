@@ -11,7 +11,7 @@ LocalActivity act(String id, String date, double? ef, {String type = 'Ride'}) =>
       movingTime: 3600,
       distance: null,
       trainingLoad: null,
-      raw: {if (ef != null) 'icu_efficiency_factor': ef},
+      raw: {'icu_efficiency_factor': ?ef},
       syncedAt: DateTime(2026),
     );
 

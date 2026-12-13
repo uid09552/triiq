@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langchain_core/chat_models.dart';
 import 'package:langchain_core/language_models.dart';
@@ -574,8 +574,8 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
 
   @override
   Future<ChatResult> invoke(
-    final PromptValue input, {
-    final FakeChatModelOptions? options,
+    PromptValue input, {
+    FakeChatModelOptions? options,
   }) async => ChatResult(
     id: 's$_index',
     output: turns[_index++],
@@ -586,16 +586,16 @@ class _ScriptedChatModel extends BaseChatModel<FakeChatModelOptions> {
 
   @override
   Stream<ChatResult> stream(
-    final PromptValue input, {
-    final FakeChatModelOptions? options,
+    PromptValue input, {
+    FakeChatModelOptions? options,
   }) async* {
     yield await invoke(input, options: options);
   }
 
   @override
   Future<List<int>> tokenize(
-    final PromptValue promptValue, {
-    final FakeChatModelOptions? options,
+    PromptValue promptValue, {
+    FakeChatModelOptions? options,
   }) async => const [];
 }
 
