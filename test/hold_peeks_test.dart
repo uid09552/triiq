@@ -618,7 +618,7 @@ void main() {
     // Peeks must never sit on an item whose long press means something else
     // (menus, sheets, drag). These files own such long presses, so they
     // must not use HoldPreview or Peekable at all. today_screen.dart is
-    // listed apart: its activity rows peek, its load tiles do not (the hero card
+    // listed apart: its activity rows (today_screen_tiles.dart) peek, its load tiles do not (the hero card
     // is allowed to peek, but only on its session icons) (that is
     // asserted on the rendered screen in test/today_states_test.dart).
     const excluded = [
@@ -692,14 +692,17 @@ void main() {
         'lib/screens/settings/year_goals_progress.dart',
         'lib/screens/today/readiness_card.dart',
         // Only the icons of today's sessions: the card's long press is gone.
-        'lib/screens/today/today_hero_card.dart',
+        // (The session rows live in a part of today_hero_card.dart.)
+        'lib/screens/today/today_hero_parts.dart',
         'lib/screens/today/week_ribbon.dart',
-        'lib/screens/today/today_screen.dart',
+        // Today's activity rows (a part of today_screen.dart).
+        'lib/screens/today/today_screen_tiles.dart',
         'lib/screens/activities/activities_screen.dart',
         // The stream-backed tiles on an activity's page (no long press
-        // before).
-        'lib/screens/activities/activity_detail_screen.dart',
-        'lib/screens/plan/plan_screen.dart',
+        // before), in a part of activity_detail_screen.dart.
+        'lib/screens/activities/activity_detail_parts.dart',
+        // The plan's session tiles (a part of plan_screen.dart).
+        'lib/screens/plan/plan_cards.dart',
         'lib/screens/events/events_screen.dart',
         'lib/screens/more/more_screen.dart',
       };
