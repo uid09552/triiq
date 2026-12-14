@@ -55,8 +55,8 @@ void main() {
       hits(
         RegExp(r'(Linear|Radial|Sweep)Gradient\('),
         allow: {
-          'widgets/charts/line_chart.dart',
-          'widgets/charts/stream_chart.dart',
+          'widgets/charts/line_chart_painter.dart',
+          'widgets/charts/stream_chart_painter.dart',
           'widgets/gauge_ring.dart',
         },
       ),

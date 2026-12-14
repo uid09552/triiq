@@ -150,6 +150,18 @@ Today's screens call into `lib/data/`, never into `lib/client/intervalls/`
 directly — that keeps the generated client swappable and the SQLite cache as
 the single read path for the UI.
 
+**File size.** Hand-written files under `lib/` stay below 800 lines. A larger
+one is split by responsibility into Dart `part` files of the same library
+(`part 'x_parts.dart';`), so private widgets and helpers move without
+becoming public: whole private widgets move as they are, and a long class
+moves groups of methods into a private `extension` on itself (a `State`'s
+extension calls `setState` through the state's `_update`). For example
+`training_data_tools.dart` keeps the class, its fields and helpers, with the
+tool schemas in `training_data_tools_specs.dart`, the read tools in
+`_reads.dart`, the plan/sync/readiness tools in `_plans.dart` and the summary
+buckets in `_buckets.dart`. The generated `lib/client/intervalls/` and
+`lib/l10n/app_localizations*.dart` are exempt.
+
 ### Navigation
 
 `MainShell` (`lib/widgets/main_shell.dart`) is a `Scaffold` with:
@@ -447,7 +459,7 @@ answer.
 | `openai_connection.dart` | OpenAI-compatible helpers: `checkOpenAiBaseUrl()` (https for any host, `http://` only for localhost/private/LAN), `isLocalServerUrl()`, `fetchOpenAiModels()` (`GET {base}/models`), `parseOpenAiModelList()`, and `LlmFailureKind` (401/404/429/5xx/tools/unreachable). Used by Settings, onboarding, the factory and backup restore |
 | `ollama_connection.dart` | `fetchOllamaModels()` — hits `/api/tags` to test a URL/key and list real models. Used by Settings, not by the agent path |
 | `system_prompt.dart` | The standing instructions, plus the per-message runtime context block |
-| `tools/training_data_tools.dart` | The tools the model can call (with `tools/season_tools.dart`, `tools/plan_assistant_tools.dart`, `tools/app_feature_tools.dart`) |
+| `tools/training_data_tools.dart` | The tools the model can call (with `tools/season_tools.dart`, `tools/plan_assistant_tools.dart`, `tools/app_feature_tools.dart`); its parts hold the tool schemas (`_specs`), the read tools (`_reads`), the plan, sync and readiness tools (`_plans`) and the summary buckets (`_buckets`) |
 | `training_agent.dart` | The tool-calling loop and the event stream the Chat screen renders |
 
 **Why the loop is hand-written.** LangChain.dart 0.9 ships an
@@ -1089,7 +1101,7 @@ both reading straight from the SQLite cache (no separate network call).
     prompted), regardless of whether it's saved or cancelled. Turning that
     setting off only stops the automatic prompt; the button keeps working.
 - Reached from **Insights → Activities**, from tapping any activity in Today's
-  "Today's activities" card (`_TodayActivities` in `today_screen.dart`), and
+  "Today's activities" card (`_TodayActivities` in `today_screen_tiles.dart`, a part of `today_screen.dart`), and
   from a sport row on Statistics, which passes `ActivitiesScreen(initialType:
   ...)` to open the list filtered to that sport. The filter is in-memory over
   the cached rows and shows as a chip under the app-bar title; clearing the
