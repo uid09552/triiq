@@ -29,8 +29,8 @@ ThemeData buildAppTheme(Brightness brightness) {
     onPrimary: dark ? DesignColors.darkBackground : DesignColors.surface,
     primaryContainer: mix(primary, dark ? 0.28 : 0.14),
     onPrimaryContainer: dark
-        ? const Color(0xFFE0E7FF)
-        : const Color(0xFF312E81),
+        ? const Color(0xFFFFEDD5)
+        : const Color(0xFF7C2D12),
     secondary: DesignColors.secondary,
     onSecondary: DesignColors.surface,
     secondaryContainer: mix(DesignColors.secondary, dark ? 0.28 : 0.14),
