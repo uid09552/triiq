@@ -25,6 +25,8 @@ import 'package:triiq/screens/today/today_screen.dart';
 import 'package:triiq/util/dates.dart';
 import 'package:triiq/widgets/main_navigation.dart';
 
+import '../support/classic_today_layout.dart';
+
 final _today = dateOnly(DateTime.now());
 
 LocalWellness _day(
@@ -560,6 +562,7 @@ void main() {
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
+      await useClassicTodayLayout();
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
       dir = await Directory.systemTemp.createTemp('triiq_today_readiness');

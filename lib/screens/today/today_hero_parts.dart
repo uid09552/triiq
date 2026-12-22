@@ -1,49 +1,5 @@
 part of 'today_hero_card.dart';
 
-class _DateBadge extends StatelessWidget {
-  const _DateBadge({required this.date, required this.locale});
-
-  final DateTime date;
-  final String locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return ExcludeSemantics(
-      child: Container(
-        width: 44,
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        decoration: BoxDecoration(
-          color: scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              DateFormat.MMM(locale).format(date).toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: scheme.onPrimaryContainer,
-                fontSize: 11,
-                letterSpacing: 0.8,
-              ),
-            ),
-            Text(
-              '${date.day}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: scheme.onPrimaryContainer,
-                fontWeight: FontWeight.w700,
-                height: 1.1,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// One of today's sessions still to do. Tap opens its steps; swipe right
 /// logs how it felt, swipe left moves it to tomorrow — both also as screen
 /// reader actions and in the ⋯ menu.

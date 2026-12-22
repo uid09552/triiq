@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 /// [buildAppTheme] for how they map onto Material.
 ///
 /// Design.md defines the light palette only. The dark values below are
-/// derived from it (same roles, a lighter indigo for contrast on dark).
+/// derived from it (same roles, a lighter orange for contrast on dark).
 abstract final class DesignColors {
   // Light (Design.md "Colors").
-  static const primary = Color(0xFF6366F1);
-  static const primaryHover = Color(0xFF4F46E5);
+  static const primary = Color(0xFFC2410C);
+  static const primaryHover = Color(0xFF9A3412);
   static const secondary = Color(0xFF20970B);
   static const neutral = Color(0xFF9C9C9C);
   static const background = Color(0xFFFAFAFA);
@@ -26,7 +26,7 @@ abstract final class DesignColors {
   static const chipText = Color(0xFF52525B);
 
   /// Flat dark surface for headers and avatars that carry white text (the
-  /// former indigo→amber gradients). Same in both modes, bordered in dark.
+  /// former brand gradients). Same in both modes, bordered in dark.
   static const ink = Color(0xFF111114);
 
   /// Content on [ink] and on map overlays: white in both themes.
@@ -40,7 +40,7 @@ abstract final class DesignColors {
   static const inkDark = Color(0xFF26262C);
 
   // Dark, derived.
-  static const darkPrimary = Color(0xFF818CF8);
+  static const darkPrimary = Color(0xFFFB923C);
   static const darkBackground = Color(0xFF0F0F12);
   static const darkSurface = Color(0xFF18181B);
   static const darkTextPrimary = Color(0xFFF4F4F5);
@@ -53,7 +53,7 @@ abstract final class DesignColors {
 /// Colours that carry data, not interaction (Design.md "Data colours").
 /// Categorical series use the Okabe–Ito palette, which stays apart for
 /// the common colour-vision deficiencies; each has a lighter variant for
-/// dark surfaces. Indigo is never a data colour.
+/// dark surfaces. The accent is never used as a data colour.
 abstract final class DesignData {
   // Okabe–Ito.
   static const blue = Color(0xFF0072B2);

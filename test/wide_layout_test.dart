@@ -56,31 +56,40 @@ void main() {
   });
 
   group('Today layout defaults', () {
-    test('a new install gets the lean layout', () async {
+    test('a new install gets the home cards', () async {
       SharedPreferences.setMockInitialValues({});
       final layout = TodayLayoutSettings.forTesting();
       await layout.load();
-      expect(layout.order.take(3), [
-        TodaySection.hero,
-        TodaySection.attention,
-        TodaySection.thisWeek,
-      ]);
-      for (final s in TodayLayoutSettings.defaultHidden) {
-        expect(layout.isVisible(s), isFalse, reason: s.name);
+      expect(layout.order, TodayLayoutSettings.defaultOrder);
+      for (final s in TodaySection.values) {
+        expect(
+          layout.isVisible(s),
+          !TodayLayoutSettings.defaultHidden.contains(s),
+          reason: s.name,
+        );
       }
-      expect(layout.isVisible(TodaySection.metrics), isTrue);
     });
 
-    test('an existing install keeps every section', () async {
-      SharedPreferences.setMockInitialValues({'theme_mode': 'dark'});
+    test('an untouched earlier default takes the home cards', () async {
+      SharedPreferences.setMockInitialValues({
+        'today.section_order': [
+          'hero',
+          'attention',
+          'thisWeek',
+          'weekRibbon',
+          'progress',
+          'metrics',
+          'activities',
+          'tomorrowsTraining',
+          'athlete',
+        ],
+        'today.hidden_sections': <String>[],
+      });
       final layout = TodayLayoutSettings.forTesting();
       await layout.load();
-      expect(layout.order, TodaySection.values);
-      expect(TodaySection.values.every(layout.isVisible), isTrue);
-      // Remembered from now on, so a later load agrees.
-      final again = TodayLayoutSettings.forTesting();
-      await again.load();
-      expect(again.order, TodaySection.values);
+      expect(layout.order, TodayLayoutSettings.defaultOrder);
+      expect(layout.isVisible(TodaySection.weekGoals), isTrue);
+      expect(layout.isVisible(TodaySection.metrics), isFalse);
     });
 
     test('a saved layout is left alone', () async {
@@ -90,7 +99,10 @@ void main() {
       });
       final layout = TodayLayoutSettings.forTesting();
       await layout.load();
-      expect(layout.order.first, TodaySection.athlete);
+      expect(
+        layout.order.indexOf(TodaySection.athlete),
+        lessThan(layout.order.indexOf(TodaySection.hero)),
+      );
       expect(layout.isVisible(TodaySection.athlete), isTrue);
     });
 

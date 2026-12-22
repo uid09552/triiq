@@ -23,13 +23,13 @@ Flutter app `triiq` (Dart SDK ^3.11.5).
 mapped onto Material in `lib/theme/app_theme.dart`. Rules:
 
 - Take colours from `Theme.of(context).colorScheme` (or `DesignColors`), never
-  hard-coded hex values in widgets. Indigo (`primary`) is for interactive
+  hard-coded hex values in widgets. The orange accent (`primary`) is for interactive
   elements only.
 - Radii from `DesignRadius`: 4 tags/badges, 6 buttons/inputs, 8 panels/menus,
   12 cards/sheets, pill for chips, avatars and status dots (2 for hairline
   bars). Don't mix them.
 - Data colours (sports, zones, risk, compare) from `DesignData`
-  (Okabe–Ito, colour-blind safe), never indigo.
+  (Okabe–Ito, colour-blind safe), never the accent.
 - No hex literals, gradients, unbundled weights (600/800/900) or
   `'monospace'` in widgets: `test/theme/design_guard_test.dart` fails on them.
 - Spacing on the 4 px grid (`DesignSpace`).

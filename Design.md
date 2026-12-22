@@ -15,8 +15,8 @@ Light palette (the source); dark values are derived with the same roles.
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| Primary | #6366F1 | #818CF8 | Interactive only: buttons, links, selected states, focus |
-| Primary hover | #4F46E5 | — | Hover/pressed on primary |
+| Primary (burnt orange) | #C2410C | #FB923C | Interactive only: buttons, links, selected states, focus |
+| Primary hover | #9A3412 | — | Hover/pressed on primary |
 | Secondary | #20970B | #20970B | TriIQ's own plan items (as opposed to Intervals.icu) |
 | Warning (tertiary) | #F59E0B | #F59E0B | Pending, caution, planned in Intervals.icu |
 | Error | #EF4444 | #EF4444 | Destructive actions, errors, red flags |
@@ -38,7 +38,8 @@ interaction:
 - Workout intensity follows power-zone colours (recovery grey-blue through
   anaerobic purple).
 - Projections and estimates are dashed and labelled "est.".
-- Indigo is never a data colour.
+- The accent is never used as a data colour; data oranges come from the
+  Okabe–Ito set.
 
 ## Typography
 - **UI and headings**: DM Sans (bundled, 400 / 500 / 700).
@@ -60,7 +61,7 @@ snackbars). App bar and bottom bar use a 1 px border, not a shadow. Focus is a
 2 px primary border.
 
 ## Components
-- **Buttons**: primary = indigo fill, white text, 6 px radius, medium weight,
+- **Buttons**: primary = orange fill, white text, 6 px radius, medium weight,
   38 px tall (touch target padded to 48). Secondary = outlined, 1 px border.
   Text buttons for low-emphasis actions. At most one filled primary button per
   section.
@@ -68,11 +69,11 @@ snackbars). App bar and bottom bar use a 1 px border, not a shadow. Focus is a
 - **Headers on detail screens**: the flat ink surface with white content
   (`inkDecoration`), 12 px radius. No gradients.
 - **Inputs**: surface fill, 1 px border, 6 px radius, 10 × 14 padding; focus
-  turns the border indigo; errors turn it red.
+  turns the border orange; errors turn it red.
 - **Chips**: pill-shaped, gray-100 fill, gray-600 text, 12 px medium; selected
-  = indigo fill, white text. Status chips use the semantic colours.
+  = orange fill, white text. Status chips use the semantic colours.
 - **Lists**: rows with 1 px dividers, 16 px horizontal padding.
-- **Checkboxes**: round; indigo when checked.
+- **Checkboxes**: round; orange when checked.
 - **Navigation**: bottom bar on phones (flat, top border), a rail from 840 dp.
   56 dp app bar with a bottom border.
 - **Calendar markers**: shape as well as colour — done = filled circle,
@@ -94,7 +95,7 @@ snackbars). App bar and bottom bar use a 1 px border, not a shadow. Focus is a
 ## Do's and Don'ts
 - Do take colours from `Theme.of(context).colorScheme` or the tokens; never a
   hex literal in a widget.
-- Do keep indigo for interactive elements.
+- Do keep the orange accent for interactive elements.
 - Do keep the 4 px grid.
 - Do check light and dark for anything new.
 - Do give shape or text alongside colour (WCAG 1.4.1).

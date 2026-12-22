@@ -73,6 +73,7 @@ import '../../widgets/hold_tip.dart';
 import 'tile_metric.dart';
 import 'tile_spark.dart';
 import 'today_hero_card.dart';
+import 'today_home_cards.dart';
 import 'today_layout_settings.dart';
 import 'train_now_screen.dart';
 import 'tss_history_screen.dart';
@@ -207,6 +208,8 @@ class _TodayScreenState extends State<TodayScreen> {
   List<LocalEvent> _tomorrowsPlan = const [];
   int _weekLoad = 0;
   int _weekPlannedLoad = 0;
+  LocalActivity? _latest;
+  List<LocalEvent> _upcoming = const [];
 
   DateTime get _now => (widget.clock ?? clockNow)();
 
@@ -325,20 +328,34 @@ class _TodayScreenState extends State<TodayScreen> {
         isoDate(weekStart),
         isoDate(weekEnd),
       );
+      final lastTwoWeeks = await _activitiesRepository.getRange(
+        isoDate(_now.subtract(const Duration(days: 13))),
+        _today,
+      );
+      final nextWeek = await _eventsRepository.getRange(
+        _tomorrow,
+        isoDate(_now.add(const Duration(days: 7))),
+      );
       if (!mounted) return fetched;
       setState(() {
+        _latest = _mostRecent(lastTwoWeeks);
+        _upcoming =
+            (dedupePlanned(nextWeek).where((e) => e.isTraining).toList()
+                  ..sort((a, b) => a.date.compareTo(b.date)))
+                .take(3)
+                .toList();
         _wellness = wellness;
         _wellnessWeekAgo = wellnessWeekAgo;
         _activities = activities;
         _weekActivities = weekActivities;
         _recentActivities = recentActivities;
         _weekEvents = dedupePlanned(weekEvents);
-        _todaysPlan = dedupePlanned(
-          todaysPlan,
-        ).where((e) => e.isTraining).toList();
-        _tomorrowsPlan = dedupePlanned(
-          tomorrowsPlan,
-        ).where((e) => e.isTraining).toList();
+        _todaysPlan = dedupePlanned(todaysPlan)
+            .where((e) => e.isTraining)
+            .toList();
+        _tomorrowsPlan = dedupePlanned(tomorrowsPlan)
+            .where((e) => e.isTraining)
+            .toList();
         _weekLoad = weekActivities.fold<int>(
           0,
           (sum, activity) => sum + (activity.trainingLoad ?? 0),
@@ -371,6 +388,15 @@ class _TodayScreenState extends State<TodayScreen> {
     await _loadThresholds();
     if (mounted) setState(() => _loading = false);
     return fetched;
+  }
+
+  static LocalActivity? _mostRecent(List<LocalActivity> activities) {
+    String start(LocalActivity a) => '${a.raw['start_date_local'] ?? a.date}';
+    LocalActivity? latest;
+    for (final a in activities) {
+      if (latest == null || start(a).compareTo(start(latest)) > 0) latest = a;
+    }
+    return latest;
   }
 
   Future<void> _loadRaceCountdown() async {
@@ -524,6 +550,9 @@ class _TodayScreenState extends State<TodayScreen> {
           fatigue: _score('fatigue'),
           soreness: _score('soreness'),
           statusChip: SyncStatusChip(),
+          // The home cards already say these.
+          showReadiness: !_layout.isVisible(TodaySection.weekGoals) || sick,
+          showTomorrow: !_layout.isVisible(TodaySection.upcoming),
           onRefresh: _refreshFromGesture,
           onTrainNow: _trainNow,
           onSwapEasier: (e) => _trainNow(eventId: e.id),
@@ -566,6 +595,44 @@ class _TodayScreenState extends State<TodayScreen> {
             raceDayForm: _raceDayForm,
           ),
         ],
+      ],
+      TodaySection.weekGoals => [
+        const SizedBox(height: 12),
+        WeekGoalsCard(
+          today: _now,
+          weekActivities: _weekActivities,
+          weekEvents: _weekEvents,
+          readiness: _readiness,
+          onExplainReadiness: _readiness == null
+              ? null
+              : () => showReadinessExplainSheet(context, _readiness!),
+        ),
+      ],
+      TodaySection.latestActivity => [
+        if (_latest case final latest?) ...[
+          const SizedBox(height: 12),
+          LatestActivityCard(
+            activity: latest,
+            today: _now,
+            todayCount: _activities.length,
+            onOpen: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ActivityDetailScreen(activity: latest),
+              ),
+            ),
+          ),
+        ],
+      ],
+      TodaySection.upcoming => [
+        const SizedBox(height: 12),
+        UpcomingCard(
+          events: _upcoming,
+          today: _now,
+          onOpen: _openPlanned,
+          onOpenCalendar: () => MainNavigation.instance.openCalendar(
+            dateOnly(_now).add(const Duration(days: 1)),
+          ),
+        ),
       ],
       TodaySection.attention => [
         AttentionStack(items: attention, onDismiss: _dismissAttention),
@@ -686,6 +753,7 @@ class _TodayScreenState extends State<TodayScreen> {
           TodaySection.hero,
           TodaySection.activities,
           TodaySection.athlete,
+          TodaySection.latestActivity,
         }.contains(s);
       }
       if (raceWeek && s == TodaySection.metrics) return false;
@@ -776,6 +844,7 @@ class _TodayScreenState extends State<TodayScreen> {
   /// What to do today stays on the left on a wide window; figures, targets
   /// and the rest go on the right.
   static const _primaryColumn = {
+    TodaySection.weekGoals,
     TodaySection.hero,
     TodaySection.attention,
     TodaySection.weekRibbon,

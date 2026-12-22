@@ -20,6 +20,8 @@ import 'package:triiq/screens/today/today_screen.dart';
 import 'package:triiq/screens/today/train_now_screen.dart';
 import 'package:triiq/util/dates.dart';
 
+import 'support/classic_today_layout.dart';
+
 void main() {
   late Directory dir;
   late AppDatabase database;
@@ -41,6 +43,7 @@ void main() {
 
   testWidgets('a local-only plan session counts on Today without a '
       'connection', (tester) async {
+    await useClassicTodayLayout();
     final plans = PlansRepository(database: database);
     final monday = startOfWeek(clockNow());
     final draft =
