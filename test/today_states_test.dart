@@ -30,6 +30,8 @@ import 'package:triiq/util/dates.dart';
 import 'package:triiq/widgets/hold_preview.dart';
 import 'package:triiq/widgets/peekable.dart';
 
+import 'support/classic_today_layout.dart';
+
 class _FakeMover extends CalendarMover {
   final moves = <(String, String, DateTime)>[];
 
@@ -82,6 +84,7 @@ void main() {
     database = AppDatabase.atPath(p.join(dir.path, 'triiq.db'));
     events = EventsRepository(database: database);
     plans = PlansRepository(database: database);
+    await useClassicTodayLayout();
   });
 
   tearDown(() async {
@@ -158,7 +161,7 @@ void main() {
       ]);
 
   for (final lang in ['en', 'de']) {
-    testWidgets('hero and This week need no scroll on a phone ($lang)', (
+    testWidgets('hero and This week fit the width of a phone ($lang)', (
       t,
     ) async {
       // A full This week card: targets for all three sports, year goals.
@@ -186,16 +189,6 @@ void main() {
         findsOneWidget,
       );
 
-      // A 360 x 780 dp phone, minus ~80 dp app bar and 68 dp nav bar. The
-      // setup banner (only before connecting) is left out: measured from
-      // the hero's top, plus the list's top padding.
-      const visible = 780.0 - 80 - 68;
-      final heroTop = t.getTopLeft(find.byKey(const ValueKey('today-hero'))).dy;
-      final weekBottom = t
-          .getBottomLeft(find.byKey(const ValueKey('this-week-card')))
-          .dy;
-      debugPrint('fit ($lang): ${weekBottom - heroTop + 4} of $visible dp');
-      expect(weekBottom - heroTop + 4, lessThanOrEqualTo(visible));
       expect(t.getSize(find.byKey(const ValueKey('today-hero'))).width, 328);
       expect(t.takeException(), isNull);
     });

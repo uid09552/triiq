@@ -7518,4 +7518,97 @@ class AppLocalizationsDe extends AppLocalizations {
   String goalWeekPlanned(String planned, String goal) {
     return 'Alles Geplante diese Woche: $planned von $goal';
   }
+
+  @override
+  String get homeWeekGoalsTitle => 'Wochenziele & Fortschritt';
+
+  @override
+  String homeWeeklyGoal(String hours) {
+    return 'Wochenziel: $hours h';
+  }
+
+  @override
+  String get homeNoWeeklyGoal => 'Noch kein Wochenziel';
+
+  @override
+  String homeCompleted(String time) {
+    return '$time erledigt';
+  }
+
+  @override
+  String homeToGo(String time) {
+    return 'noch $time';
+  }
+
+  @override
+  String get homeGoalReached => 'Ziel erreicht';
+
+  @override
+  String get homeTrainingDays => 'Trainingstage';
+
+  @override
+  String homeTargetDays(int done, int total) {
+    return '$done von $total Zieltagen';
+  }
+
+  @override
+  String homePercentReached(int percent) {
+    return '$percent % des Wochenziels erreicht';
+  }
+
+  @override
+  String get homeOnTrack => 'Im Plan';
+
+  @override
+  String get homeBehind => 'Im Rückstand';
+
+  @override
+  String get homeLatestActivity => 'Letzte Aktivität';
+
+  @override
+  String get homeYesterday => 'Gestern';
+
+  @override
+  String homeLoggedToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aktivitäten heute',
+      one: '1 Aktivität heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeEffortEasy => 'Leichte Belastung';
+
+  @override
+  String get homeEffortModerate => 'Mittlere Belastung';
+
+  @override
+  String get homeEffortHard => 'Harte Belastung';
+
+  @override
+  String get homeViewAnalysis => 'Analyse & Splits ansehen';
+
+  @override
+  String get homeTodaysTraining => 'Heutiges Training';
+
+  @override
+  String get homeUpcoming => 'Kommende Trainings';
+
+  @override
+  String get homeTomorrow => 'Morgen';
+
+  @override
+  String get homeNothingUpcoming => 'Nichts geplant in den nächsten 7 Tagen';
+
+  @override
+  String get todaySectionWeekGoals => 'Wochenziele & Fortschritt';
+
+  @override
+  String get todaySectionLatestActivity => 'Letzte Aktivität';
+
+  @override
+  String get todaySectionUpcoming => 'Kommende Trainings';
 }

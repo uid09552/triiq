@@ -8840,7 +8840,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroActionStart.
   ///
   /// In en, this message translates to:
-  /// **'Start'**
+  /// **'Start workout'**
   String get heroActionStart;
 
   /// No description provided for @heroActionSwap.
@@ -12095,6 +12095,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All planned this week: {planned} of {goal}'**
   String goalWeekPlanned(String planned, String goal);
+
+  /// No description provided for @homeWeekGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goals & progress'**
+  String get homeWeekGoalsTitle;
+
+  /// No description provided for @homeWeeklyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal: {hours} h'**
+  String homeWeeklyGoal(String hours);
+
+  /// No description provided for @homeNoWeeklyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'No weekly goal yet'**
+  String get homeNoWeeklyGoal;
+
+  /// No description provided for @homeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} completed'**
+  String homeCompleted(String time);
+
+  /// No description provided for @homeToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} to go'**
+  String homeToGo(String time);
+
+  /// No description provided for @homeGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get homeGoalReached;
+
+  /// No description provided for @homeTrainingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days'**
+  String get homeTrainingDays;
+
+  /// No description provided for @homeTargetDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} target days'**
+  String homeTargetDays(int done, int total);
+
+  /// No description provided for @homePercentReached.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of weekly target reached'**
+  String homePercentReached(int percent);
+
+  /// No description provided for @homeOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get homeOnTrack;
+
+  /// No description provided for @homeBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get homeBehind;
+
+  /// No description provided for @homeLatestActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest activity'**
+  String get homeLatestActivity;
+
+  /// No description provided for @homeYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get homeYesterday;
+
+  /// No description provided for @homeLoggedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 activity logged today} other{{count} activities logged today}}'**
+  String homeLoggedToday(int count);
+
+  /// No description provided for @homeEffortEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy effort'**
+  String get homeEffortEasy;
+
+  /// No description provided for @homeEffortModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate effort'**
+  String get homeEffortModerate;
+
+  /// No description provided for @homeEffortHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard effort'**
+  String get homeEffortHard;
+
+  /// No description provided for @homeViewAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'View analysis & splits'**
+  String get homeViewAnalysis;
+
+  /// No description provided for @homeTodaysTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s training'**
+  String get homeTodaysTraining;
+
+  /// No description provided for @homeUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming training'**
+  String get homeUpcoming;
+
+  /// No description provided for @homeTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get homeTomorrow;
+
+  /// No description provided for @homeNothingUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned in the next 7 days'**
+  String get homeNothingUpcoming;
+
+  /// No description provided for @todaySectionWeekGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goals & progress'**
+  String get todaySectionWeekGoals;
+
+  /// No description provided for @todaySectionLatestActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest activity'**
+  String get todaySectionLatestActivity;
+
+  /// No description provided for @todaySectionUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming training'**
+  String get todaySectionUpcoming;
 }
 
 class _AppLocalizationsDelegate

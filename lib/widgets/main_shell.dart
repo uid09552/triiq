@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
 
 import '../data/sync/auto_sync_service.dart';
 import '../l10n/app_localizations.dart';
@@ -9,6 +10,8 @@ import '../onboarding/onboarding_screen.dart';
 import '../onboarding/onboarding_settings.dart';
 import '../screens/insights/new_training_trigger.dart';
 import '../screens/more/customize_navigation_sheet.dart';
+import '../screens/settings/settings_screen.dart';
+import '../util/clock.dart';
 import 'main_navigation.dart';
 
 /// From this width the bottom bar gives way to a navigation rail.
@@ -153,7 +156,12 @@ class _MainShellState extends State<MainShell> {
         // A pinned More entry brings its own top bar (see ShellTabScope).
         appBar: selected.isCore
             ? AppBar(
-                title: Text(selected.title(l10n)),
+                title: selected.id == MainNavigation.todayTab
+                    ? const _TodayTitle()
+                    : Text(selected.title(l10n)),
+                toolbarHeight: selected.id == MainNavigation.todayTab
+                    ? MediaQuery.textScalerOf(context).scale(48) + 16
+                    : null,
                 actions: [
                   if (selected.id == NavigationLayout.moreId)
                     IconButton(
@@ -163,6 +171,27 @@ class _MainShellState extends State<MainShell> {
                       onPressed: _customize,
                     ),
                   const ProfileButton(),
+                  if (selected.id == MainNavigation.todayTab) ...[
+                    IconButton(
+                      key: const ValueKey('today-notifications'),
+                      tooltip: SettingsSection.notifications.title(l10n),
+                      icon: const Icon(Icons.notifications_outlined),
+                      onPressed: () => openSettingsSection(
+                        context,
+                        SettingsSection.notifications,
+                      ),
+                    ),
+                    IconButton(
+                      key: const ValueKey('today-settings'),
+                      tooltip: l10n.titleSettings,
+                      icon: const Icon(Icons.settings_outlined),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 12),
                 ],
               )
@@ -247,6 +276,29 @@ class _MainShellState extends State<MainShell> {
                 ),
               ),
       ),
+    );
+  }
+}
+
+/// "Today" with the date under it.
+class _TodayTitle extends StatelessWidget {
+  const _TodayTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.navToday),
+        Text(
+          DateFormat.MMMMEEEEd(locale).format(clockNow()),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }

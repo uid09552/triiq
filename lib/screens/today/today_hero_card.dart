@@ -16,6 +16,7 @@ import '../../season/illness_mode.dart'
 import '../activities/activity_icons.dart';
 import '../calendar/performance_trend_icon.dart';
 import 'readiness_card.dart';
+import 'today_home_cards.dart' show HomeOverline;
 import '../season/life_mode_sheet.dart';
 import '../../theme/design_tokens.dart';
 
@@ -111,6 +112,8 @@ class TodayHeroCard extends StatelessWidget {
     this.fatigue,
     this.soreness,
     this.statusChip,
+    this.showReadiness = true,
+    this.showTomorrow = true,
   });
 
   final DateTime date;
@@ -133,6 +136,10 @@ class TodayHeroCard extends StatelessWidget {
   final int? soreness;
 
   final Widget? statusChip;
+
+  /// Off when another card on the screen shows readiness or what's next.
+  final bool showReadiness;
+  final bool showTomorrow;
   final VoidCallback onRefresh;
   final VoidCallback onTrainNow;
   final ValueChanged<LocalEvent>? onSwapEasier;
@@ -383,8 +390,6 @@ class TodayHeroCard extends StatelessWidget {
     final header = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        _DateBadge(date: date, locale: locale),
-        const SizedBox(width: 12),
         Expanded(
           child: Semantics(
             container: true,
@@ -393,13 +398,7 @@ class TodayHeroCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  DateFormat.EEEE(locale).format(date).toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    letterSpacing: 1.0,
-                  ),
-                ),
+                HomeOverline(l10n.homeTodaysTraining),
                 Text(
                   _title(l10n),
                   key: const ValueKey('hero-title'),
@@ -424,7 +423,7 @@ class TodayHeroCard extends StatelessWidget {
             ),
           ),
         ),
-        if (!_sick) _readinessSlot(context, l10n),
+        if (!_sick && showReadiness) _readinessSlot(context, l10n),
       ],
     );
 
@@ -503,7 +502,7 @@ class TodayHeroCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 4),
+        padding: const EdgeInsets.fromLTRB(16, 16, 12, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -515,57 +514,30 @@ class TodayHeroCard extends StatelessWidget {
                   : const Duration(milliseconds: 250),
               child: body,
             ),
-            const SizedBox(height: 6),
-            if (!_feelDone)
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      key: ValueKey('hero-primary-${primary.name}'),
-                      onPressed: _primary,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        visualDensity: VisualDensity.compact,
-                        shape: const StadiumBorder(),
-                      ),
-                      icon: Icon(primaryIcon, size: 18),
-                      label: Text(
-                        primaryLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  refreshButton,
-                  moreButton,
-                ],
+            const SizedBox(height: DesignSpace.s8),
+            Padding(
+              padding: const EdgeInsets.only(right: DesignSpace.s4),
+              child: _actions(
+                context,
+                l10n,
+                primary,
+                primaryIcon,
+                primaryLabel,
               ),
-            // Once the feel is logged there is nothing left to do for the
-            // day: no primary button, so refresh and more sit on the same
-            // line as the chips instead of floating alone.
+            ),
             Row(
               children: [
                 Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      ActionChip(
-                        key: const ValueKey('hero-ask-trainer'),
-                        avatar: const Icon(Icons.chat_bubble_outline, size: 16),
-                        label: Text(l10n.heroAskTrainer),
-                        visualDensity: VisualDensity.compact,
-                        onPressed: onAskTrainer,
-                      ),
-                      ?statusChip,
-                    ],
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: statusChip,
                   ),
                 ),
-                if (_feelDone) ...[refreshButton, moreButton],
+                refreshButton,
+                moreButton,
               ],
             ),
-            if (!_sick) ...[
+            if (!_sick && showTomorrow) ...[
               const Divider(height: 8),
               _TomorrowStrip(
                 text: _tomorrowText(l10n),
@@ -577,6 +549,52 @@ class TodayHeroCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// The day's action beside "Ask the trainer"; one above the other when
+  /// large text or a narrow card leaves no room.
+  Widget _actions(
+    BuildContext context,
+    AppLocalizations l10n,
+    HeroAction primary,
+    IconData icon,
+    String label,
+  ) {
+    final ask = OutlinedButton.icon(
+      key: const ValueKey('hero-ask-trainer'),
+      onPressed: onAskTrainer,
+      icon: const Icon(Icons.chat_bubble_outline, size: 18),
+      label: Text(l10n.heroAskTrainer, textAlign: TextAlign.center),
+    );
+    if (_feelDone) return ask;
+    final main = FilledButton.icon(
+      key: ValueKey('hero-primary-${primary.name}'),
+      onPressed: _primary,
+      icon: Icon(icon, size: 18),
+      label: Text(label, textAlign: TextAlign.center),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        if (scale > 1.3 || constraints.maxWidth < 320) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              main,
+              const SizedBox(height: DesignSpace.s8),
+              ask,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: main),
+            const SizedBox(width: DesignSpace.s8),
+            Expanded(child: ask),
+          ],
+        );
+      },
     );
   }
 
@@ -600,9 +618,8 @@ class TodayHeroCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
             TextButton(
               key: const ValueKey('readiness-waiting-refresh'),
@@ -646,9 +663,8 @@ class TodayHeroCard extends StatelessWidget {
                     l10n.readinessTitle,
                     key: const ValueKey('hero-readiness-label'),
                     maxLines: 1,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
               ),

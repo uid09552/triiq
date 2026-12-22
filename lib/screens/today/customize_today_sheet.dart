@@ -6,6 +6,9 @@ import 'today_layout_settings.dart';
 String todaySectionLabel(AppLocalizations l10n, TodaySection section) =>
     switch (section) {
       TodaySection.hero => l10n.todaySectionHero,
+      TodaySection.weekGoals => l10n.todaySectionWeekGoals,
+      TodaySection.latestActivity => l10n.todaySectionLatestActivity,
+      TodaySection.upcoming => l10n.todaySectionUpcoming,
       TodaySection.weekRibbon => l10n.todaySectionWeekRibbon,
       TodaySection.progress => l10n.todaySectionProgress,
       TodaySection.attention => l10n.todaySectionAttention,

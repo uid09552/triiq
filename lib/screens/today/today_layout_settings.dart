@@ -27,6 +27,15 @@ enum TodaySection {
   activities,
   tomorrowsTraining,
   athlete,
+
+  /// The week's time goal, training days and readiness.
+  weekGoals,
+
+  /// The most recent activity.
+  latestActivity,
+
+  /// The next planned sessions after today.
+  upcoming,
 }
 
 /// Order and visibility of [TodaySection]s on Today — a personal layout,
@@ -45,12 +54,15 @@ class TodayLayoutSettings extends ChangeNotifier {
   static const _timeOfDayKey = 'today.time_of_day_order';
   static const _allTilesKey = 'today.all_load_tiles';
 
-  /// The lean layout for new installs and "Reset layout": what to do today
-  /// first, then the week, then the load tiles. The rest is one switch away
-  /// in Customize Today.
+  /// The home layout for new installs and "Reset layout": the week's goal,
+  /// the latest activity, today's training and what comes next. The rest is
+  /// one switch away in Customize Today.
   static const defaultOrder = [
-    TodaySection.hero,
+    TodaySection.weekGoals,
     TodaySection.attention,
+    TodaySection.latestActivity,
+    TodaySection.hero,
+    TodaySection.upcoming,
     TodaySection.thisWeek,
     TodaySection.weekRibbon,
     TodaySection.progress,
@@ -60,9 +72,28 @@ class TodayLayoutSettings extends ChangeNotifier {
     TodaySection.athlete,
   ];
   static const defaultHidden = {
+    TodaySection.thisWeek,
+    TodaySection.weekRibbon,
+    TodaySection.progress,
+    TodaySection.metrics,
+    TodaySection.activities,
     TodaySection.tomorrowsTraining,
     TodaySection.athlete,
   };
+
+  /// The default layout before the home cards. Stored unchanged, it gives
+  /// way to [defaultOrder] and [defaultHidden].
+  static const _previousDefaultOrder = [
+    'hero',
+    'attention',
+    'thisWeek',
+    'weekRibbon',
+    'progress',
+    'metrics',
+    'activities',
+    'tomorrowsTraining',
+    'athlete',
+  ];
 
   /// Section names of earlier versions, and where they went. Several old
   /// sections merged into one new one; the first of them in the stored order
@@ -145,22 +176,11 @@ class TodayLayoutSettings extends ChangeNotifier {
           ..clear()
           ..addAll(migrated.hidden);
         if (migrated.changed) await _persist();
-      } else if (prefs.getKeys().any(
-        (k) => !k.startsWith('today.') && !k.startsWith('onboarding.'),
-      )) {
-        // An existing install that never customized Today: keep every
-        // section it has always shown rather than hiding ones the athlete
-        // is used to.
-        _order = List.of(defaultOrder);
-        _hidden.clear();
-        await _persist();
       } else {
         _order = List.of(defaultOrder);
         _hidden
           ..clear()
           ..addAll(defaultHidden);
-        // Saved right away, so settings chosen later (onboarding, targets)
-        // don't make the next start look like an older install.
         await _persist();
       }
       _collapsed
@@ -183,6 +203,16 @@ class TodayLayoutSettings extends ChangeNotifier {
   @visibleForTesting
   static ({List<TodaySection> order, Set<TodaySection> hidden, bool changed})
   migrate(List<String> storedOrder, List<String>? storedHidden) {
+    if (listEquals(storedOrder, _previousDefaultOrder) &&
+        (storedHidden ?? const <String>[]).every(
+          const {'tomorrowsTraining', 'athlete'}.contains,
+        )) {
+      return (
+        order: List.of(defaultOrder),
+        hidden: {...defaultHidden},
+        changed: true,
+      );
+    }
     var changed = false;
     TodaySection? resolve(String name) {
       for (final s in TodaySection.values) {

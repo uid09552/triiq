@@ -5400,7 +5400,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heroMoveToTomorrow => 'Move to tomorrow';
 
   @override
-  String get heroActionStart => 'Start';
+  String get heroActionStart => 'Start workout';
 
   @override
   String get heroActionSwap => 'Swap for easier';
@@ -7461,4 +7461,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String goalWeekPlanned(String planned, String goal) {
     return 'All planned this week: $planned of $goal';
   }
+
+  @override
+  String get homeWeekGoalsTitle => 'Weekly goals & progress';
+
+  @override
+  String homeWeeklyGoal(String hours) {
+    return 'Weekly goal: $hours h';
+  }
+
+  @override
+  String get homeNoWeeklyGoal => 'No weekly goal yet';
+
+  @override
+  String homeCompleted(String time) {
+    return '$time completed';
+  }
+
+  @override
+  String homeToGo(String time) {
+    return '$time to go';
+  }
+
+  @override
+  String get homeGoalReached => 'Goal reached';
+
+  @override
+  String get homeTrainingDays => 'Training days';
+
+  @override
+  String homeTargetDays(int done, int total) {
+    return '$done of $total target days';
+  }
+
+  @override
+  String homePercentReached(int percent) {
+    return '$percent% of weekly target reached';
+  }
+
+  @override
+  String get homeOnTrack => 'On track';
+
+  @override
+  String get homeBehind => 'Behind';
+
+  @override
+  String get homeLatestActivity => 'Latest activity';
+
+  @override
+  String get homeYesterday => 'Yesterday';
+
+  @override
+  String homeLoggedToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities logged today',
+      one: '1 activity logged today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeEffortEasy => 'Easy effort';
+
+  @override
+  String get homeEffortModerate => 'Moderate effort';
+
+  @override
+  String get homeEffortHard => 'Hard effort';
+
+  @override
+  String get homeViewAnalysis => 'View analysis & splits';
+
+  @override
+  String get homeTodaysTraining => 'Today\'s training';
+
+  @override
+  String get homeUpcoming => 'Upcoming training';
+
+  @override
+  String get homeTomorrow => 'Tomorrow';
+
+  @override
+  String get homeNothingUpcoming => 'Nothing planned in the next 7 days';
+
+  @override
+  String get todaySectionWeekGoals => 'Weekly goals & progress';
+
+  @override
+  String get todaySectionLatestActivity => 'Latest activity';
+
+  @override
+  String get todaySectionUpcoming => 'Upcoming training';
 }

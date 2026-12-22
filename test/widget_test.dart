@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,7 +13,7 @@ void main() {
     await tester.pumpWidget(const TriiqApp());
 
     expect(find.text('Today'), findsWidgets);
-    expect(find.text('Ready to train'), findsOneWidget);
+    expect(find.byKey(const ValueKey('week-goals-card')), findsOneWidget);
 
     // Not pumpAndSettle: Today's data-loading spinner is indeterminate and
     // stays mounted (offstage) in the IndexedStack, so it never settles.

@@ -23,6 +23,7 @@ void main() {
   test('order, visibility and the two options persist', () async {
     final s = TodayLayoutSettings.forTesting();
     await s.move(TodayLayoutSettings.defaultOrder.length - 1, 0);
+    await s.setVisible(TodaySection.metrics, true);
     await s.setVisible(TodaySection.metrics, false);
     await s.setTimeOfDayOrder(true);
     await s.setAllLoadTiles(true);
@@ -36,7 +37,7 @@ void main() {
 
     await fresh.reset();
     expect(fresh.order, TodayLayoutSettings.defaultOrder);
-    expect(fresh.isVisible(TodaySection.metrics), isTrue);
+    expect(fresh.isVisible(TodaySection.metrics), isFalse);
     expect(fresh.timeOfDayOrder, isFalse);
   });
 
@@ -60,13 +61,16 @@ void main() {
       final s = TodayLayoutSettings.forTesting();
       await s.load();
       expect(s.order, [
+        TodaySection.weekGoals, // new home cards: no predecessor placed
         TodaySection.metrics,
         TodaySection.athlete,
         TodaySection.thisWeek, // weekly targets (first of the merged two)
         TodaySection.weekRibbon, // new: after This week, as by default
         TodaySection.progress, // new: after the week ribbon, as by default
         TodaySection.hero, // readiness
+        TodaySection.upcoming, // new: after the hero, as by default
         TodaySection.attention, // adjustments
+        TodaySection.latestActivity, // new: after attention
         TodaySection.activities,
         TodaySection.tomorrowsTraining,
       ]);
@@ -124,6 +128,7 @@ void main() {
       await s.load();
       expect(s.order, TodayLayoutSettings.defaultOrder);
       for (final x in [
+        TodaySection.weekGoals,
         TodaySection.hero,
         TodaySection.weekRibbon,
         TodaySection.attention,
