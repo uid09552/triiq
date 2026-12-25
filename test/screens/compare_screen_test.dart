@@ -8,6 +8,8 @@ import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/compare/compare_screen.dart';
 import 'package:triiq/util/dates.dart';
 
+import '../support/pump_until.dart';
+
 LocalActivity _act(String id, int daysAgo, double distance, int seconds) =>
     LocalActivity(
       id: id,
@@ -78,11 +80,17 @@ void main() {
     expect(find.text('Run a'), findsOneWidget);
     expect(find.byKey(const ValueKey('compare-map-card')), findsNothing);
 
+    await pumpUntilFound(tester, find.byKey(const ValueKey('pick-second')));
     await tester.tap(find.byKey(const ValueKey('pick-second')));
     await _settle(tester);
+    await pumpUntilFound(tester, find.byKey(const ValueKey('pick-b')));
     await tester.tap(find.byKey(const ValueKey('pick-b')));
     await _settle(tester);
 
+    await pumpUntilFound(
+      tester,
+      find.byKey(const ValueKey('compare-map-card')),
+    );
     expect(find.byKey(const ValueKey('compare-map-card')), findsOneWidget);
     expect(find.text('Side by side'), findsOneWidget);
     expect(find.byKey(const ValueKey('cmp-readout')), findsOneWidget);
@@ -109,6 +117,7 @@ void main() {
     expect(find.byKey(const ValueKey('compare-tracker-b')), findsOneWidget);
 
     // Switching to the time axis keeps the tracker.
+    await pumpUntilFound(tester, find.byKey(const ValueKey('chart-options')));
     await tester.tap(find.byKey(const ValueKey('chart-options')));
     await _settle(tester);
     await tester.tap(find.text('Time'));
@@ -136,6 +145,7 @@ void main() {
 
     await tester.tap(find.text('Periods'));
     await _settle(tester);
+    await pumpUntilFound(tester, find.byKey(const ValueKey('chart-options')));
     await tester.tap(find.byKey(const ValueKey('chart-options')));
     await _settle(tester);
     await tester.tap(find.text('Run').first);
@@ -145,6 +155,7 @@ void main() {
     await tester.tapAt(const Offset(5, 5));
     await _settle(tester);
 
+    await pumpUntilFound(tester, find.text('This block'));
     expect(find.text('This block'), findsWidgets);
     expect(find.text('Previous block'), findsWidgets);
     expect(find.text('+25%'), findsWidgets); // 8 km -> 10 km

@@ -10,6 +10,8 @@ import 'package:triiq/screens/activities/activity_extras_card.dart';
 import 'package:triiq/screens/statistics/best_efforts_screen.dart';
 import 'package:triiq/screens/statistics/load_heatmap_screen.dart';
 
+import '../support/pump_until.dart';
+
 Widget _app(Widget home) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -265,7 +267,7 @@ void main() {
       await tester.pumpWidget(
         _page(BestEffortsScreen(repository: repo, today: now)),
       );
-      await _settle(tester);
+      await pumpUntilFound(tester, find.text('Best efforts · 1m'));
 
       expect(find.text('Best efforts · 1m'), findsOneWidget);
       // 1 min: 500 W now against 540 W before = -7.4 %.

@@ -12,6 +12,7 @@ def main(path: str) -> int:
     tests: dict[int, dict] = {}
     done: set[int] = set()
     last_start: tuple[float, str] | None = None
+    finished = False  # the run's closing "done" event was written
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
@@ -24,6 +25,8 @@ def main(path: str) -> int:
                 tests[t["id"]] = t
                 if not t.get("name", "").startswith("loading "):
                     last_start = (e["time"] / 1000, t["name"])
+            elif kind == "done":
+                finished = True
             elif kind == "testDone":
                 done.add(e["testID"])
     running = [
@@ -33,6 +36,8 @@ def main(path: str) -> int:
         print("Tests started but never finished (the likely hang):")
         for t in running:
             print(f"  - {t['name']}  [{t.get('url', '?')}]")
+    elif finished:
+        print("All tests finished: an ordinary failure, not a hang.")
     elif last_start:
         print(f"All started tests finished; last one: {last_start[1]}")
         print("The process hung after the tests (teardown / leaked timer).")
