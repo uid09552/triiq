@@ -10,6 +10,8 @@ import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/today/progress_card.dart';
 import 'package:triiq/util/clock.dart';
 
+import 'support/pump_until.dart';
+
 LocalActivity _a(
   String id,
   String date,
@@ -92,9 +94,7 @@ void main() {
           home: Scaffold(body: ProgressCard(repository: repo)),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 100)));
       await tester.pump();
 
       String text(String key) =>
@@ -124,9 +124,7 @@ void main() {
           home: Scaffold(body: ProgressCard(repository: repo)),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 100)));
       await tester.pump();
 
       final chart = find.byKey(const ValueKey('progress-chart'));
@@ -135,8 +133,9 @@ void main() {
       await tester.tapAt(Offset(box.left + box.width * 10 / 11, box.center.dy));
       await tester.pump();
       expect(
-        (tester.widget(find.byKey(const ValueKey('progress-distance'))) as Text)
-            .data,
+        (tester.widget(
+          find.byKey(const ValueKey('progress-distance')),
+        ) as Text).data,
         '30.0 km',
       );
     });
@@ -151,9 +150,7 @@ void main() {
           ),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 100)));
       await tester.pump();
       expect(find.byKey(const ValueKey('progress-card')), findsNothing);
     });

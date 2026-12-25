@@ -54,26 +54,23 @@ jobs:
       - run: flutter pub get
       # Live Intervals.icu tests skip without INTERVALS_API_KEY. Known flaky
       # tests are tracked in docs/flaky-tests.md rather than skipped.
-      # The test process occasionally hangs (a shard normally takes ~5 min),
-      # and a few widget tests leak a pending sqflite timer under CI load.
-      # Each attempt is capped at 7 min; two retries before the shard fails.
+      # One attempt, no retries: a retry hides real regressions. A shard
+      # normally takes ~4 min and twice that on a slow runner, so the cap only
+      # stops a real hang (#153).
       - name: flutter test
+        timeout-minutes: 18
         run: |
-          for attempt in 1 2 3; do
-            if timeout --signal=KILL 7m flutter test --timeout 120s \
-                --file-reporter json:report-$attempt.json \
-                --total-shards 4 --shard-index $((${{ matrix.shard }} - 1)); then
-              exit 0
-            fi
-            echo "::warning::flutter test attempt $attempt failed or hung"
-            # Which test never finished? (see docs/flaky-tests.md)
-            python3 tool/ci_hang_report.py report-$attempt.json || true
-          done
-          exit 1
+          flutter test --timeout 120s \
+            --file-reporter json:report.json \
+            --total-shards 4 --shard-index $((${{ matrix.shard }} - 1))
+      # Which test never finished? (see docs/flaky-tests.md)
+      - name: Name unfinished tests
+        if: failure() || cancelled()
+        run: python3 tool/ci_hang_report.py report.json || true
       - name: Upload test reports
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: test-report-shard-${{ matrix.shard }}
-          path: report-*.json
+          path: report.json
           retention-days: 7

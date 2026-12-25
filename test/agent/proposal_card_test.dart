@@ -24,6 +24,8 @@ import 'package:triiq/plan/plan_service.dart';
 import 'package:triiq/plan/proposal_safety.dart';
 import 'package:triiq/screens/chat/proposal_card.dart';
 
+import '../support/pump_until.dart';
+
 class _NoWorkouts implements PlannedWorkoutWriter {
   @override
   Future<Event> createPlannedWorkout(PlannedWorkoutDraft draft) async =>
@@ -117,9 +119,7 @@ void main() {
 
   Future<void> realWait(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
   }

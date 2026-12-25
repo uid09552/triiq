@@ -21,6 +21,8 @@ import 'package:triiq/screens/settings/calendar_settings_section.dart';
 import 'package:triiq/util/clock.dart';
 import 'package:triiq/util/dates.dart';
 
+import 'support/pump_until.dart';
+
 class _RecordingWorkouts implements PlannedWorkoutWriter {
   final created = <PlannedWorkoutDraft>[];
 
@@ -95,9 +97,7 @@ void main() {
 
   Future<void> realWait(WidgetTester tester) async {
     for (var i = 0; i < 30; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
     }
   }

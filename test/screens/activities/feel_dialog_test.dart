@@ -13,6 +13,8 @@ import 'package:triiq/data/wellness_actions.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/activities/feel_dialog.dart';
 
+import '../../support/pump_until.dart';
+
 void main() {
   late Directory dir;
   late AppDatabase database;
@@ -65,9 +67,7 @@ void main() {
     int rounds = 125,
   }) async {
     for (var i = 0; i < rounds; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
       if (until != null && until()) return;
     }

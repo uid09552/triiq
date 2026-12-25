@@ -12,6 +12,8 @@ import 'package:triiq/screens/statistics/durability_screen.dart';
 import 'package:triiq/screens/statistics/wellness_trends_screen.dart';
 import 'package:triiq/util/dates.dart';
 
+import '../support/pump_until.dart';
+
 Widget _app(Widget home) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -21,9 +23,7 @@ Widget _app(Widget home) => MaterialApp(
 
 Future<void> _settle(WidgetTester tester, {int rounds = 20}) async {
   for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
     await tester.pump(const Duration(milliseconds: 60));
   }
 }

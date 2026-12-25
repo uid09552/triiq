@@ -9,6 +9,8 @@ import 'package:triiq/screens/activities/session_analysis.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/activities/route_card.dart';
 
+import '../support/pump_until.dart';
+
 LocalActivity act(String type, {Map<String, dynamic> raw = const {}}) =>
     LocalActivity(
       id: 'a1',
@@ -241,9 +243,7 @@ void main() {
           .isNotEmpty) {
         break;
       }
-      await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await t.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await t.pump();
     }
     await t.pump();

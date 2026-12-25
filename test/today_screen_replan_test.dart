@@ -20,6 +20,8 @@ import 'package:triiq/screens/today/today_layout_settings.dart';
 import 'package:triiq/screens/today/today_screen.dart';
 import 'package:triiq/util/dates.dart';
 
+import 'support/pump_until.dart';
+
 /// Whether tapping the Today screen's planned-training cards offers
 /// "Change Training" directly (a TriIQ plan session) or still opens the
 /// full planned-workout detail screen first (a synced, non-plan event).
@@ -52,9 +54,7 @@ void main() {
 
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 40; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
       if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
     }
@@ -175,6 +175,7 @@ void main() {
       );
 
       await open(tester);
+      await pumpUntilFound(tester, find.text('Coach swim'));
 
       await tester.tap(find.text('Coach swim'));
       await tester.pumpAndSettle();

@@ -14,6 +14,8 @@ import 'package:triiq/screens/more/more_screen.dart';
 import 'package:triiq/screens/settings/settings_screen.dart';
 import 'package:triiq/theme_controller.dart';
 
+import '../support/pump_until.dart';
+
 const _sample = '''
 {
   "bomFormat": "CycloneDX",
@@ -335,9 +337,7 @@ void main() {
     testWidgets('the real bundled SBOM loads in the screen', (tester) async {
       size(tester, h: 900);
       await tester.pumpWidget(_app(const SbomScreen()));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('sbom-summary')), findsOneWidget);
     });

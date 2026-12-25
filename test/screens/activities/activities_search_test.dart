@@ -8,6 +8,8 @@ import 'package:triiq/screens/activities/activities_screen.dart';
 import 'package:triiq/screens/activities/activity_filter.dart';
 import 'package:triiq/util/dates.dart';
 
+import '../../support/pump_until.dart';
+
 LocalActivity act(
   String id,
   String date,
@@ -81,15 +83,15 @@ void main() {
 
     test('this week, this month and a custom range', () {
       expect(
-        const ActivityFilter(
-          datePreset: DatePreset.thisWeek,
-        ).apply(all, now: now).map((a) => a.id),
+        const ActivityFilter(datePreset: DatePreset.thisWeek)
+            .apply(all, now: now)
+            .map((a) => a.id),
         ['1', '5', '2'],
       );
       expect(
-        const ActivityFilter(
-          datePreset: DatePreset.thisMonth,
-        ).apply(all, now: now).length,
+        const ActivityFilter(datePreset: DatePreset.thisMonth)
+            .apply(all, now: now)
+            .length,
         3,
       );
       final june = ActivityFilter(
@@ -110,9 +112,9 @@ void main() {
       ).apply(all, now: now);
       expect(r.map((a) => a.id), ['2', '3']);
       expect(
-        const ActivityFilter(
-          maxMinutes: 60,
-        ).apply(all, now: now).map((a) => a.id),
+        const ActivityFilter(maxMinutes: 60)
+            .apply(all, now: now)
+            .map((a) => a.id),
         ['5', '4'],
       );
     });
@@ -173,9 +175,7 @@ void main() {
         ),
       );
       for (var i = 0; i < 6; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
         await tester.pump();
       }
     }
@@ -189,9 +189,7 @@ void main() {
       expect(find.byKey(const ValueKey('activities-pick')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('activity-row-a')));
       for (var i = 0; i < 6; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
         await tester.pump();
       }
       expect(find.byKey(const ValueKey('detail-a')), findsOneWidget);

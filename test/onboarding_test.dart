@@ -11,6 +11,8 @@ import 'package:triiq/onboarding/onboarding_settings.dart';
 import 'package:triiq/screens/settings/weekly_targets_settings.dart';
 import 'package:triiq/screens/settings/year_goals_settings.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -208,9 +210,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('onboarding-next')));
       // The key goes to the OS vault: real I/O, outside the fake clock.
       for (var i = 0; i < 5; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
         await tester.pump();
       }
       await tester.pumpAndSettle();
@@ -330,9 +330,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('onboarding-next')));
       for (var i = 0; i < 5; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
         await tester.pump();
       }
       await tester.pumpAndSettle();

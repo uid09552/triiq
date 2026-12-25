@@ -21,6 +21,8 @@ import 'package:triiq/widgets/main_navigation.dart';
 import 'package:triiq/widgets/peek_cards.dart';
 import 'package:triiq/widgets/peekable.dart';
 
+import 'support/pump_until.dart';
+
 // A Wednesday; its week runs Mon 2026-11-02 .. Sun 2026-11-08.
 final _today = DateTime(2026, 11, 4);
 
@@ -495,9 +497,7 @@ void main() {
         ),
       );
       for (var i = 0; i < 8; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
         await tester.pump();
       }
       final row = find.byKey(const ValueKey('activity-row-77'));
@@ -508,9 +508,7 @@ void main() {
       expect(find.text('148'), findsOneWidget); // avg HR
       // The peek's "this year" line reads the cache; let that finish.
       for (var i = 0; i < 6; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
         await tester.pump();
       }
       expect(find.text('Run this year: 0.8 h · 9 km'), findsOneWidget);
@@ -544,9 +542,7 @@ void main() {
         ),
       );
       for (var i = 0; i < 8; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
         await tester.pump();
       }
       final tile = find.byKey(const ValueKey('event-tile-race1'));
@@ -652,9 +648,8 @@ void main() {
     });
 
     test('the calendar peeks only on the year and month crumbs', () {
-      final source = File(
-        'lib/screens/calendar/calendar_screen.dart',
-      ).readAsStringSync();
+      final source = File('lib/screens/calendar/calendar_screen.dart')
+          .readAsStringSync();
       expect(RegExp('PeriodStatsCrumb\\(').allMatches(source).length, 1);
       expect(source, contains('level == CalendarLevel.year'));
       expect(source, contains('level == CalendarLevel.month'));

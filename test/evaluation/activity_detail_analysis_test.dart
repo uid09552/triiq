@@ -20,6 +20,8 @@ import 'package:triiq/screens/activities/activity_detail_screen.dart';
 import 'package:triiq/screens/activities/planned_workout_detail_screen.dart';
 import 'package:triiq/widgets/main_navigation.dart';
 
+import '../support/pump_until.dart';
+
 void main() {
   late Directory dir;
   late AppDatabase database;
@@ -102,9 +104,7 @@ void main() {
       ),
     );
     for (var i = 0; i < 40; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
   }
@@ -113,9 +113,7 @@ void main() {
   Future<void> openTab(WidgetTester tester, String tab) async {
     await tester.tap(find.byKey(ValueKey('tab-$tab')));
     for (var i = 0; i < 30; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 30)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
@@ -216,9 +214,7 @@ void main() {
     expect(find.byKey(const ValueKey('status-details')), findsOneWidget);
     await tester.tap(find.text('Retry'));
     for (var i = 0; i < 20; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
     expect(find.byKey(const ValueKey('chart-options')), findsOneWidget);
@@ -261,9 +257,7 @@ void main() {
       ),
     );
     for (var i = 0; i < 8; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
 

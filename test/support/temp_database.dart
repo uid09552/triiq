@@ -6,6 +6,8 @@ import 'package:sqflite/utils/utils.dart' as sqflite_utils;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:triiq/data/db/app_database.dart';
 
+import 'pump_until.dart';
+
 /// Registers a `setUp`/`tearDown` that points the shared
 /// [AppDatabase.instance] at a fresh temp file, with the FFI SQLite factory
 /// the desktop test VM needs. Call it at the top of `main()` in any test whose
@@ -23,6 +25,7 @@ void useTempAppDatabase() {
     // test ("A Timer is still pending"). Tests don't need the warning.
     // ignore: deprecated_member_use
     sqflite_utils.lockWarningDuration = null;
+    await openIoBarrier();
     dir = await Directory.systemTemp.createTemp('triiq_test_db');
     await AppDatabase.instance.useTestPath(p.join(dir.path, 'triiq.db'));
   });

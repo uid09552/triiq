@@ -12,6 +12,8 @@ import 'package:triiq/data/repositories/knowledge_library_repository.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/knowledge/knowledge_library_screen.dart';
 
+import '../support/pump_until.dart';
+
 /// Stands in for the platform file picker so a test controls exactly which
 /// files "the athlete picked" without touching a real OS dialog.
 class _FakeFileSelector extends FileSelectorPlatform
@@ -61,9 +63,7 @@ void main() {
   // via tester.runAsync instead of pumpAndSettle.
   Future<void> realWait(WidgetTester tester) async {
     for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
     }
   }
@@ -145,7 +145,7 @@ void main() {
     expect(tester.widget<Switch>(switchFinder).value, isTrue);
 
     await tester.tap(switchFinder);
-    await realWait(tester);
+    await pumpUntil(tester, () => !tester.widget<Switch>(switchFinder).value);
 
     expect(tester.widget<Switch>(switchFinder).value, isFalse);
     final docs = await tester.runAsync(() => repository.list());

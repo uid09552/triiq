@@ -11,6 +11,8 @@ import 'package:triiq/screens/today/readiness_card.dart';
 import 'package:triiq/screens/today/readiness_screen.dart';
 import 'package:triiq/util/dates.dart';
 
+import '../support/pump_until.dart';
+
 final _today = dateOnly(DateTime.now());
 
 LocalWellness _day(int daysAgo, {num? hrv, num? rhr, num? sleepSecs}) {
@@ -238,9 +240,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('readiness-option-sleep')));
       for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
         await tester.pump(const Duration(milliseconds: 50));
       }
       await tester.tapAt(const Offset(5, 5));

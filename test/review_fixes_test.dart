@@ -31,6 +31,7 @@ import 'package:triiq/widgets/osm_layers.dart';
 import 'package:triiq/client/intervalls/intervalls_client.dart';
 
 import 'privacy_test.dart' show FakeNotifications;
+import 'support/pump_until.dart';
 
 Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -41,9 +42,7 @@ Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
 
 Future<void> _settle(WidgetTester tester, {int rounds = 10}) async {
   for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
@@ -254,6 +253,7 @@ void main() {
     });
     tearDown(() async {
       PendingDeletes.instance.restore('501');
+      await database.quiesce();
       await database.close();
       await dir.delete(recursive: true);
     });
@@ -315,7 +315,7 @@ void main() {
       for (var i = 0; i < 9; i++) {
         await tester.pump(const Duration(seconds: 1));
       }
-      await _settle(tester);
+      await pumpUntil(tester, () => planChanges > 0);
       expect(planChanges, 1); // only once it really happened
     });
 

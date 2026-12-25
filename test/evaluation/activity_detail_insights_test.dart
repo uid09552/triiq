@@ -20,6 +20,8 @@ import 'package:triiq/screens/activities/activity_detail_screen.dart';
 import 'package:triiq/screens/insights/insights_card.dart';
 import 'package:triiq/util/dates.dart';
 
+import '../support/pump_until.dart';
+
 void main() {
   late Directory dir;
   late AppDatabase database;
@@ -94,9 +96,7 @@ void main() {
       ),
     );
     for (var i = 0; i < 50; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
 

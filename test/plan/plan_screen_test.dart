@@ -29,6 +29,8 @@ import 'package:triiq/widgets/main_navigation.dart';
 import 'package:triiq/widgets/peek_cards.dart';
 import 'package:triiq/widgets/peekable.dart';
 
+import '../support/pump_until.dart';
+
 class _RecordingWorkouts implements PlannedWorkoutWriter {
   final created = <PlannedWorkoutDraft>[];
 
@@ -85,6 +87,8 @@ void main() {
 
   tearDown(() async {
     IntervalsSession.instance.debugSetConnected(false);
+    // Let the screen's background reads finish before closing under them.
+    await database.quiesce();
     await database.close();
     await dir.delete(recursive: true);
   });
@@ -93,9 +97,7 @@ void main() {
   /// let real time pass until the screen has finished loading.
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 40; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
       if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
     }
@@ -104,9 +106,7 @@ void main() {
 
   Future<void> ioWait(WidgetTester tester) async {
     for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
   }
@@ -230,9 +230,7 @@ void main() {
       await tester.pump();
     }
     await gesture.up();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 100)));
 
     final saved = await tester.runAsync(service.goals.load);
     final week2 = saved!.loadFactors[1] * 302.5;
@@ -281,14 +279,10 @@ void main() {
     await takePlan(tester, SyncSettings.forTesting());
     // Sending runs in the background after the screen moved on.
     for (var i = 0; i < 60 && find.byType(SnackBar).evaluate().isEmpty; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
     }
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 200)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -330,6 +324,10 @@ void main() {
 
     await takePlan(tester, SyncSettings.forTesting());
 
+    await pumpUntilFound(
+      tester,
+      find.textContaining('Connect Intervals.icu to send it'),
+    );
     expect(workouts.created, isEmpty);
     expect(await tester.runAsync(plans.getCurrent), isNotNull);
     expect(

@@ -5,6 +5,8 @@ import 'package:triiq/agent/usage.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/settings/usage_section.dart';
 
+import '../support/pump_until.dart';
+
 void main() {
   late UsageLedger ledger;
 
@@ -78,9 +80,7 @@ void main() {
     await t.enterText(find.byKey(const ValueKey('usage-price-in')), '2');
     await t.enterText(find.byKey(const ValueKey('usage-price-out')), '10');
     await t.tap(find.byKey(const ValueKey('usage-price-save')));
-    await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 30)),
-    );
+    await t.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
     await t.pumpAndSettle();
     expect(ledger.prices.priceOf('mystery')!.outputPerMillion, 10);
     expect(find.textContaining('at least'), findsNothing);
@@ -103,9 +103,7 @@ void main() {
     await t.pumpAndSettle();
     expect(ledger.totalTokens, 20);
     await t.tap(find.widgetWithText(FilledButton, 'Reset'));
-    await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 30)),
-    );
+    await t.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
     await t.pumpAndSettle();
     expect(ledger.totalTokens, 0);
     expect(find.byKey(const ValueKey('usage-empty')), findsOneWidget);

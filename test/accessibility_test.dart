@@ -14,6 +14,8 @@ import 'package:triiq/widgets/charts/line_chart.dart';
 import 'package:triiq/widgets/gauge_ring.dart';
 import 'package:triiq/widgets/progress_ring.dart';
 
+import 'support/pump_until.dart';
+
 Widget _app(Widget child) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -189,9 +191,7 @@ void main() {
       // Let Today's and Insights' loads on the shared database finish, so
       // they don't hold its lock into the next test.
       for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 100)));
         await tester.pump();
       }
     });
@@ -238,7 +238,7 @@ void main() {
           );
           for (var i = 0; i < 6; i++) {
             await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 30)),
+              () => ioDelay(const Duration(milliseconds: 30)),
             );
             await tester.pump();
           }

@@ -21,6 +21,8 @@ import 'package:triiq/plan/plan_models.dart';
 import 'package:triiq/plan/plan_service.dart';
 import 'package:triiq/screens/today/today_screen.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   late Directory dir;
   late AppDatabase database;
@@ -102,9 +104,7 @@ void main() {
     );
     Future<void> settle() async {
       for (var i = 0; i < 20; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
         await tester.pump();
       }
     }

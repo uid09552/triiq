@@ -15,6 +15,8 @@ import 'package:triiq/screens/calendar/period_stats_loader.dart';
 import 'package:triiq/screens/settings/year_goals_settings.dart';
 import 'package:triiq/widgets/period_stats_peek.dart';
 
+import 'support/pump_until.dart';
+
 final _today = DateTime(2026, 11, 13, 9);
 
 LocalActivity _act(
@@ -124,9 +126,7 @@ Future<void> _pumpView(
     ),
   );
   // YearGoalsProgress reads the cache once.
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 50)),
-  );
+  await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
   await tester.pump();
 }
 
@@ -457,9 +457,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 700));
       for (var i = 0; i < 6; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
         await tester.pump(const Duration(milliseconds: 100));
       }
       return g;

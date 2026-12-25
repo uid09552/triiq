@@ -8,6 +8,8 @@ import 'package:triiq/screens/chat/navigation_card.dart';
 import 'package:triiq/screens/memory/memory_screen.dart';
 import 'package:triiq/widgets/main_navigation.dart';
 
+import '../support/pump_until.dart';
+
 /// The app search and the trainer's Open button go to a page wherever the
 /// athlete put it (the registry reads [NavigationLayout.instance]).
 void main() {
@@ -83,9 +85,7 @@ void main() {
       findsOneWidget,
     );
     for (var i = 0; i < 4; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
     }
     await tester.pumpWidget(const SizedBox());

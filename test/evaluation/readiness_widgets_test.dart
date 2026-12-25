@@ -26,6 +26,7 @@ import 'package:triiq/util/dates.dart';
 import 'package:triiq/widgets/main_navigation.dart';
 
 import '../support/classic_today_layout.dart';
+import '../support/pump_until.dart';
 
 final _today = dateOnly(DateTime.now());
 
@@ -602,9 +603,7 @@ void main() {
         ),
       );
       for (var i = 0; i < 20; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
         await tester.pump();
       }
 
@@ -643,9 +642,7 @@ void main() {
         ),
       );
       for (var i = 0; i < 20; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
         await tester.pump();
       }
     }

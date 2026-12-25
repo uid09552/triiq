@@ -8,6 +8,8 @@ import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/plan/plan_actions.dart';
 import 'package:triiq/screens/plan/applied_changes_screen.dart';
 
+import '../support/pump_until.dart';
+
 class _NoWorkouts implements PlannedWorkoutWriter {
   @override
   Future<Event> createPlannedWorkout(PlannedWorkoutDraft draft) async =>
@@ -86,9 +88,7 @@ void main() {
     );
     expect(find.text('move Z2 run to Fri'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('change-revert-0')));
-    await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
+    await t.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
     await t.pumpAndSettle();
     expect(actions.calls, ['move 7 3']);
     expect(log.entries.single.undone, isTrue);
@@ -123,9 +123,7 @@ void main() {
       ),
     );
     await t.tap(find.byKey(const ValueKey('change-revert-0')));
-    await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
+    await t.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
     await t.pumpAndSettle();
     expect(actions.calls, isEmpty);
     expect(find.textContaining("Can't revert"), findsOneWidget);

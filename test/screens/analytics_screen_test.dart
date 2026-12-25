@@ -6,6 +6,8 @@ import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/statistics/analytics_screen.dart';
 import 'package:triiq/util/dates.dart';
 
+import '../support/pump_until.dart';
+
 LocalActivity _act(int daysAgo, String type, int load, {bool steady = false}) {
   final date = isoDate(DateTime.now().subtract(Duration(days: daysAgo)));
   return LocalActivity(
@@ -48,9 +50,7 @@ void main() {
       ),
     );
     for (var i = 0; i < 20; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
       await tester.pump();
     }
 
@@ -70,9 +70,7 @@ void main() {
     await tester.tap(find.text('Monthly'));
     await tester.pump();
     for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
       await tester.pump();
     }
     expect(tester.takeException(), isNull);

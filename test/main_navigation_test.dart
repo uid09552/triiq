@@ -14,6 +14,8 @@ import 'package:triiq/screens/sync/sync_screen.dart';
 import 'package:triiq/widgets/main_navigation.dart';
 import 'package:triiq/widgets/main_shell.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   setUp(() {
     // Past the first-run flow (covered in onboarding_test.dart).
@@ -33,9 +35,7 @@ void main() {
   /// hold its lock into the next test.
   Future<void> drain(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
     }
     // Unmount, then let debounce timers run out.
@@ -69,9 +69,8 @@ void main() {
         locale: locale,
         home: Builder(
           builder: (context) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: MainShell(layout: layout),
           ),
         ),
@@ -182,9 +181,7 @@ void main() {
     expect(find.byType(CalendarScreen), findsOneWidget);
     // Its stored level and date are read first; the asked-for date wins.
     for (var i = 0; i < 4; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
     }
     expect(find.text('2027'), findsOneWidget);
