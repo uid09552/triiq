@@ -39,9 +39,7 @@ ActivityRoute _route(double lngOffset) => ActivityRoute(
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 15; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
     await tester.pump(const Duration(milliseconds: 60));
   }
 }

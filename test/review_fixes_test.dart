@@ -42,9 +42,7 @@ Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
 
 Future<void> _settle(WidgetTester tester, {int rounds = 10}) async {
   for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
     await tester.pump(const Duration(milliseconds: 50));
   }
 }

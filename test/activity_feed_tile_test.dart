@@ -5,6 +5,8 @@ import 'package:triiq/evaluation/activity_route.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/calendar/activity_feed_tile.dart';
 
+import 'support/pump_until.dart';
+
 LocalActivity _activity(String type, {double? distance, int? seconds}) =>
     LocalActivity(
       id: 'a-$type',
@@ -102,9 +104,7 @@ void main() {
     );
     await tester.runAsync(() => routes.load(run.id)); // fills the cache
     await pumpTile(tester, run, routes);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
     await tester.pump();
 
     expect(find.text('Afternoon Run'), findsOneWidget);

@@ -21,6 +21,8 @@ import 'package:triiq/screens/insights/insights_card.dart';
 import 'package:triiq/screens/insights/new_training_trigger.dart';
 import 'package:triiq/util/dates.dart';
 
+import '../support/pump_until.dart';
+
 void main() {
   late Directory dir;
   late AppDatabase database;
@@ -63,9 +65,7 @@ void main() {
 
   Future<void> realWait(WidgetTester tester, [int rounds = 10]) async {
     for (var i = 0; i < rounds; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
   }

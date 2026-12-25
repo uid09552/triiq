@@ -24,6 +24,8 @@ import 'package:triiq/evaluation/weekly_review.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/statistics/weekly_review_screen.dart';
 
+import '../support/pump_until.dart';
+
 void main() {
   late Directory dir;
   late AppDatabase database;
@@ -109,9 +111,7 @@ void main() {
       ),
     );
     for (var i = 0; i < 12; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
+      await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
       await tester.pump();
     }
   }

@@ -20,6 +20,8 @@ import 'package:triiq/screens/activities/planned_workout_actions.dart';
 import 'package:triiq/widgets/skeleton.dart';
 import 'package:triiq/widgets/sync_status_chip.dart';
 
+import 'support/pump_until.dart';
+
 Widget _app(Widget home) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -148,7 +150,7 @@ void main() {
         );
         for (var i = 0; i < 10; i++) {
           await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            () => ioDelay(const Duration(milliseconds: 20)),
           );
           await tester.pump();
         }
@@ -323,7 +325,7 @@ void main() {
         }
         for (var i = 0; i < 10; i++) {
           await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            () => ioDelay(const Duration(milliseconds: 20)),
           );
           await tester.pump();
         }
@@ -350,9 +352,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
       for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
         await tester.pump();
       }
 

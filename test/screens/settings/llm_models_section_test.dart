@@ -15,14 +15,15 @@ import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/chat/chat_screen.dart';
 import 'package:triiq/screens/settings/llm_models_section.dart';
 
+import '../../support/pump_until.dart';
+
 Widget _app(Widget body, {double textScale = 1}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('en'),
   builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(
-      context,
-    ).copyWith(textScaler: TextScaler.linear(textScale)),
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale)),
     child: child!,
   ),
   home: Scaffold(body: body),
@@ -285,9 +286,7 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('chat-input')), 'Hi');
       await tester.tap(find.byKey(const ValueKey('chat-send')));
       for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 20)));
         await tester.pump();
       }
 
@@ -308,9 +307,7 @@ void main() {
       // The chat's starter-facts query opens the database in the background;
       // let it finish so no sqflite timer is still pending at teardown.
       for (var i = 0; i < 40; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)),
-        );
+        await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
         await tester.pump();
       }
       handle.dispose();

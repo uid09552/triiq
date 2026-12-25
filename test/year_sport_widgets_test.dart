@@ -12,6 +12,8 @@ import 'package:triiq/screens/activities/year_sport_widgets.dart';
 import 'package:triiq/screens/plan/plan_session_sheet.dart';
 import 'package:triiq/widgets/peek_cards.dart';
 
+import 'support/pump_until.dart';
+
 final _today = DateTime(2026, 11, 13, 9);
 final _thisYear = DateTime.now().year;
 
@@ -43,9 +45,7 @@ Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 40)),
-    );
+    await tester.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
     await tester.pump();
   }
 }

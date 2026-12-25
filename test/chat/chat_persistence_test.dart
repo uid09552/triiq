@@ -18,6 +18,8 @@ import 'package:triiq/plan/plan_models.dart';
 import 'package:triiq/screens/chat/chat_screen.dart';
 import 'package:triiq/data/privacy_settings.dart';
 
+import '../support/pump_until.dart';
+
 /// An agent that plays a script instead of calling a model.
 class _ScriptedAgent extends TrainingAgent {
   _ScriptedAgent(this.script) : super(settings: LlmSettings.forTesting());
@@ -221,9 +223,7 @@ void main() {
           ),
         ),
       );
-      await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 30)),
-      );
+      await t.runAsync(() => ioDelay(const Duration(milliseconds: 30)));
       await t.pump();
     }
 
@@ -245,9 +245,7 @@ void main() {
         expect(find.text('How was last week?'), findsNothing);
         expect(find.byKey(const ValueKey('chip-sick')), findsOneWidget);
         await t.tap(find.byKey(const ValueKey('chip-sick')));
-        await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 60)),
-        );
+        await t.runAsync(() => ioDelay(const Duration(milliseconds: 60)));
         await t.pump();
         // The chip opens the mode sheet with "Sick or niggle" chosen.
         expect(find.text('Change the next days'), findsOneWidget);
@@ -263,9 +261,7 @@ void main() {
     Future<void> ask(WidgetTester t, String text) async {
       await t.enterText(find.byKey(const ValueKey('chat-input')), text);
       await t.tap(find.byKey(const ValueKey('chat-send')));
-      await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 60)),
-      );
+      await t.runAsync(() => ioDelay(const Duration(milliseconds: 60)));
       await t.pump();
     }
 

@@ -31,6 +31,7 @@ import 'package:triiq/widgets/hold_preview.dart';
 import 'package:triiq/widgets/peekable.dart';
 
 import 'support/classic_today_layout.dart';
+import 'support/pump_until.dart';
 
 class _FakeMover extends CalendarMover {
   final moves = <(String, String, DateTime)>[];
@@ -94,9 +95,7 @@ void main() {
 
   Future<void> settle(WidgetTester t) async {
     for (var i = 0; i < 200; i++) {
-      await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await t.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await t.pump();
       if (i > 10 && find.byType(CircularProgressIndicator).evaluate().isEmpty) {
         break;
@@ -497,9 +496,7 @@ void main() {
       expect(find.byKey(const ValueKey('activity-peek-act1')), findsOneWidget);
       // The peek's "this year" line reads the cache; let that finish.
       for (var i = 0; i < 4; i++) {
-        await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)),
-        );
+        await t.runAsync(() => ioDelay(const Duration(milliseconds: 40)));
         await t.pump();
       }
       await g.up();

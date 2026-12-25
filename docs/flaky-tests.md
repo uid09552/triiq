@@ -4,8 +4,8 @@ CI (`.github/workflows/ci.yml`) runs the whole suite on every pull request.
 Flaky tests are **not skipped**; they are listed here so a red run can be
 recognised and the underlying cause fixed. CI does not retry: re-run the failed
 shard by hand, and if a test outside this list fails, treat it as a real
-regression. In new tests wait for a condition with `pumpUntil`, not for a fixed
-time.
+regression. In new tests wait for a condition with `pumpUntil`; where there is none, use
+`ioDelay` inside `tester.runAsync`, not a plain `Future.delayed`.
 
 | Test | Symptom | Reference |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ time.
 | whole shard "hang", run 48955840669 (#153) | not a hang: the 7 min per-attempt cap killed attempts that were still finishing tests | cap raised to 18 min, retries removed |
 | `compare_screen_test`, `activity_detail_screen_test` "manual action…", `knowledge_library_screen_test` switch, `extras_screens_test` best efforts, `today_screen_replan_test`, `review_fixes_test` #41 | finder or count checked before async work finished: fixed number of real-time waits | wait for the condition with `pumpUntil` (`test/support/pump_until.dart`) |
 | `plan_screen_test` | failed after completion: database closed under a background read | tearDown calls `quiesce()` before closing |
+| any widget test with a fixed real-time wait (last seen: `knowledge_library_screen_test` "importing a file…", PR #166) | widgets missing because SQLite had not answered yet on a loaded runner | waits use `ioDelay` (`test/support/pump_until.dart`), which also waits for SQLite round trips |
 | Today skeleton | a timer stays pending at teardown | PR #105, #123 |
 
 Date-dependent tests must use the injectable clock (`debugSetClock`, see
