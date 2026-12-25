@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
+import '../season/season_timeline.dart';
 import '../util/dates.dart';
+import 'brick_plan.dart';
 import 'knowledge.dart';
 import 'load_curve.dart';
 import 'plan_models.dart';
+import 'race_plan.dart';
 import 'strength.dart';
 import '../util/clock.dart';
 
@@ -108,6 +111,7 @@ class PlanEngine {
     required List<double>? recentWeeklyLoads,
     double? currentCtl,
     DateTime? today,
+    List<SeasonRace> races = const [],
   }) {
     final found = limitsFor(
       goal: goal,
@@ -188,7 +192,12 @@ class PlanEngine {
         sport: goal.sport,
         startDate: monday,
         baselineLoad: limits.baseline,
-        weeks: _withStrength(goal, weeks),
+        weeks: applyRaces(
+          goal,
+          addBricks(goal, _withStrength(goal, weeks)),
+          races,
+          currentCtl: currentCtl,
+        ),
         sportMix: goal.isTriathlon ? goal.sportMix : const {},
       ),
     );
@@ -546,7 +555,6 @@ class PlanEngine {
   /// [PlanWeek.notes] code: a strength session found no day that keeps the
   /// placement rules, and was left out.
   static const noteStrength = 'strength';
-
 }
 
 /// One session of a week before it has a day: its sport, slot and the

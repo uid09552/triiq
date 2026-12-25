@@ -9,6 +9,7 @@ import '../../navigation/okf_index.dart';
 import '../../widgets/peek_cards.dart';
 import '../../widgets/peekable.dart';
 import '../events/events_screen.dart';
+import '../gear/gear_screen.dart';
 import '../info/info_screen.dart';
 import '../knowledge/knowledge_library_screen.dart';
 import '../memory/memory_screen.dart';
@@ -104,6 +105,14 @@ final List<MoreEntry> moreEntries = [
     title: (l) => l.titleSync,
     subtitle: (l) => l.moreSyncSubtitle,
     builder: (_) => const SyncScreen(),
+  ),
+  MoreEntry(
+    id: 'equipment',
+    group: MoreGroup.data,
+    icon: Icons.pedal_bike_outlined,
+    title: (l) => l.gearTitle,
+    subtitle: (l) => l.gearDescription,
+    builder: (_) => const GearScreen(),
   ),
   MoreEntry(
     id: 'info',

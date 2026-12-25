@@ -12245,6 +12245,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upcoming training'**
   String get todaySectionUpcoming;
+
+  /// No description provided for @planNoteBrick.
+  ///
+  /// In en, this message translates to:
+  /// **'No brick this week: the long-ride day is full.'**
+  String get planNoteBrick;
+
+  /// No description provided for @planNoteRace.
+  ///
+  /// In en, this message translates to:
+  /// **'{priority} race {name}, {date}: eased from {load} TSS'**
+  String planNoteRace(String priority, String name, String date, int load);
+
+  /// No description provided for @planGoalBrickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick sessions'**
+  String get planGoalBrickTitle;
+
+  /// No description provided for @planGoalBrickOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get planGoalBrickOff;
+
+  /// No description provided for @planGoalBrickSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2nd week'**
+  String get planGoalBrickSecond;
+
+  /// No description provided for @planGoalBrickWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get planGoalBrickWeekly;
+
+  /// No description provided for @planGoalBrickHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A short run straight off the long ride, in build and peak weeks.'**
+  String get planGoalBrickHelp;
+
+  /// No description provided for @planBrickTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick: start within 5 minutes of the ride.'**
+  String get planBrickTip;
+
+  /// No description provided for @planRacesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other races in this plan'**
+  String get planRacesTitle;
+
+  /// No description provided for @planRacesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan eases off before them and recovers after. Generate again to apply a change.'**
+  String get planRacesHelp;
+
+  /// No description provided for @planRaceOpeners.
+  ///
+  /// In en, this message translates to:
+  /// **'Openers the day before'**
+  String get planRaceOpeners;
+
+  /// No description provided for @planRaceNoTaper.
+  ///
+  /// In en, this message translates to:
+  /// **'No taper'**
+  String get planRaceNoTaper;
+
+  /// No description provided for @planRaceTaperDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String planRaceTaperDays(int days);
+
+  /// No description provided for @gearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear'**
+  String get gearTitle;
+
+  /// No description provided for @gearDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Bikes, shoes and what is due for service'**
+  String get gearDescription;
+
+  /// No description provided for @gearEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No gear yet. Add bikes and shoes on Intervals.icu; they appear here.'**
+  String get gearEmpty;
+
+  /// No description provided for @gearNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Intervals.icu to see your gear.'**
+  String get gearNotConnected;
+
+  /// No description provided for @gearOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach Intervals.icu. Showing the last synced gear.'**
+  String get gearOffline;
+
+  /// No description provided for @gearRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals.icu refused the change. Edit the reminder on Intervals.icu.'**
+  String get gearRefused;
+
+  /// No description provided for @gearRetired.
+  ///
+  /// In en, this message translates to:
+  /// **'Retired'**
+  String get gearRetired;
+
+  /// No description provided for @gearDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get gearDue;
+
+  /// No description provided for @gearSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get gearSoon;
+
+  /// No description provided for @gearOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get gearOk;
+
+  /// No description provided for @gearMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get gearMarkDone;
+
+  /// No description provided for @gearSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 7 days'**
+  String get gearSnooze;
+
+  /// No description provided for @gearUsedDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} km'**
+  String gearUsedDistance(int used, int limit);
+
+  /// No description provided for @gearUsedHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} h'**
+  String gearUsedHours(int used, int limit);
+
+  /// No description provided for @gearUsedActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} activities'**
+  String gearUsedActivities(int used, int limit);
+
+  /// No description provided for @gearUsedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} days'**
+  String gearUsedDays(int used, int limit);
+
+  /// No description provided for @gearKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String gearKm(int km);
+
+  /// No description provided for @gearAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is due'**
+  String gearAttention(String name);
+
+  /// No description provided for @gearReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get gearReview;
 }
 
 class _AppLocalizationsDelegate

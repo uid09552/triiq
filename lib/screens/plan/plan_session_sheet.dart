@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models/local_event.dart';
 import '../../data/planned_items.dart';
 import '../../l10n/app_localizations.dart';
+import '../../plan/brick_plan.dart';
 import '../../plan/plan_models.dart';
 import '../../util/dates.dart';
 import '../../util/calendar_export.dart';
@@ -39,6 +40,7 @@ Future<void> showPlanSessionSheet(
   required String description,
   required bool sent,
   VoidCallback? onChange,
+  String? tip,
 }) {
   final l10n = AppLocalizations.of(context)!;
   return showModalBottomSheet<void>(
@@ -95,6 +97,10 @@ Future<void> showPlanSessionSheet(
                   ),
                 ],
               ),
+              if (tip != null) ...[
+                const SizedBox(height: 8),
+                Text(tip, style: theme.textTheme.bodySmall),
+              ],
               const SizedBox(height: 12),
               Flexible(
                 child: SingleChildScrollView(
@@ -152,6 +158,7 @@ Future<void> showPlanSessionSheetFor(BuildContext context, PlanSession s) =>
       context,
       name: s.name,
       sport: s.sport,
+      tip: isBrickRun(s) ? AppLocalizations.of(context)!.planBrickTip : null,
       date: s.date,
       minutes: s.minutes,
       load: s.load,

@@ -2311,6 +2311,16 @@ min against the rest, and the heart-rate cost per speed early on, as a
 good / decent / rough verdict with reasons (e.g. a hard bike). Chat tools:
 `get_fitness_forecast`, `get_health_status`, `get_race_prediction`, `get_bricks`.
 
+### Gear and maintenance
+
+**More → Gear** shows the bikes, shoes and other gear kept on Intervals.icu,
+components under their bike, with each service reminder as **OK**, **Soon**
+(80 % used) or **Due**. **Mark done** restarts the count, **Snooze 7 days**
+hides it; both write to Intervals.icu and need a connection. A due reminder
+also shows on Today. The last answer is cached for offline use
+(`lib/data/gear.dart`, `gear_service.dart`). Gear itself is added and edited
+on Intervals.icu.
+
 ### Trainer memory and backup
 
 **Edit, switch off, tone.** Each memory item has an edit button (the item
@@ -2603,6 +2613,22 @@ warnings, and a **Monday-Sunday row** of its sessions as sport-coloured
 tiles (minutes and TSS; tap one for its steps). Triathlon weeks hold at
 most two sessions a day by default (your limit if you set one) with the long ride and long run on different days;
 with few training days Z2 sessions are dropped first.
+
+**Other races.** `RACE_A/B/C` events other than the goal's event date are
+planned around (`lib/plan/race_plan.dart`): nothing on race day, 25 min
+**Race openers** the day before, shorter sessions (70 %) during the taper (B
+7 or 3 days, A 14 or 7, or none; C only openers), and after it the priority's
+recovery days (A 10 / B 5 / C 2) with hard sessions turned into easy ones at
+60 %. The Plan screen lists them under **Other races in this plan**, where the
+taper is chosen; the week card names the race and the load it had before.
+Generate the plan again to apply a change — a race added later does not
+change a running plan by itself.
+
+**Brick sessions** (triathlon only). The goal editor's **Brick sessions**
+option (off / every 2nd week / weekly) adds a 20-minute run right after the
+long ride in build and peak weeks (`lib/plan/brick_plan.dart`). Its minutes
+come out of an easy run; another session on that day moves to one with room.
+The week grid frames the pair; a week with no room (one session a day) says so.
 
 **Strength & mobility.** The goal editor's **Strength & mobility** option
 asks for 0, 1 or 2 sessions a week (a new goal starts at 1; a goal saved

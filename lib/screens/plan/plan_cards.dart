@@ -413,6 +413,14 @@ class _WeekGrid extends StatelessWidget {
   final PlanWeek week;
   final ValueChanged<PlanSession> onOpen;
 
+  List<Widget> _tiles(List<PlanSession> sessions, AppLocalizations l10n) => [
+    for (final s in sessions)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 3),
+        child: _SessionTile(session: s, label: l10n, onTap: () => onOpen(s)),
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -464,15 +472,18 @@ class _WeekGrid extends StatelessWidget {
                             border: Border.all(color: scheme.outlineVariant),
                           ),
                         ),
-                      for (final s in sessions)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 3),
-                          child: _SessionTile(
-                            session: s,
-                            label: l10n,
-                            onTap: () => onOpen(s),
+                      if (sessions.any(isBrickRun))
+                        // The two halves of a brick are framed as one.
+                        Container(
+                          key: ValueKey('brick-${week.index}'),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: scheme.onSurfaceVariant),
                           ),
-                        ),
+                          child: Column(children: _tiles(sessions, l10n)),
+                        )
+                      else
+                        ..._tiles(sessions, l10n),
                     ],
                   ),
                 );
@@ -548,6 +559,77 @@ class _SessionTile extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The races the plan eases around, each with its taper to pick.
+class _RacesCard extends StatelessWidget {
+  const _RacesCard({
+    required this.goal,
+    required this.races,
+    required this.onTaper,
+  });
+
+  final Goal goal;
+  final List<SeasonRace> races;
+  final void Function(SeasonRace race, int days)? onTaper;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Card(
+      key: const ValueKey('plan-races'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.planRacesTitle,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(l10n.planRacesHelp, style: muted),
+            for (final race in races) ...[
+              const SizedBox(height: 12),
+              Text('${race.priority} · ${race.name}'),
+              Text(
+                DateFormat.MMMEd(l10n.localeName).format(race.date),
+                style: muted,
+              ),
+              if (taperChoices(race.priority).isEmpty)
+                Text(l10n.planRaceOpeners, style: muted)
+              else ...[
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final days in taperChoices(race.priority))
+                      ChoiceChip(
+                        key: ValueKey('taper-${isoDate(race.date)}-$days'),
+                        label: Text(
+                          days == 0
+                              ? l10n.planRaceNoTaper
+                              : l10n.planRaceTaperDays(days),
+                        ),
+                        selected: taperDaysFor(goal, race) == days,
+                        onSelected: onTaper == null
+                            ? null
+                            : (_) => onTaper!(race, days),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ],
         ),
       ),
     );

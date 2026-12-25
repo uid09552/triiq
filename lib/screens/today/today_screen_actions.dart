@@ -192,10 +192,41 @@ extension _TodayScreenActions on _TodayScreenState {
                     child: Text(
                       l10n.todayRaceCountdown(days),
                       key: const ValueKey('race-countdown'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      if (_dueGear.isNotEmpty && open(AttentionKind.gear))
+        AttentionItem(
+          kind: AttentionKind.gear,
+          priority: 5,
+          child: Card(
+            key: const ValueKey('gear-due'),
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 48, 8),
+              child: Row(
+                children: [
+                  Icon(Icons.build_outlined, color: scheme.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.gearAttention(
+                        '${_dueGear.first.gear.name} · '
+                        '${_dueGear.first.reminder.name}',
                       ),
                     ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const GearScreen()),
+                    ),
+                    child: Text(l10n.gearReview),
                   ),
                 ],
               ),
@@ -205,7 +236,7 @@ extension _TodayScreenActions on _TodayScreenState {
       if (open(AttentionKind.thresholds) && _thresholds > 0)
         AttentionItem(
           kind: AttentionKind.thresholds,
-          priority: 5,
+          priority: 6,
           child: _thresholdSection(),
         ),
     ];

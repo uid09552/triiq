@@ -7611,4 +7611,124 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todaySectionUpcoming => 'Kommende Trainings';
+
+  @override
+  String get planNoteBrick =>
+      'Kein Koppeltraining diese Woche: Der Tag der langen Ausfahrt ist voll.';
+
+  @override
+  String planNoteRace(String priority, String name, String date, int load) {
+    return '$priority-Rennen $name, $date: von $load TSS reduziert';
+  }
+
+  @override
+  String get planGoalBrickTitle => 'Koppeltraining';
+
+  @override
+  String get planGoalBrickOff => 'Aus';
+
+  @override
+  String get planGoalBrickSecond => 'Jede 2. Woche';
+
+  @override
+  String get planGoalBrickWeekly => 'Wöchentlich';
+
+  @override
+  String get planGoalBrickHelp =>
+      'Ein kurzer Lauf direkt nach der langen Ausfahrt, in Aufbau- und Spitzenwochen.';
+
+  @override
+  String get planBrickTip =>
+      'Koppeltraining: Innerhalb von 5 Minuten nach der Radeinheit loslaufen.';
+
+  @override
+  String get planRacesTitle => 'Weitere Rennen in diesem Plan';
+
+  @override
+  String get planRacesHelp =>
+      'Der Plan nimmt davor zurück und erholt danach. Zum Anwenden neu erzeugen.';
+
+  @override
+  String get planRaceOpeners => 'Aktivierung am Vortag';
+
+  @override
+  String get planRaceNoTaper => 'Ohne Tapering';
+
+  @override
+  String planRaceTaperDays(int days) {
+    return '$days Tage';
+  }
+
+  @override
+  String get gearTitle => 'Ausrüstung';
+
+  @override
+  String get gearDescription => 'Räder, Schuhe und fällige Wartungen';
+
+  @override
+  String get gearEmpty =>
+      'Noch keine Ausrüstung. Lege Räder und Schuhe auf Intervals.icu an; sie erscheinen hier.';
+
+  @override
+  String get gearNotConnected =>
+      'Verbinde Intervals.icu, um deine Ausrüstung zu sehen.';
+
+  @override
+  String get gearOffline =>
+      'Intervals.icu nicht erreichbar. Zuletzt synchronisierte Ausrüstung.';
+
+  @override
+  String get gearRefused =>
+      'Intervals.icu hat die Änderung abgelehnt. Bearbeite die Erinnerung auf Intervals.icu.';
+
+  @override
+  String get gearRetired => 'Ausgemustert';
+
+  @override
+  String get gearDue => 'Fällig';
+
+  @override
+  String get gearSoon => 'Bald';
+
+  @override
+  String get gearOk => 'OK';
+
+  @override
+  String get gearMarkDone => 'Erledigt';
+
+  @override
+  String get gearSnooze => '7 Tage später';
+
+  @override
+  String gearUsedDistance(int used, int limit) {
+    return '$used von $limit km';
+  }
+
+  @override
+  String gearUsedHours(int used, int limit) {
+    return '$used von $limit h';
+  }
+
+  @override
+  String gearUsedActivities(int used, int limit) {
+    return '$used von $limit Aktivitäten';
+  }
+
+  @override
+  String gearUsedDays(int used, int limit) {
+    return '$used von $limit Tagen';
+  }
+
+  @override
+  String gearKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String gearAttention(String name) {
+    return '$name ist fällig';
+  }
+
+  @override
+  String get gearReview => 'Ansehen';
 }
