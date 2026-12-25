@@ -2662,5 +2662,114 @@
   "homeNothingUpcoming": "Nothing planned in the next 7 days",
   "todaySectionWeekGoals": "Weekly goals & progress",
   "todaySectionLatestActivity": "Latest activity",
-  "todaySectionUpcoming": "Upcoming training"
+  "todaySectionUpcoming": "Upcoming training",
+  "planNoteBrick": "No brick this week: the long-ride day is full.",
+  "planNoteRace": "{priority} race {name}, {date}: eased from {load} TSS",
+  "@planNoteRace": {
+    "placeholders": {
+      "priority": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "load": {
+        "type": "int"
+      }
+    }
+  },
+  "planGoalBrickTitle": "Brick sessions",
+  "planGoalBrickOff": "Off",
+  "planGoalBrickSecond": "Every 2nd week",
+  "planGoalBrickWeekly": "Weekly",
+  "planGoalBrickHelp": "A short run straight off the long ride, in build and peak weeks.",
+  "planBrickTip": "Brick: start within 5 minutes of the ride.",
+  "planRacesTitle": "Other races in this plan",
+  "planRacesHelp": "The plan eases off before them and recovers after. Generate again to apply a change.",
+  "planRaceOpeners": "Openers the day before",
+  "planRaceNoTaper": "No taper",
+  "planRaceTaperDays": "{days} days",
+  "@planRaceTaperDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "gearTitle": "Gear",
+  "gearDescription": "Bikes, shoes and what is due for service",
+  "gearEmpty": "No gear yet. Add bikes and shoes on Intervals.icu; they appear here.",
+  "gearNotConnected": "Connect Intervals.icu to see your gear.",
+  "gearOffline": "Couldn't reach Intervals.icu. Showing the last synced gear.",
+  "gearRefused": "Intervals.icu refused the change. Edit the reminder on Intervals.icu.",
+  "gearRetired": "Retired",
+  "gearDue": "Due",
+  "gearSoon": "Soon",
+  "gearOk": "OK",
+  "gearMarkDone": "Mark done",
+  "gearSnooze": "Snooze 7 days",
+  "gearUsedDistance": "{used} of {limit} km",
+  "@gearUsedDistance": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "gearUsedHours": "{used} of {limit} h",
+  "@gearUsedHours": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "gearUsedActivities": "{used} of {limit} activities",
+  "@gearUsedActivities": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "gearUsedDays": "{used} of {limit} days",
+  "@gearUsedDays": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "gearKm": "{km} km",
+  "@gearKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "gearAttention": "{name} is due",
+  "@gearAttention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gearReview": "Review"
 }

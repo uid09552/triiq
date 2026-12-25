@@ -57,6 +57,7 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
   late Set<int> _intervalDays;
   int? _perDay;
   late int _strength;
+  late int _brickEvery;
   late Set<int> _strengthDays;
   final _baseline = TextEditingController();
   final _ramp = TextEditingController();
@@ -85,6 +86,7 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     // (0 for goals saved before the option existed).
     _strength = goal?.strengthPerWeek ?? Goal.defaultStrengthPerWeek;
     _strengthDays = {...?goal?.strengthDays};
+    _brickEvery = goal?.brickEvery ?? 0;
     if (goal?.baselineWeeklyLoad != null) {
       _baseline.text = goal!.baselineWeeklyLoad!.round().toString();
     }
@@ -160,6 +162,8 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
       longDays: _longDays,
       intervalDays: _intervalDays,
       maxSessionsPerDay: _perDay,
+      brickEvery: _sport == Goal.triathlon ? _brickEvery : 0,
+      raceTaper: widget.initial?.raceTaper ?? const {},
       strengthPerWeek: _strength,
       strengthDays: _strength == 0 ? const {} : _strengthDays,
     ).withoutStalePreferences();
@@ -214,6 +218,21 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
           if (_sport == Goal.triathlon) ...[
             const SizedBox(height: 20),
             _mixEditor(l10n, theme),
+            const SizedBox(height: 20),
+            Text(l10n.planGoalBrickTitle, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            SegmentedButton<int>(
+              key: const ValueKey('brick-every'),
+              segments: [
+                ButtonSegment(value: 0, label: Text(l10n.planGoalBrickOff)),
+                ButtonSegment(value: 2, label: Text(l10n.planGoalBrickSecond)),
+                ButtonSegment(value: 1, label: Text(l10n.planGoalBrickWeekly)),
+              ],
+              selected: {_brickEvery},
+              onSelectionChanged: (s) => setState(() => _brickEvery = s.first),
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.planGoalBrickHelp, style: theme.textTheme.bodySmall),
           ],
           const SizedBox(height: 20),
           Text(l10n.planGoalDays, style: theme.textTheme.titleSmall),
@@ -225,9 +244,8 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
               for (var day = 1; day <= 7; day++)
                 FilterChip(
                   label: Text(
-                    DateFormat.E(
-                      locale,
-                    ).format(monday.add(Duration(days: day - 1))),
+                    DateFormat.E(locale)
+                        .format(monday.add(Duration(days: day - 1))),
                   ),
                   selected: _days.contains(day),
                   onSelected: (on) => _toggleDay(day, on),
@@ -258,9 +276,8 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
                 label: Text(
                   _eventDate == null
                       ? l10n.planGoalEventDate
-                      : MaterialLocalizations.of(
-                          context,
-                        ).formatMediumDate(_eventDate!),
+                      : MaterialLocalizations.of(context)
+                            .formatMediumDate(_eventDate!),
                 ),
               ),
               if (_eventDate != null)

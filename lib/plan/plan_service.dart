@@ -1,7 +1,9 @@
 import '../data/pending_writes.dart';
 import '../data/repositories/activities_repository.dart';
+import '../data/repositories/events_repository.dart';
 import '../data/repositories/plans_repository.dart';
 import '../evaluation/session_evaluator.dart';
+import '../season/season_timeline.dart';
 import '../util/dates.dart';
 import 'knowledge.dart';
 import 'load_curve.dart';
@@ -25,7 +27,9 @@ class PlanService {
     PlanWriter? writer,
     GoalStore? goals,
     SessionContentGenerator? content,
-  }) : knowledge = knowledge ?? KnowledgeRepository(),
+    EventsRepository? events,
+  }) : _events = events ?? EventsRepository(),
+       knowledge = knowledge ?? KnowledgeRepository(),
        _inputs = inputs ?? PlanInputsLoader(),
        plans = plans ?? PlansRepository(),
        _activities = activities ?? ActivitiesRepository(),
@@ -46,6 +50,25 @@ class PlanService {
   final ActivitiesRepository _activities;
   final SessionContentGenerator _content;
   late final PlanWriter writer;
+  final EventsRepository _events;
+
+  /// Races on the calendar in the weeks a plan from [monday] can reach, and
+  /// the days before it that can still be recovering from one.
+  Future<List<SeasonRace>> races(DateTime monday) async {
+    final events = await _events.getRange(
+      isoDate(monday.subtract(const Duration(days: 14))),
+      isoDate(monday.add(const Duration(days: 7 * Goal.maxWeeks + 14))),
+    );
+    return [
+      for (final e in events)
+        ?raceFromEvent(
+          category: e.category,
+          date: e.date,
+          name: e.name,
+          type: e.type,
+        ),
+    ]..sort((a, b) => a.date.compareTo(b.date));
+  }
 
   /// The Monday a new block should start on: next Monday, or this week's
   /// Monday when [today] is one (a plan made on Monday starts that day).
@@ -91,6 +114,7 @@ class PlanService {
       recentWeeklyLoads: inputs.weeklyLoads,
       currentCtl: inputs.currentCtl,
       today: now,
+      races: await races(monday),
     );
     final plan = result.plan;
     if (plan == null) return result;

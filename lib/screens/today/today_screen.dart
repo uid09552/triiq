@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../plan/dedupe_planned.dart';
 
 import 'dart:convert';
@@ -7,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../agent/chat_handoff.dart';
 import '../../agent/llm_settings.dart';
 import '../../agent/plan_proposals.dart';
+import '../../data/gear.dart';
+import '../../data/gear_service.dart';
 import '../../data/intervals_session.dart';
 import '../../data/models/local_activity.dart';
 import '../../data/models/local_event.dart';
@@ -60,6 +64,7 @@ import '../settings/settings_screen.dart';
 import '../settings/year_goals_settings.dart';
 import '../statistics/threshold_suggestion_card.dart';
 import 'athlete_detail_screen.dart';
+import '../gear/gear_screen.dart';
 import 'attention_stack.dart';
 import 'customize_today_sheet.dart';
 import 'fatigue_warning_card.dart';
@@ -198,6 +203,7 @@ class _TodayScreenState extends State<TodayScreen> {
   /// Threshold suggestions waiting (the card loads its own; this only says
   /// whether it belongs in the attention stack).
   int _thresholds = 0;
+  List<DueReminder> _dueGear = const [];
   List<LocalActivity> _activities = const [];
   List<LocalActivity> _weekActivities = const [];
 
@@ -385,6 +391,7 @@ class _TodayScreenState extends State<TodayScreen> {
     // The rest of the attention stack, one after the other: they only add
     // cards and shouldn't compete with the hero for the database.
     await _loadFatigue();
+    await _loadGear();
     await _loadThresholds();
     if (mounted) setState(() => _loading = false);
     return fetched;
@@ -452,6 +459,24 @@ class _TodayScreenState extends State<TodayScreen> {
       now: _now,
     );
     if (mounted) setState(() => _fatigue = w);
+  }
+
+  /// Service reminders that are due, from the gear as last synced; a
+  /// connected app refreshes it in the background.
+  Future<void> _loadGear() async {
+    final service = GearService();
+    void show(List<Gear> gear) {
+      if (mounted) setState(() => _dueGear = dueReminders(gear, _now));
+    }
+
+    show(await service.cached());
+    if (!service.isConnected) return;
+    unawaited(
+      service.refresh().then(
+        show,
+        onError: (Object e) => debugPrint('TodayScreen: no gear: $e'),
+      ),
+    );
   }
 
   /// A suggestion was applied, dismissed or went stale: the "Plan

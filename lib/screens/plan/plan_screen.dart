@@ -12,7 +12,10 @@ import '../../plan/knowledge.dart';
 import '../../plan/load_curve.dart';
 import '../../plan/load_curve_controller.dart';
 import '../../plan/plan_changes.dart';
+import '../../plan/brick_plan.dart';
 import '../../plan/plan_models.dart';
+import '../../plan/race_plan.dart';
+import '../../season/season_timeline.dart';
 import '../../plan/plan_service.dart';
 import '../../util/dates.dart';
 import '../../widgets/charts/load_curve_editor.dart';
@@ -48,6 +51,7 @@ class _PlanScreenState extends State<PlanScreen> {
   late final PlanService _service = widget._service ?? PlanService();
 
   Goal? _goal;
+  List<SeasonRace> _races = const [];
   TrainingPlan? _plan;
   List<int?> _actuals = const [];
   TrainingKnowledge? _knowledge;
@@ -83,15 +87,38 @@ class _PlanScreenState extends State<PlanScreen> {
         ? const <int?>[]
         : await _service.actualLoads(plan);
     final curve = goal == null ? null : await _service.curve(goal);
+    final races = goal == null ? const <SeasonRace>[] : await _planRaces(goal);
     if (!mounted) return;
     setState(() {
       _goal = goal;
+      _races = races;
       _plan = plan;
       _knowledge = knowledge;
       _actuals = actuals;
       _loading = false;
       _applyCurve(goal, curve);
     });
+  }
+
+  /// The other races the next plan would ease around.
+  Future<List<SeasonRace>> _planRaces(Goal goal) async {
+    final monday = PlanService.defaultStart(clockNow());
+    final end = monday.add(Duration(days: 7 * goal.planWeeks(monday)));
+    final today = dateOnly(clockNow());
+    return [
+      for (final r in secondaryRaces(goal, await _service.races(monday)))
+        if (!r.date.isBefore(today) && r.date.isBefore(end)) r,
+    ];
+  }
+
+  Future<void> _setTaper(SeasonRace race, int days) async {
+    final goal = _goal;
+    if (goal == null) return;
+    final updated = goal.copyWith(
+      raceTaper: {...goal.raceTaper, isoDate(race.date): days},
+    );
+    setState(() => _goal = updated);
+    await _service.goals.save(updated);
   }
 
   /// Keeps one controller across reloads so a sync re-scales the curve
@@ -154,9 +181,9 @@ class _PlanScreenState extends State<PlanScreen> {
     if (save) await _service.goals.save(updated);
   }
 
-  void _say(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _say(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _editGoal() async {
     final knowledge = _knowledge;
@@ -381,6 +408,14 @@ class _PlanScreenState extends State<PlanScreen> {
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.error,
                     ),
+                  ),
+                ],
+                if (_goal != null && _races.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _RacesCard(
+                    goal: _goal!,
+                    races: _races,
+                    onTaper: _busy ? null : _setTaper,
                   ),
                 ],
                 const SizedBox(height: 12),

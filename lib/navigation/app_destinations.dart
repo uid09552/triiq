@@ -292,6 +292,22 @@ const _moreMeta = <String, (String, List<String>)>{
       'erstellen',
     ],
   ),
+  'equipment': (
+    'Gear and maintenance',
+    [
+      'gear',
+      'bike',
+      'shoes',
+      'chain',
+      'service',
+      'maintenance',
+      'ausrustung',
+      'rad',
+      'schuhe',
+      'kette',
+      'wartung',
+    ],
+  ),
   'season': (
     'status:Season',
     [

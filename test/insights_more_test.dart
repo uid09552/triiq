@@ -88,7 +88,6 @@ void main() {
         'Analysis',
         'Weekly review',
         'Activities',
-        'Gear',
       ]) {
         expect(find.text(gone), findsNothing, reason: gone);
       }

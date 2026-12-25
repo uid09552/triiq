@@ -96,9 +96,8 @@ void main() {
         'llm.some_api_key': 'secret',
       });
       final json = jsonDecode(
-        BackupService(
-          database: source,
-        ).encode(await BackupService(database: source).export()),
+        BackupService(database: source)
+            .encode(await BackupService(database: source).export()),
       );
       expect(json['format'], 'triiq-backup');
       expect(json['tables'].containsKey('activity_streams'), isFalse);
@@ -237,9 +236,9 @@ void main() {
       NavigationLayout.barPref: ['plan', 'today', 'calendar'],
       NavigationLayout.morePref: ['chat', 'insights', 'season'],
     });
-    final json =
-        jsonDecode(jsonEncode(await BackupService(database: source).export()))
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      jsonEncode(await BackupService(database: source).export()),
+    ) as Map<String, dynamic>;
     expect(json['settings'][NavigationLayout.barPref]['v'], [
       'plan',
       'today',
@@ -264,6 +263,7 @@ void main() {
       'memory',
       'knowledge',
       'sync',
+      'equipment',
       'info',
     ]);
     expect(NavigationLayout.instance.bar, ['plan', 'today', 'calendar']);

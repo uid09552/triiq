@@ -219,7 +219,7 @@ void main() {
   });
 
   testWidgets('More lists Info in the Data group and opens it', (tester) async {
-    size(tester);
+    size(tester, h: 2000);
     final layout = NavigationLayout.forTesting();
     await tester.pumpWidget(_app(Scaffold(body: MoreScreen(layout: layout))));
     await tester.pumpAndSettle();

@@ -7554,4 +7554,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todaySectionUpcoming => 'Upcoming training';
+
+  @override
+  String get planNoteBrick => 'No brick this week: the long-ride day is full.';
+
+  @override
+  String planNoteRace(String priority, String name, String date, int load) {
+    return '$priority race $name, $date: eased from $load TSS';
+  }
+
+  @override
+  String get planGoalBrickTitle => 'Brick sessions';
+
+  @override
+  String get planGoalBrickOff => 'Off';
+
+  @override
+  String get planGoalBrickSecond => 'Every 2nd week';
+
+  @override
+  String get planGoalBrickWeekly => 'Weekly';
+
+  @override
+  String get planGoalBrickHelp =>
+      'A short run straight off the long ride, in build and peak weeks.';
+
+  @override
+  String get planBrickTip => 'Brick: start within 5 minutes of the ride.';
+
+  @override
+  String get planRacesTitle => 'Other races in this plan';
+
+  @override
+  String get planRacesHelp =>
+      'The plan eases off before them and recovers after. Generate again to apply a change.';
+
+  @override
+  String get planRaceOpeners => 'Openers the day before';
+
+  @override
+  String get planRaceNoTaper => 'No taper';
+
+  @override
+  String planRaceTaperDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get gearTitle => 'Gear';
+
+  @override
+  String get gearDescription => 'Bikes, shoes and what is due for service';
+
+  @override
+  String get gearEmpty =>
+      'No gear yet. Add bikes and shoes on Intervals.icu; they appear here.';
+
+  @override
+  String get gearNotConnected => 'Connect Intervals.icu to see your gear.';
+
+  @override
+  String get gearOffline =>
+      'Couldn\'t reach Intervals.icu. Showing the last synced gear.';
+
+  @override
+  String get gearRefused =>
+      'Intervals.icu refused the change. Edit the reminder on Intervals.icu.';
+
+  @override
+  String get gearRetired => 'Retired';
+
+  @override
+  String get gearDue => 'Due';
+
+  @override
+  String get gearSoon => 'Soon';
+
+  @override
+  String get gearOk => 'OK';
+
+  @override
+  String get gearMarkDone => 'Mark done';
+
+  @override
+  String get gearSnooze => 'Snooze 7 days';
+
+  @override
+  String gearUsedDistance(int used, int limit) {
+    return '$used of $limit km';
+  }
+
+  @override
+  String gearUsedHours(int used, int limit) {
+    return '$used of $limit h';
+  }
+
+  @override
+  String gearUsedActivities(int used, int limit) {
+    return '$used of $limit activities';
+  }
+
+  @override
+  String gearUsedDays(int used, int limit) {
+    return '$used of $limit days';
+  }
+
+  @override
+  String gearKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String gearAttention(String name) {
+    return '$name is due';
+  }
+
+  @override
+  String get gearReview => 'Review';
 }

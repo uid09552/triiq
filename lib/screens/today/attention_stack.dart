@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../util/dates.dart';
 
 /// What can ask for attention on Today, most important first.
-enum AttentionKind { health, fatigue, adjustments, race, thresholds }
+enum AttentionKind { health, fatigue, adjustments, race, gear, thresholds }
 
 /// One card in the attention stack. [priority] sorts it (lower first);
 /// [kind] is what a dismissal hides for the rest of the day.

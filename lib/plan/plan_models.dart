@@ -27,6 +27,8 @@ class Goal {
     this.maxSessionsPerDay,
     this.strengthPerWeek = 0,
     this.strengthDays = const {},
+    this.brickEvery = 0,
+    this.raceTaper = const {},
   });
 
   /// A `GoalProfile.id` from the knowledge, e.g. `long_distance`.
@@ -86,6 +88,14 @@ class Goal {
 
   /// Preferred weekdays (1-7) for strength sessions; training days only.
   final Set<int> strengthDays;
+
+  /// Triathlon only: a run off the long ride every this many build weeks;
+  /// 0 is none.
+  final int brickEvery;
+
+  /// Taper days the athlete chose for a race, by its ISO date; races not
+  /// listed use their priority's taper.
+  final Map<String, int> raceTaper;
 
   static const maxStrengthPerWeek = 2;
   static const defaultStrengthPerWeek = 1;
@@ -300,6 +310,8 @@ class Goal {
     bool clearMaxSessionsPerDay = false,
     int? strengthPerWeek,
     Set<int>? strengthDays,
+    int? brickEvery,
+    Map<String, int>? raceTaper,
   }) => Goal(
     targetType: targetType ?? this.targetType,
     weekdays: weekdays ?? this.weekdays,
@@ -321,9 +333,13 @@ class Goal {
         : maxSessionsPerDay ?? this.maxSessionsPerDay,
     strengthPerWeek: strengthPerWeek ?? this.strengthPerWeek,
     strengthDays: strengthDays ?? this.strengthDays,
+    brickEvery: brickEvery ?? this.brickEvery,
+    raceTaper: raceTaper ?? this.raceTaper,
   );
 
   Map<String, dynamic> toJson() => {
+    'brickEvery': brickEvery,
+    'raceTaper': raceTaper,
     'targetType': targetType,
     'weekdays': weekdays.toList()..sort(),
     'weeklyHours': weeklyHours,
@@ -345,6 +361,12 @@ class Goal {
   };
 
   factory Goal.fromJson(Map<String, dynamic> json) => Goal(
+    brickEvery: (json['brickEvery'] as num?)?.toInt() ?? 0,
+    raceTaper: {
+      for (final e
+          in (json['raceTaper'] as Map<String, dynamic>? ?? const {}).entries)
+        e.key: (e.value as num).toInt(),
+    },
     targetType: json['targetType'] as String,
     weekdays: {for (final d in json['weekdays'] as List) (d as num).toInt()},
     weeklyHours: (json['weeklyHours'] as num).toDouble(),
@@ -624,6 +646,27 @@ class PlanWeek {
         warnings: warnings,
         notes: notes ?? this.notes,
       );
+
+  /// The week's figures after easing it around a race.
+  PlanWeek withRaces({
+    double? targetLoad,
+    double? projectedCtlEnd,
+    List<String>? notes,
+  }) => PlanWeek(
+    index: index,
+    phase: phase,
+    startDate: startDate,
+    targetLoad: targetLoad ?? this.targetLoad,
+    requestedLoad: requestedLoad,
+    limit: limit,
+    projectedCtlEnd: projectedCtlEnd ?? this.projectedCtlEnd,
+    sessions: sessions,
+    lowIntensityTarget: lowIntensityTarget,
+    lowIntensityTolerance: lowIntensityTolerance,
+    factor: factor,
+    warnings: warnings,
+    notes: notes ?? this.notes,
+  );
 }
 
 /// A generated block of plan weeks.

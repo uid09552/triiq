@@ -1,7 +1,11 @@
+import 'package:intl/intl.dart';
+
 import '../../l10n/app_localizations.dart';
+import '../../plan/brick_plan.dart';
 import '../../plan/plan_actions.dart';
 import '../../plan/plan_engine.dart';
 import '../../plan/plan_models.dart';
+import '../../plan/race_plan.dart';
 
 String phaseLabel(AppLocalizations l10n, String phase) => switch (phase) {
   'build' => l10n.planPhaseBuild,
@@ -44,6 +48,15 @@ String refusalLabel(AppLocalizations l10n, ReplaceRefusedException e) =>
 String planNoteLabel(AppLocalizations l10n, String note) {
   if (note == PlanEngine.noteIntervalDay) return l10n.planNoteIntervalDay;
   if (note == PlanEngine.noteStrength) return l10n.planNoteStrength;
+  if (note == noteBrick) return l10n.planNoteBrick;
+  if (parseRaceNote(note) case final race?) {
+    return l10n.planNoteRace(
+      race.priority,
+      race.name,
+      DateFormat.MMMEd(l10n.localeName).format(race.date),
+      race.loadBefore,
+    );
+  }
   if (note.startsWith('${PlanEngine.noteLongDay}:')) {
     final sport = note.substring(PlanEngine.noteLongDay.length + 1);
     return l10n.planNoteLongDay(sportLabel(l10n, sport));
