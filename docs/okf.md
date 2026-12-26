@@ -2671,11 +2671,33 @@ taper is chosen; the week card names the race and the load it had before.
 Generate the plan again to apply a change — a race added later does not
 change a running plan by itself.
 
-**Brick sessions** (triathlon only). The goal editor's **Brick sessions**
-option (off / every 2nd week / weekly) adds a 20-minute run right after the
-long ride in build and peak weeks (`lib/plan/brick_plan.dart`). Its minutes
-come out of an easy run; another session on that day moves to one with room.
-The week grid frames the pair; a week with no room (one session a day) says so.
+**Brick sessions** (triathlon only). The goal editor's **Race distance** and
+**Brick sessions** (Off / Every 2nd week / Weekly; new triathlon goals start at
+every 2nd week) add a run straight off the long ride in build and peak weeks
+(`lib/plan/brick_plan.dart`). It practises the first minutes off the bike and
+their pacing, not extra fitness (Hue 2002; Millet & Vleck 2000; Bini 2022, read
+as abstracts only), so it stays short and its minutes come out of an easy run.
+Weeks are counted back from the last build week, so that one has a brick. The
+dose depends on distance and stage (minutes; judgement calls):
+
+| Distance | first | build | race effort | build / race % threshold pace |
+|---|---|---|---|---|
+| sprint | 15 | 20 | 20 | 88 / 96 |
+| olympic | 15 | 20 | 30 | 88 / 93 |
+| 70.3 | 20 | 30 | 40 | 84 / 88 |
+| 140.6 | 20 | 30 | 45 | 82 / 82 |
+
+The *race effort* stage covers the last three build weeks before a taper (the
+last third without one); the first brick is easy. A brick is never longer than
+the easy run it replaces (at least 15 min; 20 without one). None in recovery,
+taper or race weeks. Needs two sessions a day; a week with no room says so. A
+goal saved without a race distance keeps the fixed 20-minute brick. The plan
+screen's goal and week cards name the bricks and the session sheet gives a tip
+per stage; the AI content pass never rewrites them, and
+`generate_training_plan` takes `brick_every` and `race_distance` (a saved
+goal's other preferences are kept). Not built: repeated bike/run sets in one
+session (a calendar entry holds one sport) and swim→bike bricks; repeats can
+be done by hand.
 
 **Strength & mobility.** The goal editor's **Strength & mobility** option
 asks for 0, 1 or 2 sessions a week (a new goal starts at 1; a goal saved
@@ -2983,8 +3005,8 @@ test of 21 models (F1 0.93 / 0.97). Llama 3.3 70B scored 0.61.
   Android Gradle Plugin (no `namespace`), the same problem as
   `flutter_timezone`. Each session's sheet offers **Add to Google Calendar**
   (a pre-filled link) instead.
-- Training plans: one event per goal (no B/C races or mini-tapers, no
-  post-race recovery week), no brick sessions, one ramp cap for all sports. Swim templates use % of threshold
+- Training plans: one target event per goal (other races are only eased
+  around, see *Other races*), one ramp cap for all sports. Swim templates use % of threshold
   swim pace and the engine's own TSS estimate, which is rougher than for
   ride and run. Sessions can't be edited individually in the week calendar
   (only moved in the preview).

@@ -28,6 +28,7 @@ class Goal {
     this.strengthPerWeek = 0,
     this.strengthDays = const {},
     this.brickEvery = 0,
+    this.raceDistance,
     this.raceTaper = const {},
   });
 
@@ -92,6 +93,19 @@ class Goal {
   /// Triathlon only: a run off the long ride every this many build weeks;
   /// 0 is none.
   final int brickEvery;
+
+  /// The triathlon distance the bricks are dosed for (`sprint`, `olympic`,
+  /// `half70`, `full140`); null keeps the fixed 20 minutes of goals saved
+  /// before the choice existed.
+  final String? raceDistance;
+
+  /// Brick rhythm a new triathlon goal starts with.
+  static const defaultBrickEvery = 2;
+
+  static const raceDistances = ['sprint', 'olympic', 'half70', 'full140'];
+
+  static String defaultRaceDistance(String targetType) =>
+      targetType == 'short_event' ? 'olympic' : 'half70';
 
   /// Taper days the athlete chose for a race, by its ISO date; races not
   /// listed use their priority's taper.
@@ -259,6 +273,10 @@ class Goal {
     if (perDay != null && perDay != 1 && perDay != 2) {
       return 'At most 1 or 2 sessions a day.';
     }
+    final distance = raceDistance;
+    if (distance != null && !raceDistances.contains(distance)) {
+      return 'Unknown race distance "$distance".';
+    }
     if (strengthPerWeek < 0 || strengthPerWeek > maxStrengthPerWeek) {
       return 'Strength & mobility is 0 to $maxStrengthPerWeek sessions a '
           'week.';
@@ -311,6 +329,8 @@ class Goal {
     int? strengthPerWeek,
     Set<int>? strengthDays,
     int? brickEvery,
+    String? raceDistance,
+    bool clearRaceDistance = false,
     Map<String, int>? raceTaper,
   }) => Goal(
     targetType: targetType ?? this.targetType,
@@ -334,11 +354,13 @@ class Goal {
     strengthPerWeek: strengthPerWeek ?? this.strengthPerWeek,
     strengthDays: strengthDays ?? this.strengthDays,
     brickEvery: brickEvery ?? this.brickEvery,
+    raceDistance: clearRaceDistance ? null : raceDistance ?? this.raceDistance,
     raceTaper: raceTaper ?? this.raceTaper,
   );
 
   Map<String, dynamic> toJson() => {
     'brickEvery': brickEvery,
+    'raceDistance': raceDistance,
     'raceTaper': raceTaper,
     'targetType': targetType,
     'weekdays': weekdays.toList()..sort(),
@@ -362,6 +384,7 @@ class Goal {
 
   factory Goal.fromJson(Map<String, dynamic> json) => Goal(
     brickEvery: (json['brickEvery'] as num?)?.toInt() ?? 0,
+    raceDistance: json['raceDistance'] as String?,
     raceTaper: {
       for (final e
           in (json['raceTaper'] as Map<String, dynamic>? ?? const {}).entries)

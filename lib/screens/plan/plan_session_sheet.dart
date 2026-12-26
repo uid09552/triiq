@@ -158,7 +158,7 @@ Future<void> showPlanSessionSheetFor(BuildContext context, PlanSession s) =>
       context,
       name: s.name,
       sport: s.sport,
-      tip: isBrickRun(s) ? AppLocalizations.of(context)!.planBrickTip : null,
+      tip: _brickTip(AppLocalizations.of(context)!, s.templateId),
       date: s.date,
       minutes: s.minutes,
       load: s.load,
@@ -174,6 +174,7 @@ Future<void> showPlanSessionSheetForEvent(BuildContext context, LocalEvent e) =>
       context,
       name: e.name ?? '',
       sport: e.type ?? '',
+      tip: _brickTip(AppLocalizations.of(context)!, e.planSessionTemplateId),
       date: DateTime.tryParse(e.date) ?? clockNow(),
       minutes: (e.plannedTime ?? 0) ~/ 60,
       load: e.plannedLoad ?? 0,
@@ -181,3 +182,14 @@ Future<void> showPlanSessionSheetForEvent(BuildContext context, LocalEvent e) =>
       sent: e.planSessionSent,
       onChange: () => openChangeTraining(context, e),
     );
+
+/// The tip for a brick run, by its stage; null for any other session.
+String? _brickTip(AppLocalizations l10n, String? templateId) {
+  if (templateId == null) return null;
+  return switch (brickStageOf(templateId)) {
+    BrickStage.first => l10n.planBrickTipFirst,
+    BrickStage.build => l10n.planBrickTipBuild,
+    BrickStage.specific => l10n.planBrickTipSpecific,
+    null => templateId == brickRunTemplateId ? l10n.planBrickTip : null,
+  };
+}

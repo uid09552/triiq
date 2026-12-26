@@ -7688,7 +7688,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get planGoalBrickHelp =>
-      'Ein kurzer Lauf direkt nach der langen Ausfahrt, in Aufbau- und Spitzenwochen.';
+      'Ein Lauf direkt nach der langen Ausfahrt in Aufbauwochen. Er übt die ersten Minuten nach dem Rad, nicht zusätzliche Fitness. Die Minuten kommen aus einem lockeren Lauf.';
+
+  @override
+  String get planGoalRaceDistance => 'Renndistanz';
+
+  @override
+  String get planGoalRaceDistanceNone => 'Nicht festgelegt (immer 20 min)';
+
+  @override
+  String planGoalBrickDose(int a, int b, int c) {
+    return 'Erst $a min locker, dann $b min, kurz vor dem Rennen $c min mit Renntempo.';
+  }
+
+  @override
+  String get planGoalBrickNeedsTwo =>
+      'Koppeltraining braucht zwei Einheiten pro Tag.';
+
+  @override
+  String planGoalBricksOn(String rhythm, String distance) {
+    return 'Koppeltraining: $rhythm · $distance';
+  }
+
+  @override
+  String get planGoalBricksOff =>
+      'Kein Koppeltraining. Bearbeite das Ziel, um es hinzuzufügen.';
+
+  @override
+  String planWeekBrick(int min, String stage) {
+    return 'Koppellauf: $min min nach der langen Ausfahrt ($stage)';
+  }
+
+  @override
+  String get planBrickStageFirst => 'Einstieg';
+
+  @override
+  String get planBrickStageBuild => 'Aufbau';
+
+  @override
+  String get planBrickStageSpecific => 'Renntempo';
+
+  @override
+  String get planBrickTipFirst =>
+      'Lauf innerhalb von 5 Minuten nach dem Rad los. Bleib locker: Schwere Beine sind anfangs normal.';
+
+  @override
+  String get planBrickTipBuild =>
+      'Lauf innerhalb von 5 Minuten los. Erst kurze, schnelle Schritte, dann kommt das Tempo von selbst.';
+
+  @override
+  String get planBrickTipSpecific =>
+      'Übe den Renntag: gleiche Schuhe, gleiche Verpflegung. Halte dich die ersten 5 Minuten zurück.';
 
   @override
   String get planBrickTip =>

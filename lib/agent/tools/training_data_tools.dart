@@ -21,6 +21,7 @@ import '../../evaluation/readiness_service.dart';
 import '../../evaluation/weekly_review_summary.dart';
 import '../../season/race_predictor.dart' show RaceSpec;
 import '../../plan/adaptation_service.dart';
+import '../../plan/brick_plan.dart';
 import '../../data/sync/sync_service.dart';
 import '../../evaluation/intensity.dart';
 import '../../evaluation/performance_curves.dart';

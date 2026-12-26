@@ -7629,7 +7629,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planGoalBrickHelp =>
-      'A short run straight off the long ride, in build and peak weeks.';
+      'A run straight off the long ride in build weeks. It trains the first minutes off the bike, not extra fitness, and its minutes come out of an easy run.';
+
+  @override
+  String get planGoalRaceDistance => 'Race distance';
+
+  @override
+  String get planGoalRaceDistanceNone => 'Not set (always 20 min)';
+
+  @override
+  String planGoalBrickDose(int a, int b, int c) {
+    return 'First $a min easy, then $b min, close to the race $c min with race effort.';
+  }
+
+  @override
+  String get planGoalBrickNeedsTwo => 'Bricks need two sessions a day.';
+
+  @override
+  String planGoalBricksOn(String rhythm, String distance) {
+    return 'Bricks: $rhythm · $distance';
+  }
+
+  @override
+  String get planGoalBricksOff => 'No bricks. Edit the goal to add them.';
+
+  @override
+  String planWeekBrick(int min, String stage) {
+    return 'Brick: $min min run off the long ride ($stage)';
+  }
+
+  @override
+  String get planBrickStageFirst => 'first steps';
+
+  @override
+  String get planBrickStageBuild => 'build';
+
+  @override
+  String get planBrickStageSpecific => 'race effort';
+
+  @override
+  String get planBrickTipFirst =>
+      'Start within 5 minutes of the ride. Keep it easy: heavy legs in the first minutes are normal.';
+
+  @override
+  String get planBrickTipBuild =>
+      'Start within 5 minutes. Short, quick steps first, then let the pace come.';
+
+  @override
+  String get planBrickTipSpecific =>
+      'Rehearse race day: same shoes, same fuel. Hold back for the first 5 minutes.';
 
   @override
   String get planBrickTip => 'Brick: start within 5 minutes of the ride.';

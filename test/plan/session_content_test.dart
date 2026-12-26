@@ -213,4 +213,42 @@ void main() {
 
     expect(sentPrompt, contains('"technique_focus":true'));
   });
+
+  test('a brick run is neither sent nor rewritten', () async {
+    final brick = session().copyWith(description: '- 5m 75% Pace ease down');
+    final run = PlanSession(
+      weekIndex: 0,
+      date: brick.date,
+      slot: SessionSlot.z2,
+      templateId: 'brick_run.first',
+      name: 'Brick run: first steps',
+      sport: 'Run',
+      minutes: 15,
+      load: 14,
+      lowMinutes: 15,
+      description: '- 15m 76% Pace easy, short quick steps',
+    );
+    String? sent;
+    final g = generator(configured, (settings, messages) async {
+      sent = messages.last.contentAsString;
+      return reply(
+        jsonEncode([
+          for (var i = 0; i < 2; i++)
+            {
+              'index': i,
+              'name': 'Rewritten',
+              'short_description': 'Rewritten.',
+              'description': '- 10m 60%',
+            },
+        ]),
+      );
+    });
+
+    final result = await g.enrich(plan([session(), run]));
+
+    expect(sent, isNot(contains('"index":1')));
+    expect(result.sessions.first.name, 'Rewritten');
+    expect(result.sessions.last.name, 'Brick run: first steps');
+    expect(result.sessions.last.description, run.description);
+  });
 }

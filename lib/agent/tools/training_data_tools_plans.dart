@@ -64,28 +64,61 @@ extension _PlanToolHandlers on TrainingDataTools {
       };
     }
 
-    final goal = Goal(
-      targetType: goalType,
-      weekdays: weekdays ?? saved!.weekdays,
-      weeklyHours: hours ?? saved!.weeklyHours,
-      sport: (args['sport'] as String?) ?? saved?.sport ?? 'Run',
-      eventDate: saved?.eventDate,
-      baselineWeeklyLoad:
-          (args['baseline_weekly_load'] as num?)?.toDouble() ??
-          saved?.baselineWeeklyLoad,
-      maxWeeklyIncrease: saved?.maxWeeklyIncrease,
-      maxCtlRamp: saved?.maxCtlRamp,
-      weeks: (weeksArg as num?)?.toInt() ?? saved?.weeks,
-      sportMix: mix ?? saved?.sportMix ?? Goal.defaultSportMix,
-      loadFactors: factors ?? saved?.loadFactors ?? const [],
-      strengthPerWeek:
-          (strengthArg as num?)?.toInt() ?? saved?.strengthPerWeek ?? 0,
-      strengthDays: {
-        ...?saved?.strengthDays.where(
-          (d) => (weekdays ?? saved.weekdays).contains(d),
-        ),
-      },
-    );
+    final brickArg = args['brick_every'];
+    if (brickArg != null &&
+        (brickArg is! num || !const [0, 1, 2].contains(brickArg))) {
+      return {
+        'error':
+            'brick_every must be 0 (none), 1 (weekly) or 2 (every 2nd week).',
+      };
+    }
+    final distanceArg = args['race_distance'];
+    if (distanceArg != null && !Goal.raceDistances.contains(distanceArg)) {
+      return {
+        'error':
+            'race_distance must be one of ${Goal.raceDistances.join(', ')}.',
+      };
+    }
+
+    final sport = (args['sport'] as String?) ?? saved?.sport ?? 'Run';
+    final triathlon = sport == Goal.triathlon;
+    final brickEvery = (brickArg as num?)?.toInt();
+    final strength = (strengthArg as num?)?.toInt();
+    // A saved goal keeps everything that isn't passed (preferences included);
+    // a fresh triathlon goal starts with bricks like the goal editor's.
+    final goal =
+        (saved?.copyWith(
+                  targetType: goalType,
+                  weekdays: weekdays,
+                  weeklyHours: hours,
+                  sport: sport,
+                  baselineWeeklyLoad: (args['baseline_weekly_load'] as num?)
+                      ?.toDouble(),
+                  weeks: (weeksArg as num?)?.toInt(),
+                  sportMix: mix,
+                  loadFactors: factors,
+                  strengthPerWeek: strength,
+                  brickEvery: brickEvery,
+                  raceDistance: distanceArg as String?,
+                ) ??
+                Goal(
+                  targetType: goalType,
+                  weekdays: weekdays!,
+                  weeklyHours: hours!,
+                  sport: sport,
+                  baselineWeeklyLoad: (args['baseline_weekly_load'] as num?)
+                      ?.toDouble(),
+                  weeks: (weeksArg as num?)?.toInt(),
+                  sportMix: mix ?? Goal.defaultSportMix,
+                  loadFactors: factors ?? const [],
+                  strengthPerWeek: strength ?? 0,
+                  brickEvery:
+                      brickEvery ?? (triathlon ? Goal.defaultBrickEvery : 0),
+                  raceDistance:
+                      distanceArg as String? ??
+                      (triathlon ? Goal.defaultRaceDistance(goalType) : null),
+                ))
+            .withoutStalePreferences();
 
     final now = _clock();
     final requested = TrainingDataTools._parseDate(args['start_date']);
@@ -118,6 +151,8 @@ extension _PlanToolHandlers on TrainingDataTools {
       'start_date': TrainingDataTools._isoDate(plan.startDate),
       'baseline_weekly_load': plan.baselineLoad.round(),
       if (plan.sportMix.isNotEmpty) 'sport_mix': plan.sportMix,
+      if (goal.isTriathlon) 'brick_every': goal.brickEvery,
+      if (goal.isTriathlon) 'race_distance': goal.raceDistance,
       'weeks': [
         for (final week in plan.weeks)
           {
@@ -155,6 +190,8 @@ extension _PlanToolHandlers on TrainingDataTools {
                   'name': s.name,
                   'minutes': s.minutes,
                   'load': s.load,
+                  if (isBrickRun(s))
+                    'brick': brickStageOf(s.templateId)?.name ?? 'fixed',
                 },
             ],
           },

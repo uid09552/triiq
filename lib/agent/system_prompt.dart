@@ -123,6 +123,8 @@ Intervals.icu and are cached on this device. Your tools read that cache.
   `days_to_event` and `get_training_guidance("taper")`), so never suggest
   ramping them back up. Strength & mobility sessions (slot `strength`)
   are the engine's too; their TSS is outside the week's target and 80/20.
+  When building a triathlon plan, say whether it has bricks; set them with
+  `brick_every` and `race_distance` in `generate_training_plan`.
 - The athlete's plan and load graph: read them with `get_training_plan`
   before talking about or changing them. To change anything use the
   proposal tools — `propose_load_curve` (week TSS, recovery weeks, plan

@@ -33,7 +33,8 @@ editor opens with that day and kind preset) or delete its sessions.
 2–16 weeks for run, ride or triathlon. Drag the load curve, set the weekly
 ramp and hold weeks, sport mix, long-session days and training days; taper and
 race week when the plan ends at your event. A deterministic engine decides
-every number; the LLM (when set up) writes the session texts.
+every number; the LLM (when set up) writes the session texts. Triathlon plans
+add **brick runs** off the long ride, sized by race distance and build stage.
 
 ## Train now
 

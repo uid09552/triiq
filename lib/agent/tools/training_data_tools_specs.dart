@@ -387,6 +387,19 @@ extension _ToolSpecs on TrainingDataTools {
                 'saved goal\'s, else 0). The engine sets their phase, '
                 'day and content.',
           },
+          'brick_every': {
+            'type': 'integer',
+            'description':
+                'Triathlon only: a run off the long ride every N build '
+                'weeks; 0 none, 1 weekly, 2 every 2nd week (default: the '
+                'saved goal\'s, else 2).',
+          },
+          'race_distance': {
+            'type': 'string',
+            'description':
+                'Triathlon only, sizes the bricks: sprint, olympic, half70 '
+                'or full140.',
+          },
         },
       },
       run: (args) => _generatePlan(args),

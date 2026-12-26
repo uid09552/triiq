@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../plan/brick_plan.dart';
 import '../../plan/knowledge.dart';
 import '../../plan/plan_models.dart';
 import '../../plan/plan_service.dart';
+import '../../season/race_predictor.dart';
 import '../activities/activity_icons.dart';
+import '../season/race_predictor_screen.dart' show raceSpecLabel;
 import 'plan_labels.dart';
 import '../../util/clock.dart';
 
@@ -58,6 +61,13 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
   int? _perDay;
   late int _strength;
   late int _brickEvery;
+  bool _brickTouched = false;
+
+  /// Null = not set, only offered for a saved triathlon goal without one.
+  String? _raceDistance;
+
+  /// Follows the goal type until chosen.
+  bool _distanceAuto = false;
   late Set<int> _strengthDays;
   final _baseline = TextEditingController();
   final _ramp = TextEditingController();
@@ -86,7 +96,12 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     // (0 for goals saved before the option existed).
     _strength = goal?.strengthPerWeek ?? Goal.defaultStrengthPerWeek;
     _strengthDays = {...?goal?.strengthDays};
-    _brickEvery = goal?.brickEvery ?? 0;
+    _brickEvery = goal?.brickEvery ?? Goal.defaultBrickEvery;
+    _raceDistance = goal?.raceDistance;
+    if (goal == null || (goal.sport != Goal.triathlon)) {
+      _distanceAuto = true;
+      _raceDistance = Goal.defaultRaceDistance(_target);
+    }
     if (goal?.baselineWeeklyLoad != null) {
       _baseline.text = goal!.baselineWeeklyLoad!.round().toString();
     }
@@ -163,6 +178,7 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
       intervalDays: _intervalDays,
       maxSessionsPerDay: _perDay,
       brickEvery: _sport == Goal.triathlon ? _brickEvery : 0,
+      raceDistance: _sport == Goal.triathlon ? _raceDistance : null,
       raceTaper: widget.initial?.raceTaper ?? const {},
       strengthPerWeek: _strength,
       strengthDays: _strength == 0 ? const {} : _strengthDays,
@@ -199,6 +215,9 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
               _target = value ?? _target;
               // A new goal type brings its template mix unless one was chosen.
               if (!_slotsTouched) _slots = _templateSlots(_target);
+              if (_distanceAuto) {
+                _raceDistance = Goal.defaultRaceDistance(_target);
+              }
             }),
           ),
           const SizedBox(height: 20),
@@ -213,26 +232,23 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
                 ),
             ],
             selected: {_sport},
-            onSelectionChanged: (s) => setState(() => _sport = s.first),
+            onSelectionChanged: (s) => setState(() {
+              _sport = s.first;
+              final saved = widget.initial;
+              // A goal that wasn't a triathlon has no brick choice yet.
+              if (_sport == Goal.triathlon &&
+                  saved != null &&
+                  saved.sport != Goal.triathlon &&
+                  !_brickTouched) {
+                _brickEvery = Goal.defaultBrickEvery;
+              }
+            }),
           ),
           if (_sport == Goal.triathlon) ...[
             const SizedBox(height: 20),
             _mixEditor(l10n, theme),
             const SizedBox(height: 20),
-            Text(l10n.planGoalBrickTitle, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            SegmentedButton<int>(
-              key: const ValueKey('brick-every'),
-              segments: [
-                ButtonSegment(value: 0, label: Text(l10n.planGoalBrickOff)),
-                ButtonSegment(value: 2, label: Text(l10n.planGoalBrickSecond)),
-                ButtonSegment(value: 1, label: Text(l10n.planGoalBrickWeekly)),
-              ],
-              selected: {_brickEvery},
-              onSelectionChanged: (s) => setState(() => _brickEvery = s.first),
-            ),
-            const SizedBox(height: 4),
-            Text(l10n.planGoalBrickHelp, style: theme.textTheme.bodySmall),
+            ..._brickEditor(l10n, theme),
           ],
           const SizedBox(height: 20),
           Text(l10n.planGoalDays, style: theme.textTheme.titleSmall),
@@ -334,6 +350,74 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
         ],
       ),
     );
+  }
+
+  List<Widget> _brickEditor(AppLocalizations l10n, ThemeData theme) {
+    final distance = _raceDistance;
+    final unsetAllowed =
+        widget.initial?.sport == Goal.triathlon &&
+        widget.initial?.raceDistance == null;
+    return [
+      Text(l10n.planGoalRaceDistance, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      DropdownButtonFormField<String>(
+        key: const ValueKey('race-distance'),
+        isExpanded: true,
+        initialValue: distance ?? '',
+        items: [
+          if (unsetAllowed)
+            DropdownMenuItem(
+              value: '',
+              child: Text(l10n.planGoalRaceDistanceNone),
+            ),
+          for (final id in Goal.raceDistances)
+            DropdownMenuItem(
+              value: id,
+              child: Text(raceSpecLabel(l10n, RaceSpec.byId(id)!)),
+            ),
+        ],
+        onChanged: (value) => setState(() {
+          _raceDistance = (value ?? '').isEmpty ? null : value;
+          _distanceAuto = false;
+        }),
+      ),
+      const SizedBox(height: 12),
+      Text(l10n.planGoalBrickTitle, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      SegmentedButton<int>(
+        key: const ValueKey('brick-every'),
+        segments: [
+          ButtonSegment(value: 0, label: Text(l10n.planGoalBrickOff)),
+          ButtonSegment(value: 2, label: Text(l10n.planGoalBrickSecond)),
+          ButtonSegment(value: 1, label: Text(l10n.planGoalBrickWeekly)),
+        ],
+        selected: {_brickEvery},
+        onSelectionChanged: (s) => setState(() {
+          _brickEvery = s.first;
+          _brickTouched = true;
+        }),
+      ),
+      const SizedBox(height: 4),
+      Text(l10n.planGoalBrickHelp, style: theme.textTheme.bodySmall),
+      if (_brickEvery > 0 && distance != null)
+        Text(
+          l10n.planGoalBrickDose(
+            brickMinutes(distance, BrickStage.first),
+            brickMinutes(distance, BrickStage.build),
+            brickMinutes(distance, BrickStage.specific),
+          ),
+          key: const ValueKey('brick-dose'),
+          style: theme.textTheme.bodySmall,
+        ),
+      if (_brickEvery > 0 && (_perDay ?? 2) == 1)
+        Text(
+          l10n.planGoalBrickNeedsTwo,
+          key: const ValueKey('brick-needs-two'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.error,
+          ),
+        ),
+    ];
   }
 
   Widget _weeksEditor(AppLocalizations l10n, ThemeData theme) {

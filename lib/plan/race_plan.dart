@@ -156,10 +156,19 @@ PlanSession _openers(PlanSession s) => PlanSession(
   minutes: 25,
   load: 22,
   lowMinutes: 22,
-  description: s.sport == 'Swim'
-      ? '- 10m 65%\n3x\n  - 1m 100%\n  - 2m 60%\n- 6m 60%'
-      : '- 10m 65%\n3x\n  - 1m 105%\n  - 2m 60%\n- 6m 60%',
+  description: _openersSteps(s.sport),
 );
+
+/// Run and swim percentages are of threshold pace, so they say so; a bare
+/// percentage would be read as % of FTP.
+String _paceSuffix(String sport) =>
+    sport == 'Run' || sport == 'Swim' ? ' Pace' : '';
+
+String _openersSteps(String sport) {
+  final p = _paceSuffix(sport);
+  final hard = sport == 'Swim' ? 100 : 105;
+  return '- 10m 65%$p\n3x\n  - 1m $hard%$p\n  - 2m 60%$p\n- 6m 60%$p';
+}
 
 PlanSession _recovery(PlanSession s) {
   final easy = s.slot == SessionSlot.z2;
@@ -176,6 +185,6 @@ PlanSession _recovery(PlanSession s) {
     minutes: minutes,
     load: (minutes / 60 * 45).round(),
     lowMinutes: minutes.toDouble(),
-    description: '- ${minutes}m 62%',
+    description: '- ${minutes}m 62%${_paceSuffix(s.sport)}',
   );
 }

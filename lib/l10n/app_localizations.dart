@@ -12357,8 +12357,86 @@ abstract class AppLocalizations {
   /// No description provided for @planGoalBrickHelp.
   ///
   /// In en, this message translates to:
-  /// **'A short run straight off the long ride, in build and peak weeks.'**
+  /// **'A run straight off the long ride in build weeks. It trains the first minutes off the bike, not extra fitness, and its minutes come out of an easy run.'**
   String get planGoalBrickHelp;
+
+  /// No description provided for @planGoalRaceDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Race distance'**
+  String get planGoalRaceDistance;
+
+  /// No description provided for @planGoalRaceDistanceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set (always 20 min)'**
+  String get planGoalRaceDistanceNone;
+
+  /// No description provided for @planGoalBrickDose.
+  ///
+  /// In en, this message translates to:
+  /// **'First {a} min easy, then {b} min, close to the race {c} min with race effort.'**
+  String planGoalBrickDose(int a, int b, int c);
+
+  /// No description provided for @planGoalBrickNeedsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bricks need two sessions a day.'**
+  String get planGoalBrickNeedsTwo;
+
+  /// No description provided for @planGoalBricksOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bricks: {rhythm} · {distance}'**
+  String planGoalBricksOn(String rhythm, String distance);
+
+  /// No description provided for @planGoalBricksOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No bricks. Edit the goal to add them.'**
+  String get planGoalBricksOff;
+
+  /// No description provided for @planWeekBrick.
+  ///
+  /// In en, this message translates to:
+  /// **'Brick: {min} min run off the long ride ({stage})'**
+  String planWeekBrick(int min, String stage);
+
+  /// No description provided for @planBrickStageFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'first steps'**
+  String get planBrickStageFirst;
+
+  /// No description provided for @planBrickStageBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'build'**
+  String get planBrickStageBuild;
+
+  /// No description provided for @planBrickStageSpecific.
+  ///
+  /// In en, this message translates to:
+  /// **'race effort'**
+  String get planBrickStageSpecific;
+
+  /// No description provided for @planBrickTipFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Start within 5 minutes of the ride. Keep it easy: heavy legs in the first minutes are normal.'**
+  String get planBrickTipFirst;
+
+  /// No description provided for @planBrickTipBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Start within 5 minutes. Short, quick steps first, then let the pace come.'**
+  String get planBrickTipBuild;
+
+  /// No description provided for @planBrickTipSpecific.
+  ///
+  /// In en, this message translates to:
+  /// **'Rehearse race day: same shoes, same fuel. Hold back for the first 5 minutes.'**
+  String get planBrickTipSpecific;
 
   /// No description provided for @planBrickTip.
   ///

@@ -6,6 +6,7 @@ import 'package:langchain_core/chat_models.dart';
 
 import '../agent/llm_gateway.dart';
 import '../agent/llm_settings.dart';
+import 'brick_plan.dart';
 import 'plan_models.dart';
 import 'strength.dart';
 import '../agent/ai_label.dart';
@@ -26,9 +27,10 @@ class SessionContentGenerator {
   }) : _settings = settings ?? LlmSettings.instance,
        _chatCall =
            chatCall ??
-           ((settings, messages) => LlmGateway(
-             settings: settings,
-           ).invoke(messages).then((reply) => reply.message));
+           ((settings, messages) =>
+               LlmGateway(settings: settings)
+                   .invoke(messages)
+                   .then((reply) => reply.message));
 
   final LlmSettings _settings;
   final Future<AIChatMessage> Function(LlmSettings, List<ChatMessage>)
@@ -43,7 +45,7 @@ class SessionContentGenerator {
   /// when nothing is configured or the call fails, is returned unchanged.
   Future<TrainingPlan> enrich(TrainingPlan plan) async {
     final sessions = plan.sessions.toList();
-    if (!_settings.isConfigured || sessions.isEmpty) return plan;
+    if (!_settings.isConfigured || sessions.every(_isCurated)) return plan;
 
     Map<int, _SessionContent> content;
     try {
@@ -63,13 +65,19 @@ class SessionContentGenerator {
     for (final week in plan.weeks) {
       final sessions2 = <PlanSession>[];
       for (final session in week.sessions) {
-        sessions2.add(_applied(session, content[index]));
+        sessions2.add(
+          _isCurated(session) ? session : _applied(session, content[index]),
+        );
         index++;
       }
       rebuilt.add(week.withSessions(sessions2));
     }
     return plan.copyWith(weeks: rebuilt);
   }
+
+  /// Sessions whose text the engine wrote for a purpose; the model neither
+  /// sees nor replaces them.
+  bool _isCurated(PlanSession s) => isBrickRun(s);
 
   PlanSession _applied(PlanSession session, _SessionContent? content) =>
       content == null
@@ -129,7 +137,8 @@ class SessionContentGenerator {
       'no markdown fences.';
 
   String _userPrompt(List<PlanSession> sessions) => jsonEncode([
-    for (var i = 0; i < sessions.length; i++) _sessionFacts(i, sessions[i]),
+    for (var i = 0; i < sessions.length; i++)
+      if (!_isCurated(sessions[i])) _sessionFacts(i, sessions[i]),
   ]);
 
   Map<String, dynamic> _sessionFacts(int index, PlanSession s) => {

@@ -113,6 +113,7 @@ class PlannedItemsRepository {
       LocalEvent.planSessionKey: s.id,
       LocalEvent.planSentKey: s.status == PlanSessionStatus.created,
       LocalEvent.planSlotKey: s.slot.name,
+      LocalEvent.planTemplateKey: s.templateId,
     },
     syncedAt: clockNow(),
   );
