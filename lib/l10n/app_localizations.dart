@@ -12437,6 +12437,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get gearReview;
+
+  /// No description provided for @segTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments'**
+  String get segTitle;
+
+  /// No description provided for @segName.
+  ///
+  /// In en, this message translates to:
+  /// **'Segment {n}'**
+  String segName(int n);
+
+  /// No description provided for @segEfforts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 effort} other{{count} efforts}}'**
+  String segEfforts(int count);
+
+  /// No description provided for @segBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get segBest;
+
+  /// No description provided for @segLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get segLatest;
+
+  /// No description provided for @segRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank} of {count}'**
+  String segRank(int rank, int count);
+
+  /// No description provided for @segReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading tracks {done}/{total}…'**
+  String segReading(int done, int total);
+
+  /// No description provided for @segFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding segments…'**
+  String get segFinding;
+
+  /// No description provided for @segNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No segments yet'**
+  String get segNoneTitle;
+
+  /// No description provided for @segNoneReason.
+  ///
+  /// In en, this message translates to:
+  /// **'A segment needs two outdoor activities over the same stretch in the same direction.'**
+  String get segNoneReason;
+
+  /// No description provided for @segMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track could not be loaded.} other{{count} tracks could not be loaded.}} Check your internet and Intervals.icu connection, then retry.'**
+  String segMissing(int count);
+
+  /// No description provided for @segHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From your last 50 outdoor runs and rides. Up to 1 km running and 5 km cycling, at most 2 segments per activity. Found on this device.'**
+  String get segHint;
+
+  /// No description provided for @segTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time, stops included. GPS accuracy: a few seconds either way.'**
+  String get segTimeNote;
+
+  /// No description provided for @segBehindBest.
+  ///
+  /// In en, this message translates to:
+  /// **'{gap} behind best'**
+  String segBehindBest(String gap);
+
+  /// No description provided for @segChartPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace over time (min/km)'**
+  String get segChartPace;
+
+  /// No description provided for @segChartSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed over time (km/h)'**
+  String get segChartSpeed;
+
+  /// No description provided for @segChartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher is faster.'**
+  String get segChartHint;
+
+  /// No description provided for @segPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get segPace;
+
+  /// No description provided for @segSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get segSpeed;
+
+  /// No description provided for @segEffortsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Efforts'**
+  String get segEffortsTitle;
+
+  /// No description provided for @segCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments'**
+  String get segCardTitle;
+
+  /// No description provided for @segPeekOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it once to find your segments.'**
+  String get segPeekOpen;
+
+  /// No description provided for @segPeekMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Most efforts'**
+  String get segPeekMost;
+
+  /// No description provided for @insPeekSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretches you repeat, and how fast you were on each.'**
+  String get insPeekSegments;
 }
 
 class _AppLocalizationsDelegate

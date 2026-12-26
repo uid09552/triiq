@@ -5,23 +5,12 @@ import 'package:latlong2/latlong.dart';
 
 import '../../data/models/local_activity.dart';
 import '../../evaluation/activity_route.dart';
-import '../../evaluation/session_evaluator.dart' show sportFamily;
 import '../../l10n/app_localizations.dart';
 import '../../widgets/osm_layers.dart';
 import '../../widgets/section_card.dart';
 import '../../theme/design_tokens.dart';
 
-/// Whether the activity can have a GPS track worth a map: outdoor running
-/// and cycling. Indoor rides (trainer, virtual) and other sports are left
-/// out.
-bool hasRouteMap(LocalActivity a) {
-  final family = sportFamily(a.type);
-  if (family != 'run' && family != 'ride') return false;
-  final type = (a.type ?? '').toLowerCase();
-  if (type.contains('virtual') || type.contains('treadmill')) return false;
-  if (a.raw['trainer'] == true) return false;
-  return true;
-}
+export '../../evaluation/activity_route.dart' show hasRouteMap;
 
 /// The track drawn on a map: the route in the theme's colour, a green start
 /// and a red finish marker, OpenStreetMap tiles with attribution.

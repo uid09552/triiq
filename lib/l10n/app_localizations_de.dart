@@ -7731,4 +7731,104 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gearReview => 'Ansehen';
+
+  @override
+  String get segTitle => 'Segmente';
+
+  @override
+  String segName(int n) {
+    return 'Segment $n';
+  }
+
+  @override
+  String segEfforts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Versuche',
+      one: '1 Versuch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get segBest => 'Bestzeit';
+
+  @override
+  String get segLatest => 'Zuletzt';
+
+  @override
+  String segRank(int rank, int count) {
+    return 'Platz $rank von $count';
+  }
+
+  @override
+  String segReading(int done, int total) {
+    return 'Strecken werden gelesen $done/$total…';
+  }
+
+  @override
+  String get segFinding => 'Segmente werden gesucht…';
+
+  @override
+  String get segNoneTitle => 'Noch keine Segmente';
+
+  @override
+  String get segNoneReason =>
+      'Ein Segment braucht zwei Aktivitäten im Freien über denselben Abschnitt in derselben Richtung.';
+
+  @override
+  String segMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Strecken konnten nicht geladen werden.',
+      one: '1 Strecke konnte nicht geladen werden.',
+    );
+    return '$_temp0 Prüfe deine Internetverbindung und die Verbindung zu Intervals.icu und versuche es erneut.';
+  }
+
+  @override
+  String get segHint =>
+      'Aus deinen letzten 50 Läufen und Radfahrten im Freien. Bis 1 km beim Laufen und 5 km beim Radfahren, höchstens 2 Segmente pro Aktivität. Auf diesem Gerät ermittelt.';
+
+  @override
+  String get segTimeNote =>
+      'Verstrichene Zeit inklusive Pausen. GPS-Genauigkeit: ein paar Sekunden mehr oder weniger.';
+
+  @override
+  String segBehindBest(String gap) {
+    return '$gap hinter der Bestzeit';
+  }
+
+  @override
+  String get segChartPace => 'Pace im Verlauf (min/km)';
+
+  @override
+  String get segChartSpeed => 'Geschwindigkeit im Verlauf (km/h)';
+
+  @override
+  String get segChartHint => 'Höher ist schneller.';
+
+  @override
+  String get segPace => 'Pace';
+
+  @override
+  String get segSpeed => 'Geschwindigkeit';
+
+  @override
+  String get segEffortsTitle => 'Versuche';
+
+  @override
+  String get segCardTitle => 'Segmente';
+
+  @override
+  String get segPeekOpen => 'Einmal öffnen, um deine Segmente zu finden.';
+
+  @override
+  String get segPeekMost => 'Meiste Versuche';
+
+  @override
+  String get insPeekSegments =>
+      'Abschnitte, die du oft zurücklegst, und wie schnell du jeweils warst.';
 }

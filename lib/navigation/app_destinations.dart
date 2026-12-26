@@ -242,6 +242,24 @@ const _insightsMeta = <String, (String, List<String>)>{
     'status:Compare',
     ['versus', 'vs', 'side by side', 'block', 'vergleich', 'nebeneinander'],
   ),
+  'segments': (
+    'status:Frequent segments',
+    [
+      'segment',
+      'segments',
+      'frequent',
+      'route',
+      'climb',
+      'same route',
+      'strava',
+      'segmente',
+      'abschnitt',
+      'strecke',
+      'häufig',
+      'hausrunde',
+      'vergleich',
+    ],
+  ),
   'weekly-review': (
     'More#Weekly review',
     [

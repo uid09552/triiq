@@ -13,6 +13,7 @@ import 'energy_screen.dart';
 import 'insight_previews.dart';
 import 'load_heatmap_screen.dart';
 import 'performance_screen.dart';
+import 'segments_screen.dart';
 import 'weekly_review_screen.dart';
 import 'wellness_trends_screen.dart';
 
@@ -103,6 +104,13 @@ final List<InsightsDestination> insightsDestinations = [
     builder: (_) => const CompareScreen(),
   ),
   InsightsDestination(
+    id: 'segments',
+    group: InsightsGroup.compare,
+    icon: Icons.route_outlined,
+    label: (l) => l.segTitle,
+    builder: (_) => SegmentsScreen(),
+  ),
+  InsightsDestination(
     id: 'weekly-review',
     group: InsightsGroup.review,
     icon: Icons.fact_check_outlined,
@@ -177,9 +185,8 @@ class InsightsGrid extends StatelessWidget {
                     child: InkWell(
                       key: ValueKey('insights-${d.id}'),
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute<void>(builder: d.builder)),
+                      onTap: () => Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: d.builder)),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: 10,

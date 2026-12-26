@@ -10,7 +10,6 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/chart_options.dart';
 import '../../widgets/charts/line_chart.dart';
 import '../../widgets/section_card.dart';
-import '../activities/route_card.dart' show hasRouteMap;
 import '../activities/session_analysis.dart' show streamLabel;
 import 'activity_picker.dart';
 import 'compare_format.dart';

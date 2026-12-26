@@ -77,4 +77,23 @@ void main() {
       expect(fetches, 2, reason: 'once offline, once online; then cached');
     },
   );
+
+  test(
+    'concurrent loads share one fetch; cached stamps without decoding',
+    () async {
+      var fetches = 0;
+      final repo = ActivityRouteRepository(
+        database: database,
+        fetch: (id) async {
+          fetches++;
+          return const ActivityRoute([]);
+        },
+      );
+      await Future.wait([repo.load('a'), repo.load('a')]);
+      expect(fetches, 1);
+      final stamps = await repo.cachedStamps(['a', 'b']);
+      expect(stamps.keys, ['a']);
+      expect(await repo.cachedStamps(const []), isEmpty);
+    },
+  );
 }
