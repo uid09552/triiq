@@ -2771,5 +2771,77 @@
       }
     }
   },
-  "gearReview": "Review"
+  "gearReview": "Review",
+  "segTitle": "Segments",
+  "segName": "Segment {n}",
+  "@segName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "segEfforts": "{count, plural, =1{1 effort} other{{count} efforts}}",
+  "@segEfforts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "segBest": "Best",
+  "segLatest": "Latest",
+  "segRank": "Rank {rank} of {count}",
+  "@segRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "segReading": "Reading tracks {done}/{total}…",
+  "@segReading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "segFinding": "Finding segments…",
+  "segNoneTitle": "No segments yet",
+  "segNoneReason": "A segment needs two outdoor activities over the same stretch in the same direction.",
+  "segMissing": "{count, plural, =1{1 track could not be loaded.} other{{count} tracks could not be loaded.}} Check your internet and Intervals.icu connection, then retry.",
+  "@segMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "segHint": "From your last 50 outdoor runs and rides. Up to 1 km running and 5 km cycling, at most 2 segments per activity. Found on this device.",
+  "segTimeNote": "Elapsed time, stops included. GPS accuracy: a few seconds either way.",
+  "segBehindBest": "{gap} behind best",
+  "@segBehindBest": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "segChartPace": "Pace over time (min/km)",
+  "segChartSpeed": "Speed over time (km/h)",
+  "segChartHint": "Higher is faster.",
+  "segPace": "Pace",
+  "segSpeed": "Speed",
+  "segEffortsTitle": "Efforts",
+  "segCardTitle": "Segments",
+  "segPeekOpen": "Open it once to find your segments.",
+  "segPeekMost": "Most efforts",
+  "insPeekSegments": "Stretches you repeat, and how fast you were on each."
 }

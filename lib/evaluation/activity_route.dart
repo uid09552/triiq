@@ -5,7 +5,21 @@ import 'package:sqflite/sqflite.dart';
 import '../client/intervalls/intervalls_client.dart';
 import '../data/db/app_database.dart';
 import '../data/intervals_session.dart';
+import '../data/models/local_activity.dart';
 import '../util/clock.dart';
+import 'session_evaluator.dart' show sportFamily;
+
+/// Whether the activity can have a GPS track worth a map: outdoor running
+/// and cycling. Indoor rides (trainer, virtual) and other sports are left
+/// out.
+bool hasRouteMap(LocalActivity a) {
+  final family = sportFamily(a.type);
+  if (family != 'run' && family != 'ride') return false;
+  final type = (a.type ?? '').toLowerCase();
+  if (type.contains('virtual') || type.contains('treadmill')) return false;
+  if (a.raw['trainer'] == true) return false;
+  return true;
+}
 
 /// One GPS fix of an activity's track.
 class RoutePoint {
@@ -146,7 +160,34 @@ class ActivityRouteRepository {
     );
   }
 
-  Future<ActivityRoute> load(String activityId) async {
+  /// When each cached track of [ids] was fetched, without decoding any.
+  Future<Map<String, int>> cachedStamps(Iterable<String> ids) async {
+    final keys = [for (final id in ids) _key(id)];
+    if (keys.isEmpty) return {};
+    final db = await _database.database;
+    final rows = await db.query(
+      'activity_streams',
+      columns: ['activity_id', 'fetched_at'],
+      where: 'activity_id IN (${List.filled(keys.length, '?').join(',')})',
+      whereArgs: keys,
+    );
+    return {
+      for (final r in rows)
+        (r['activity_id'] as String).substring(_key('').length):
+            r['fetched_at'] as int,
+    };
+  }
+
+  final _inFlight = <String, Future<ActivityRoute>>{};
+
+  /// The track from the cache, else fetched. Calls made while one is running
+  /// share it.
+  Future<ActivityRoute> load(String activityId) =>
+      _inFlight[activityId] ??= _load(activityId).whenComplete(() {
+        _inFlight.remove(activityId);
+      });
+
+  Future<ActivityRoute> _load(String activityId) async {
     final hit = await cached(activityId);
     // A track cached before times were kept is fetched again once, so the
     // diagram can point at it.

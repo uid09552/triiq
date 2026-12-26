@@ -30,6 +30,7 @@ void main() {
       'Durability',
       'Wellness trends',
       'Compare',
+      'Segments',
       'Weekly review',
       'Activities',
     ]) {

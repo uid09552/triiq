@@ -8,6 +8,8 @@ import '../../data/repositories/wellness_repository.dart';
 import '../../evaluation/durability.dart' show isDurabilityCandidate;
 import '../../evaluation/load_heatmap.dart';
 import '../../evaluation/performance_curves.dart';
+import '../../evaluation/segment_service.dart';
+import '../../evaluation/segments.dart';
 import '../../evaluation/training_analytics.dart' show LoadSport;
 import '../../l10n/app_localizations.dart';
 import '../../util/dates.dart';
@@ -28,6 +30,7 @@ class InsightPreviewData {
     required this.wellness,
     required this.activities,
     this.powerCurves,
+    this.segments,
   });
 
   final DateTime today;
@@ -38,6 +41,9 @@ class InsightPreviewData {
   /// Most recent first.
   final List<LocalActivity> activities;
   final PerformanceCurves? powerCurves;
+
+  /// The frequent segments last found, if ever.
+  final List<FrequentSegment>? segments;
 }
 
 /// Reads [InsightPreviewData] from the cache: 12 weeks of activities and 60
@@ -47,12 +53,14 @@ class InsightPreviewSource {
     this._activities,
     this._wellness,
     this._curves,
+    this._segments,
     DateTime Function()? clock,
   }) : _clock = clock ?? clockNow;
 
   final ActivitiesRepository? _activities;
   final WellnessRepository? _wellness;
   final PerformanceCurvesRepository? _curves;
+  final SegmentService? _segments;
   final DateTime Function() _clock;
 
   Future<InsightPreviewData> load() async {
@@ -75,7 +83,14 @@ class InsightPreviewSource {
       logCaught('insight_previews', caughtError, caughtStack);
       power = null;
     }
+    List<FrequentSegment>? segments;
+    try {
+      segments = await (_segments ?? SegmentService()).cached();
+    } catch (caughtError, caughtStack) {
+      logCaught('insight_previews', caughtError, caughtStack);
+    }
     return InsightPreviewData(
+      segments: segments,
       today: today,
       wellness: well..sort((a, b) => a.date.compareTo(b.date)),
       activities: acts..sort((a, b) => b.date.compareTo(a.date)),
@@ -194,6 +209,7 @@ class _InsightPreviewState extends State<InsightPreview> {
     'durability' => _durability(context, l10n, d),
     'wellness' => _wellness(context, l10n, d),
     'compare' => _compare(context, l10n, d),
+    'segments' => _segments(l10n, d),
     'weekly-review' => _weeklyReview(context, l10n, d),
     'activities' => _recent(context, l10n, d),
     _ => const SizedBox.shrink(),
@@ -387,9 +403,8 @@ class _InsightPreviewState extends State<InsightPreview> {
       children: [
         Text(
           '${l10n.anSportRide} · $label',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 8),
         PeekFigures([
@@ -540,6 +555,22 @@ class _InsightPreviewState extends State<InsightPreview> {
     );
   }
 
+  // ------------------------------------------------------------- segments
+
+  Widget _segments(AppLocalizations l10n, InsightPreviewData d) {
+    final all = d.segments ?? const <FrequentSegment>[];
+    if (all.isEmpty) return PeekHint(l10n.segPeekOpen);
+    int count(SegmentSport s) => all.where((x) => x.sport == s).length;
+    final most = all
+        .map((s) => s.efforts.length)
+        .reduce((a, b) => a > b ? a : b);
+    return PeekFigures([
+      PeekFigure(l10n.anSportRide, '${count(SegmentSport.ride)}'),
+      PeekFigure(l10n.anSportRun, '${count(SegmentSport.run)}'),
+      PeekFigure(l10n.segPeekMost, '$most'),
+    ]);
+  }
+
   // -------------------------------------------------------- weekly review
 
   Widget _weeklyReview(
@@ -647,6 +678,7 @@ String insightDescription(AppLocalizations l10n, String id) => switch (id) {
   'wellness' => l10n.insPeekWellness,
   'energy' => l10n.insPeekEnergy,
   'compare' => l10n.insPeekCompare,
+  'segments' => l10n.insPeekSegments,
   'weekly-review' => l10n.insPeekWeeklyReview,
   'activities' => l10n.insPeekActivities,
   _ => '',

@@ -7671,4 +7671,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gearReview => 'Review';
+
+  @override
+  String get segTitle => 'Segments';
+
+  @override
+  String segName(int n) {
+    return 'Segment $n';
+  }
+
+  @override
+  String segEfforts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count efforts',
+      one: '1 effort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get segBest => 'Best';
+
+  @override
+  String get segLatest => 'Latest';
+
+  @override
+  String segRank(int rank, int count) {
+    return 'Rank $rank of $count';
+  }
+
+  @override
+  String segReading(int done, int total) {
+    return 'Reading tracks $done/$total…';
+  }
+
+  @override
+  String get segFinding => 'Finding segments…';
+
+  @override
+  String get segNoneTitle => 'No segments yet';
+
+  @override
+  String get segNoneReason =>
+      'A segment needs two outdoor activities over the same stretch in the same direction.';
+
+  @override
+  String segMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks could not be loaded.',
+      one: '1 track could not be loaded.',
+    );
+    return '$_temp0 Check your internet and Intervals.icu connection, then retry.';
+  }
+
+  @override
+  String get segHint =>
+      'From your last 50 outdoor runs and rides. Up to 1 km running and 5 km cycling, at most 2 segments per activity. Found on this device.';
+
+  @override
+  String get segTimeNote =>
+      'Elapsed time, stops included. GPS accuracy: a few seconds either way.';
+
+  @override
+  String segBehindBest(String gap) {
+    return '$gap behind best';
+  }
+
+  @override
+  String get segChartPace => 'Pace over time (min/km)';
+
+  @override
+  String get segChartSpeed => 'Speed over time (km/h)';
+
+  @override
+  String get segChartHint => 'Higher is faster.';
+
+  @override
+  String get segPace => 'Pace';
+
+  @override
+  String get segSpeed => 'Speed';
+
+  @override
+  String get segEffortsTitle => 'Efforts';
+
+  @override
+  String get segCardTitle => 'Segments';
+
+  @override
+  String get segPeekOpen => 'Open it once to find your segments.';
+
+  @override
+  String get segPeekMost => 'Most efforts';
+
+  @override
+  String get insPeekSegments =>
+      'Stretches you repeat, and how fast you were on each.';
 }

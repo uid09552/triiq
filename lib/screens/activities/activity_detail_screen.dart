@@ -15,6 +15,7 @@ import '../../data/planned_items.dart';
 import '../../data/repositories/wellness_repository.dart';
 import '../../data/wellness_actions.dart';
 import '../../evaluation/new_training.dart';
+import '../../evaluation/segment_service.dart';
 import '../../evaluation/session_evaluator.dart';
 import '../../evaluation/session_streams.dart';
 import '../../l10n/app_localizations.dart';
@@ -25,6 +26,7 @@ import '../../widgets/main_navigation.dart';
 import '../../widgets/peekable.dart';
 import '../../widgets/stat_tile.dart';
 import 'activity_icons.dart';
+import 'activity_segments_card.dart';
 import 'feel_dialog.dart';
 import 'highlights_card.dart';
 import '../insights/insights_card.dart';
@@ -53,6 +55,7 @@ class ActivityDetailScreen extends StatefulWidget {
     required this.activity,
     this.streams,
     this.routes,
+    this.segments,
     this.plannedItems,
     this.insights,
     this.seenStore,
@@ -67,6 +70,7 @@ class ActivityDetailScreen extends StatefulWidget {
   /// Test seams; the app uses the defaults.
   final ActivityStreamsRepository? streams;
   final ActivityRouteRepository? routes;
+  final SegmentService? segments;
   final PlannedItemsRepository? plannedItems;
   final SessionInsightsLoader? insights;
   final SeenSessionsStore? seenStore;
@@ -81,6 +85,10 @@ class ActivityDetailScreen extends StatefulWidget {
 
 class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   LocalActivity get activity => widget.activity;
+
+  /// Shared by the map and the segments, so a track is fetched once.
+  late final _routes = widget.routes ?? ActivityRouteRepository();
+  late final _segments = widget.segments ?? SegmentService(routes: _routes);
 
   SeenSessionsStore get seen => widget.seenStore ?? SeenSessionsStore();
   WellnessRepository get _wellnessRepo =>
@@ -236,7 +244,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     ];
     final map = ActivityRouteCard(
       activity: activity,
-      routes: widget.routes,
+      routes: _routes,
       cursor: _cursor,
     );
     final charts = <Widget>[
@@ -250,7 +258,15 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
           onCursorSeconds: (s) => _cursor.value = s,
         ),
       ),
-      if (hasRouteMap(activity)) ...[const SizedBox(height: 16), map],
+      if (hasRouteMap(activity)) ...[
+        const SizedBox(height: 16),
+        map,
+        ActivitySegmentsCard(
+          activity: activity,
+          service: _segments,
+          routes: _routes,
+        ),
+      ],
       if (isComparable(activity)) ...[
         const SizedBox(height: 16),
         ActivityExtrasCard(

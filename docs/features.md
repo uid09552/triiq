@@ -47,7 +47,8 @@ Each workout is evaluated against its plan: verdict, intensity split,
 decoupling, planned vs actual. The session diagram shows streams over time;
 **intervals** are collapsed under it. Outdoor runs and rides get a **route
 map** that follows the diagram cursor. Bricks (bike → run, swim → bike) get
-their own card.
+their own card. **Frequent segments** are found on your device from your latest
+50 runs and rides, with your times on each.
 
 ## Statistics & analysis
 
