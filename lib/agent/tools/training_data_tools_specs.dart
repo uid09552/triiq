@@ -84,8 +84,9 @@ extension _ToolSpecs on TrainingDataTools {
           'and forecast race-day form. race is one of: '
           '${RaceSpec.presets.map((p) => p.id).join(', ')}. Optional '
           'race_date (YYYY-MM-DD) to include the forecast form, hot (bool). '
-          'Legs without data come back in missing_legs. A model estimate — '
-          'say so. Read-only.',
+          'Legs without data come back in missing_legs. A 5 or 10 km run also '
+          'returns range_seconds, confidence and evidence: quote the range, '
+          'not only the point. A model estimate — say so. Read-only.',
       schema: {
         'type': 'object',
         'properties': {

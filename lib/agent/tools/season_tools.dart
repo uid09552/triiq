@@ -3,6 +3,7 @@ import '../../evaluation/session_streams.dart';
 import '../../season/brick_analysis.dart';
 import '../../season/fitness_forecast.dart';
 import '../../season/race_predictor.dart';
+import '../../season/run_estimator.dart';
 import '../../season/season_service.dart';
 import '../../season/season_timeline.dart';
 import '../../util/dates.dart';
@@ -135,6 +136,9 @@ class SeasonTools {
       hot: args['hot'] == true,
     );
     final p = predictRace(spec, inputs);
+    final run = p.runEstimate;
+    final backtest = run?.backtest;
+    double pct(double f) => double.parse((f * 100).toStringAsFixed(1));
     return {
       'race': spec.id,
       'complete': p.complete,
@@ -158,8 +162,36 @@ class SeasonTools {
         'total_carbs_g': p.fueling.totalCarbsG,
         'day_before_carbs_g': p.fueling.dayBeforeCarbsG,
       },
+      if (run != null) ...{
+        'range_seconds': [run.low.round(), run.high.round()],
+        'confidence': run.confidence.name,
+        'run_exponent': double.parse(run.exponent.toStringAsFixed(3)),
+        'evidence': [
+          for (final e in run.evidence.where((e) => e.used).take(3))
+            {
+              'kind': e.kind.name,
+              if (e.kind == RunEvidenceKind.race ||
+                  e.kind == RunEvidenceKind.training) ...{
+                'metres': e.metres.round(),
+                'seconds': e.seconds.round(),
+              },
+              'equivalent_seconds': e.equivalentSeconds.round(),
+              if (e.date != null) 'date': isoDate(e.date!),
+              'name': ?e.name,
+            },
+        ],
+        'likely_submaximal': run.likelySubmaximal,
+        if (backtest != null)
+          'backtest': {
+            'races': backtest.count,
+            'mean_abs_error_pct': pct(backtest.meanAbsError),
+            'bias_pct': pct(backtest.bias),
+          },
+      },
       'basis':
-          'Riegel (exponent 1.06) from the best efforts on the pace curves; '
+          '${run != null ? 'Run: races first, training splits only as a lower '
+                    'bound, else critical speed and threshold pace, converted '
+                    'with Riegel (run_exponent); the range is not calibrated; ' : 'Run and swim: Riegel (exponent 1.06) from the best efforts on the pace curves; '}'
           'bike speed from the power curve with a race-intensity fraction '
           'and a physics model (default CdA 0.32); a CTL / race-day-form '
           'allowance on long races. A model estimate, not a promise.',

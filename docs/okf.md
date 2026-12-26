@@ -96,7 +96,7 @@ athlete can:
 | Backup (Settings → Data & privacy → Backup) | ✅ Implemented — export synced data, plans, knowledge library and settings as one JSON file (share sheet on phones, save dialog on desktop), restore on another device; secrets are never included |
 | Diagnostics (Settings → Data & privacy → Backup) | ✅ Implemented — `runWithErrorCapture` (`lib/diagnostics/error_handlers.dart`) writes uncaught Flutter, platform and zone errors, and `logCaught(...)` the caught ones in sync, background sync, notifications and the widget, to a size-capped rotating log on the device (`ErrorLog`, 2 × 256 KiB). `Redactor` strips API keys, OAuth tokens, LLM prompt text, health values, e-mail addresses, athlete ids and long opaque tokens before anything is written. **Share diagnostics** exports version, platform, schema version, last sync state and the log (share sheet on Android, save dialog on Windows). Nothing is transmitted by the app; a remote reporter (e.g. opt-in Sentry) is not included, and would need the Play Data safety form and privacy docs updated first |
 | Season (More → Season) | ✅ Implemented — **fitness forecast** (CTL/ATL/form projected from the planned sessions, with "form on race day" per race), **season timeline** (build / taper / race / recovery blocks across all `RACE_A/B/C` events and the goal's event date, with a conflict check), the **illness / injury mode** card, and the **race predictor** |
-| Race predictor | ✅ Implemented — finish time per leg from the pace curves (Riegel) and power curve (race-intensity fraction + physics model), a CTL / race-day-form allowance, a pacing plan and a fuelling plan; swim/ride/run presets from 5 km to 140.6 |
+| Race predictor | ✅ Implemented — finish time per leg from the pace curves (Riegel; 5 / 10 km from races first, with a range, its basis and a back-test) and power curve (race-intensity fraction + physics model), a CTL / race-day-form allowance, a pacing plan and a fuelling plan; swim/ride/run presets from 5 km to 140.6 |
 | Illness / injury mode | ✅ Implemented — a `SICK` / `INJURED` Intervals.icu event reshapes the plan: rest (sick) or cross-training (injury), then a graded return ramp; shown on Today and Season, applied only after confirming |
 | Session highlights (activity page) | ✅ Implemented — "Compared with your usual" card under the evaluation, from the local cache only (`lib/evaluation/session_highlights.dart`, `lib/screens/activities/highlights_card.dart`): **efficiency factor** (normalized or average power per heart-beat; speed per heart-beat without power) against the median of the last ≤ 8 similar (±40 % duration, same sport, power vs speed) sessions — shown as a % delta only with at least 3 peers —, **share of the Monday–Sunday week's load**, **rest days** since the previous session (any sport) and a **rank** by duration / load among the sport's sessions of the last 90 days (shown for top 3 of ≥ 5). The activity header shows duration, distance and TSS as labelled figures with a sport-coloured ring. On phones the Overview/Charts tabs switch by tap only (`NeverScrollableScrollPhysics`), so a swipe never fights the chart's pan/zoom or the map |
 | Intensity distribution on Today | ✅ Implemented — the *This week* card always shows the 80/20 distribution: stacked bars of zone time (easy / threshold / hard, the colours of Statistics → Intensity distribution, a tick at 80 % easy) for the **last 4 weeks** and for **this week**, the shares, and "On 80/20" (at most 25 % above the first threshold, the session evaluator's limit, judged on the four weeks) or "Too much above easy"; sessions without zone times are left out; with under 30 min of zone time it says what is missing instead of hiding (`lib/screens/today/weekly_intensity_bar.dart`) |
@@ -2282,9 +2282,10 @@ races under 42 days apart, a race inside another's taper or recovery window,
 two races on one day, and a race inside a logged illness / injury. *Race
 predictor* opens the predictor.
 
-**Race predictor** (`lib/season/race_predictor.dart`). Run and swim times come from your
-best efforts on the pace curves (Riegel, exponent 1.06; open-water +3 % in a
-triathlon). The ride finds the duration at which the power curve's best
+**Race predictor** (`lib/season/race_predictor.dart`). Swim times, and run times
+outside 3–12 km, come from your best efforts on the pace curves (Riegel,
+exponent 1.06; open-water +3 % in a triathlon); 5 / 10 km and the sprint and
+Olympic run legs use the estimate below. The ride finds the duration at which the power curve's best
 effort, scaled by a race fraction (97 % up to 1 h, 72 % by 6+ h, a further
 −7 % in a triathlon), produces the speed that takes that long (CdA 0.32, Crr
 0.005, 9 kg bike, climbing work from elevation gain). The run after a ride is
@@ -2295,6 +2296,33 @@ starts 3–5 % easier and (≤ 12 km) finishes slightly faster; the **fuelling
 plan** gives carbs/fluid/sodium per hour by duration (0 under ~45 min up to 85 g/h
 over 3 h), the day-before and pre-race carbs per kg, and an intake schedule
 (bike every 20 min, run every 30). It is a model estimate, not a promise.
+*Hot conditions* changes only the fuelling, never the predicted time.
+
+**5 km / 10 km estimate** (`lib/season/run_estimator.dart`). A hard effort
+proves you are at least this fast, never that you are only this fast, so:
+*races* (the Intervals.icu race flag or `sub_type`, or a `RACE_*` event on the
+day of that day's longest run; distance snapped to a standard one within 3 %)
+count in full, weighted by age (half-life 120 days) and closeness in distance;
+*training splits* (curve bests and cached per-session efforts, the fastest of
+the last 90 days, else the year) only join a recent (≤ 180 days) race when
+they are faster than it; without a recent race they are blended with critical
+speed (5 km only), threshold pace read as one-hour pace, and any older race. A
+real effort over the distance in the last 42 days caps the result. Splits far
+faster (> 6 %) than the races or threshold are treated as GPS errors. Riegel's
+exponent is your own, from pairs of races (≥ 1.8× apart, ≤ 120 days), shrunk
+towards 1.06 and clamped to 1.03–1.12. The screen shows a **range** (not a
+calibrated percentage), a confidence, what it is based on, a hint when the
+training looks sub-maximal or no race is used, and a **back-test**: the method
+replayed on your past 5 / 10 km races with only what was known before each
+(critical speed and threshold left out, their past values being unknown).
+
+Evidence, from search summaries and abstracts only (no paper read in full):
+Riegel holds up to the half marathon and is too fast for the marathon
+(Vickers & Vertosick 2016); previous races predict better than the formula;
+runners have individual exponents (Blythe & Király 2016); repeatability of a
+5 / 10 km time is about 1–3.4 %. All weights, half-lives, clamps and range
+widths are judgement calls. Known limits: races not flagged in Intervals.icu
+are missed, and hills or heat are not corrected.
 
 **Illness / injury mode** (`lib/season/illness_mode.dart`). Log a `SICK` or `INJURED`
 event in More → Events (with an end date once it is over). While it lasts and

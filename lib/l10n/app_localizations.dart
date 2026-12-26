@@ -5039,6 +5039,78 @@ abstract class AppLocalizations {
   /// **'{minute} min · {sport}: {carbs} g carbs, {fluid} ml'**
   String fuelStep(int minute, String sport, int carbs, int fluid);
 
+  /// No description provided for @raceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely range: {low}–{high}'**
+  String raceRange(String low, String high);
+
+  /// No description provided for @raceConfidenceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Good basis: recent race'**
+  String get raceConfidenceHigh;
+
+  /// No description provided for @raceConfidenceMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair basis'**
+  String get raceConfidenceMedium;
+
+  /// No description provided for @raceConfidenceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rough estimate'**
+  String get raceConfidenceLow;
+
+  /// No description provided for @raceBasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on'**
+  String get raceBasedOn;
+
+  /// No description provided for @raceEvidenceRace.
+  ///
+  /// In en, this message translates to:
+  /// **'Race {distance} in {time}, {date}'**
+  String raceEvidenceRace(String distance, String time, String date);
+
+  /// No description provided for @raceEvidenceTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest {distance} in training: {time}'**
+  String raceEvidenceTraining(String distance, String time);
+
+  /// No description provided for @raceEvidenceCs.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical speed from your pace curve'**
+  String get raceEvidenceCs;
+
+  /// No description provided for @raceEvidenceThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Your threshold pace setting'**
+  String get raceEvidenceThreshold;
+
+  /// No description provided for @raceHintNoRace.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent race found. Mark a run as a race in Intervals.icu, or run an all-out 3 to 5 km, to sharpen this.'**
+  String get raceHintNoRace;
+
+  /// No description provided for @raceHintSubmax.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training runs look easier than your threshold suggests, so you may be faster than this.'**
+  String get raceHintSubmax;
+
+  /// No description provided for @raceBacktest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Checked on 1 of your past races: off by {pct} % on average.} other{Checked on {count} of your past races: off by {pct} % on average.}}'**
+  String raceBacktest(int count, String pct);
+
   /// No description provided for @raceDisclaimer.
   ///
   /// In en, this message translates to:

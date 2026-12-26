@@ -61,7 +61,8 @@ multi-graph workbench. **Weekly review** with a note from the trainer.
 
 Fitness forecast with **form on race day**, a timeline of build / taper /
 race / recovery across all A/B/C races with a **conflict check**, the **race
-predictor** (finish time, pacing and fuelling plan) and **illness / injury
+predictor** (finish time, pacing and fuelling plan; for 5 and 10 km a likely
+range from your races, with what it rests on) and **illness / injury
 mode** (rest, cross-training and a graded return, applied only on confirm).
 
 ## Android extras

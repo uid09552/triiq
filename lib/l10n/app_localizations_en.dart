@@ -3068,6 +3068,58 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String raceRange(String low, String high) {
+    return 'Likely range: $low–$high';
+  }
+
+  @override
+  String get raceConfidenceHigh => 'Good basis: recent race';
+
+  @override
+  String get raceConfidenceMedium => 'Fair basis';
+
+  @override
+  String get raceConfidenceLow => 'Rough estimate';
+
+  @override
+  String get raceBasedOn => 'Based on';
+
+  @override
+  String raceEvidenceRace(String distance, String time, String date) {
+    return 'Race $distance in $time, $date';
+  }
+
+  @override
+  String raceEvidenceTraining(String distance, String time) {
+    return 'Fastest $distance in training: $time';
+  }
+
+  @override
+  String get raceEvidenceCs => 'Critical speed from your pace curve';
+
+  @override
+  String get raceEvidenceThreshold => 'Your threshold pace setting';
+
+  @override
+  String get raceHintNoRace =>
+      'No recent race found. Mark a run as a race in Intervals.icu, or run an all-out 3 to 5 km, to sharpen this.';
+
+  @override
+  String get raceHintSubmax =>
+      'Your training runs look easier than your threshold suggests, so you may be faster than this.';
+
+  @override
+  String raceBacktest(int count, String pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Checked on $count of your past races: off by $pct % on average.',
+      one: 'Checked on 1 of your past races: off by $pct % on average.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get raceDisclaimer =>
       'A model estimate from your best efforts, not a promise. Course, weather and pacing decide the day.';
 

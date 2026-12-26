@@ -3098,6 +3098,59 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String raceRange(String low, String high) {
+    return 'Wahrscheinlicher Bereich: $low–$high';
+  }
+
+  @override
+  String get raceConfidenceHigh => 'Gute Grundlage: aktuelles Rennen';
+
+  @override
+  String get raceConfidenceMedium => 'Solide Grundlage';
+
+  @override
+  String get raceConfidenceLow => 'Grobe Schätzung';
+
+  @override
+  String get raceBasedOn => 'Grundlage';
+
+  @override
+  String raceEvidenceRace(String distance, String time, String date) {
+    return 'Rennen $distance in $time, $date';
+  }
+
+  @override
+  String raceEvidenceTraining(String distance, String time) {
+    return 'Schnellste $distance im Training: $time';
+  }
+
+  @override
+  String get raceEvidenceCs =>
+      'Kritische Geschwindigkeit aus deiner Pace-Kurve';
+
+  @override
+  String get raceEvidenceThreshold => 'Deine eingestellte Schwellenpace';
+
+  @override
+  String get raceHintNoRace =>
+      'Kein aktuelles Rennen gefunden. Markiere einen Lauf in Intervals.icu als Rennen oder laufe 3 bis 5 km voll aus, damit die Schätzung genauer wird.';
+
+  @override
+  String get raceHintSubmax =>
+      'Deine Trainingsläufe wirken lockerer, als deine Schwelle vermuten lässt. Du bist vielleicht schneller.';
+
+  @override
+  String raceBacktest(int count, String pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'An $count deiner Rennen geprüft: im Schnitt $pct % daneben.',
+      one: 'An 1 deiner Rennen geprüft: im Schnitt $pct % daneben.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get raceDisclaimer =>
       'Eine Modellschätzung aus deinen Bestleistungen, kein Versprechen. Strecke, Wetter und Pacing entscheiden am Tag.';
 
