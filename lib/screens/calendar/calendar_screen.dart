@@ -18,19 +18,20 @@ import 'calendar_data.dart';
 import 'calendar_level.dart';
 import 'calendar_moves.dart';
 import 'day_actions.dart';
-import 'day_calendar_view.dart';
+import 'day_section.dart';
+import 'view_picker.dart';
+import 'week_view.dart';
+import '../../theme/design_tokens.dart';
 import 'day_cell_parts.dart';
-import 'agenda_view.dart';
 import 'monthly_calendar_view.dart';
 import 'week_actions.dart';
-import 'weekly_calendar_view.dart';
 import 'year_calendar_view.dart';
 import '../../util/clock.dart';
 
-/// Training calendar with four zoom levels — year, month, week, day — moved
-/// between by tapping (a month, a week number, a day), pinching, the level
-/// buttons or the breadcrumb. Swipe sideways to change period, swipe down
-/// on the header for today. Shows proposed (planned) and passed (completed)
+/// Training calendar with three views — year, month, week (which lists its
+/// days) — moved between by tapping (a month, a week number), pinching or
+/// the title dropdown. Swipe sideways to change period, swipe down on the
+/// header for today. Shows proposed (planned) and passed (completed)
 /// trainings, colour-coded, from the local cache the same way Today does.
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({
@@ -65,12 +66,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   late final CalendarMover _mover =
       widget.mover ?? CalendarMover(clock: widget.today);
 
-  CalendarLevel _level = CalendarLevel.month;
+  CalendarLevel _level = CalendarLevel.week;
   late DateTime _date;
   CalendarFilter _filter = const CalendarFilter();
   bool _compact = true;
   bool _showFilters = false;
-  bool _agenda = false;
   HeatScale _heatScale = HeatScale.theme;
 
   bool _loading = true;
@@ -133,7 +133,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _focusSeq = focus.seq;
     setState(() {
       _date = focus.date;
-      if (_level == CalendarLevel.year) _level = CalendarLevel.month;
+      if (_level == CalendarLevel.year) _level = CalendarLevel.week;
     });
     _persist();
     if (load) _load();
@@ -164,12 +164,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.dispose();
   }
 
-  /// What is fetched: the visible range, and for the day the whole week so
-  /// a move's rule check sees the neighbouring days.
-  (DateTime, DateTime) get _loadRange => calendarRange(
-    _level == CalendarLevel.day ? CalendarLevel.week : _level,
-    _date,
-  );
+  /// What is fetched: the year, or the month's grid, which holds the week
+  /// too (and its neighbours for a move's rule check).
+  static (DateTime, DateTime) _rangeFor(CalendarLevel level, DateTime date) {
+    if (level == CalendarLevel.year) return calendarRange(level, date);
+    final (start, end) = calendarRange(CalendarLevel.month, date);
+    final (monday, sunday) = calendarRange(CalendarLevel.week, date);
+    return (
+      monday.isBefore(start) ? monday : start,
+      sunday.isAfter(end) ? sunday : end,
+    );
+  }
 
   Future<void> _load({
     CalendarFreshness freshness = CalendarFreshness.ifMissing,
@@ -181,7 +186,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _error = null;
     });
 
-    final (oldest, newest) = _loadRange;
+    final (oldest, newest) = _rangeFor(_level, _date);
     Object? syncError;
     try {
       await _loader.sync(oldest, newest, freshness);
@@ -209,9 +214,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void _persist() => CalendarPrefs(_level, _date).save();
 
   void _go(CalendarLevel level, DateTime date) {
-    final reload =
-        level != _level ||
-        calendarRange(level, date) != calendarRange(_level, _date);
+    final reload = _rangeFor(level, date) != _rangeFor(_level, _date);
     setState(() {
       _level = level;
       _date = dateOnly(date);
@@ -234,9 +237,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     if (outer != null) _go(outer, _date);
   }
 
-  /// A day was tapped in Month or Week: the Day view opens for it. Month and
-  /// Week show no day card of their own.
-  void _tapDay(DateTime date) => _go(CalendarLevel.day, date);
+  /// A day was tapped: it is selected, and listed below (month) or scrolled
+  /// to (week).
+  void _tapDay(DateTime date) => _go(_level, date);
 
   void _openWeek(DateTime monday) {
     final inWeek =
@@ -264,7 +267,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       events,
       today: widget.today,
       activities: _visible.activitiesByDate[key] ?? const [],
-      onOpenDay: () => _go(CalendarLevel.day, date),
+      onOpenDay: _level == CalendarLevel.week
+          ? null
+          : () => _go(CalendarLevel.week, date),
     );
   }
 
@@ -292,6 +297,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
     eventsByDate: _data.eventsByDate,
   );
 
+  Future<void> _pickView() async {
+    final choice = await showViewPicker(
+      context,
+      level: _level,
+      date: _date,
+      today: _today,
+      loader: _loader,
+    );
+    if (choice == null || !mounted) return;
+    if (choice.refresh) {
+      await _load(freshness: CalendarFreshness.force);
+    } else {
+      _go(choice.level, choice.date);
+    }
+  }
+
   Future<void> _setCompact(bool compact) async {
     setState(() => _compact = compact);
     try {
@@ -315,62 +336,31 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onVerticalDragEnd: (d) {
             if ((d.primaryVelocity ?? 0) > 300) _goToToday();
           },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
-                child: _levelButtons(context, l10n),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DesignSpace.s12,
+              DesignSpace.s4,
+              DesignSpace.s4,
+              DesignSpace.s4,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    IconButton(
-                      key: const ValueKey('calendar-prev'),
-                      onPressed: () => _shift(-1),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.calPrevious,
-                      icon: const Icon(Icons.chevron_left),
-                    ),
-                    Expanded(child: Center(child: _breadcrumb(context, l10n))),
-                    IconButton(
-                      key: const ValueKey('calendar-next'),
-                      onPressed: () => _shift(1),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.calNext,
-                      icon: const Icon(Icons.chevron_right),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 16, right: 4),
-                child: Row(
-                  children: [
-                    Expanded(child: _summary(context, l10n)),
-                    IconButton(
-                      key: const ValueKey('calendar-add'),
-                      onPressed: () => _dayActions(_date),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.calAddTooltip,
-                      icon: const Icon(Icons.add),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _title(context, l10n),
+                      ),
                     ),
                     IconButton(
+                      key: const ValueKey('calendar-today'),
                       onPressed: _goToToday,
                       visualDensity: VisualDensity.compact,
                       tooltip: l10n.todayTooltip,
                       icon: const Icon(Icons.today_outlined),
                     ),
-                    if (_level == CalendarLevel.month)
-                      IconButton(
-                        key: const ValueKey('calendar-agenda'),
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => setState(() => _agenda = !_agenda),
-                        tooltip: l10n.calAgendaTooltip,
-                        isSelected: _agenda,
-                        icon: const Icon(Icons.view_agenda_outlined),
-                        selectedIcon: const Icon(Icons.calendar_view_month),
-                      ),
                     IconButton(
                       key: const ValueKey('calendar-filter'),
                       visualDensity: VisualDensity.compact,
@@ -382,17 +372,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       selectedIcon: const Icon(Icons.filter_list_alt),
                     ),
                     IconButton(
-                      onPressed: _loading
-                          ? null
-                          : () => _load(freshness: CalendarFreshness.force),
+                      key: const ValueKey('calendar-add'),
+                      onPressed: () => _dayActions(_date),
                       visualDensity: VisualDensity.compact,
-                      tooltip: l10n.refreshTooltip,
-                      icon: const Icon(Icons.refresh),
+                      tooltip: l10n.calAddTooltip,
+                      color: colorScheme.primary,
+                      icon: const Icon(Icons.add),
                     ),
                   ],
                 ),
-              ),
-            ],
+                _summary(context, l10n),
+              ],
+            ),
           ),
         ),
         if (_showFilters) _filterRow(context, l10n),
@@ -448,10 +439,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 child: KeyedSubtree(
                   key: ValueKey(_level),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: _body(context),
-                  ),
+                  // The week keeps its day strip in place and scrolls below.
+                  child: _level == CalendarLevel.week
+                      ? _body(context)
+                      : RefreshIndicator(
+                          onRefresh: _refresh,
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _body(context),
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -461,124 +459,50 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _levelButtons(BuildContext context, AppLocalizations l10n) {
-    final iconsOnly = MediaQuery.textScalerOf(context).scale(14) > 18;
-    ButtonSegment<CalendarLevel> seg(
-      CalendarLevel level,
-      String label,
-      IconData icon,
-    ) => ButtonSegment(
-      value: level,
-      tooltip: iconsOnly ? label : null,
-      label: iconsOnly
-          ? null
-          : Text(
-              label,
-              key: ValueKey('level-${level.name}'),
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.fade,
-            ),
-      icon: Icon(icon, key: iconsOnly ? ValueKey('level-${level.name}') : null),
-    );
-    return SegmentedButton<CalendarLevel>(
-      showSelectedIcon: false,
-      style: SegmentedButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        textStyle: const TextStyle(fontSize: 12),
-        iconSize: 16,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      segments: [
-        seg(CalendarLevel.year, l10n.calendarYear, Icons.calendar_today),
-        seg(CalendarLevel.month, l10n.calendarMonth, Icons.calendar_view_month),
-        seg(CalendarLevel.week, l10n.calendarWeek, Icons.calendar_view_week),
-        seg(CalendarLevel.day, l10n.calendarDay, Icons.calendar_view_day),
-      ],
-      selected: {_level},
-      onSelectionChanged: (s) => _go(s.first, _date),
-    );
-  }
+  Future<void> _refresh() => _load(freshness: CalendarFreshness.force);
 
-  /// "2026 › November › Week 46 › Thu 13", each part but the last tappable
-  /// to jump back up.
-  Widget _breadcrumb(BuildContext context, AppLocalizations l10n) {
+  /// "November 2026 ⌄": opens the view dropdown; press and hold for the
+  /// period's statistics.
+  Widget _title(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final parts = <(CalendarLevel, String)>[
-      (CalendarLevel.year, '${_date.year}'),
-      if (_level.index >= CalendarLevel.month.index)
-        (CalendarLevel.month, DateFormat.MMMM(locale).format(_date)),
-      if (_level.index >= CalendarLevel.week.index)
-        (CalendarLevel.week, l10n.calBreadcrumbWeek(isoWeekNumber(_date))),
-      if (_level == CalendarLevel.day)
-        (CalendarLevel.day, DateFormat.MMMEd(locale).format(_date)),
-    ];
-    final children = <Widget>[];
-    for (var i = 0; i < parts.length; i++) {
-      final (level, label) = parts[i];
-      final current = level == _level;
-      if (i > 0) {
-        children.add(
-          ExcludeSemantics(
-            child: Text(
-              ' › ',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+    final year = _level == CalendarLevel.year;
+    final label = year
+        ? '${_date.year}'
+        : DateFormat.yMMMM(locale).format(_date);
+    final level = year ? CalendarLevel.year : CalendarLevel.month;
+    return PeriodStatsCrumb(
+      date: _date,
+      includeMonth: _level != CalendarLevel.year,
+      today: widget.today,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: ValueKey('crumb-${level.name}'),
+          borderRadius: BorderRadius.circular(DesignRadius.control),
+          onTap: _pickView,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    key: const ValueKey('calendar-title'),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Icon(Icons.expand_more),
+                ],
               ),
             ),
           ),
-        );
-      }
-      final style = theme.textTheme.titleMedium?.copyWith(
-        fontWeight: current ? FontWeight.w700 : FontWeight.w500,
-        color: current ? null : theme.colorScheme.primary,
-      );
-      final crumb = current
-          ? Semantics(
-              header: true,
-              child: Text(
-                label,
-                key: ValueKey('crumb-${level.name}'),
-                style: style,
-              ),
-            )
-          : Semantics(
-              button: true,
-              label: l10n.calGoTo(label),
-              excludeSemantics: true,
-              child: InkWell(
-                key: ValueKey('crumb-${level.name}'),
-                borderRadius: BorderRadius.circular(6),
-                onTap: () => _go(level, _date),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
-                    vertical: 6,
-                  ),
-                  child: Text(label, style: style),
-                ),
-              ),
-            );
-      // Press and hold the year or the month for the period's statistics;
-      // the week and the day have their own menus elsewhere.
-      final peeks = level == CalendarLevel.year || level == CalendarLevel.month;
-      children.add(
-        peeks
-            ? PeriodStatsCrumb(
-                date: _date,
-                includeMonth: _level != CalendarLevel.year,
-                today: widget.today,
-                child: crumb,
-              )
-            : crumb,
-      );
-    }
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: children,
+        ),
+      ),
     );
   }
 
@@ -601,7 +525,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       s.plannedCount,
     );
     final ctl = s.ctlChange;
-    if (ctl != null && _level != CalendarLevel.day) {
+    if (ctl != null) {
       final sign = ctl >= 0 ? '+' : '−';
       text +=
           ' · ${l10n.calSummaryCtl('$sign${ctl.abs().toStringAsFixed(1)}')}';
@@ -609,9 +533,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Text(
       text,
       key: const ValueKey('calendar-summary'),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
   }
 
@@ -686,66 +609,59 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onOpenMonth: _openMonth,
         );
       case CalendarLevel.month:
-        if (_agenda) {
-          return AgendaView(
-            month: _date,
-            riskByDate: data.riskByDate,
-            eventsByDate: data.eventsByDate,
-            activitiesByDate: data.activitiesByDate,
-            onSelect: _tapDay,
-            onLongPress: _dayActions,
-            today: _today,
-          );
-        }
-        return MonthlyCalendarView(
-          month: _date,
-          selectedDate: _date,
-          eventsByDate: data.eventsByDate,
-          dayEventsByDate: data.dayEventsByDate,
-          activitiesByDate: data.activitiesByDate,
-          readinessByDate: data.readinessByDate,
-          riskByDate: data.riskByDate,
-          onSelect: _tapDay,
-          onLongPress: _dayActions,
-          onOpenWeek: _openWeek,
-          onWeekLongPress: _weekActions,
-          onDrop: _drop,
-          mover: _mover,
-          compact: _compact,
-          today: widget.today,
+        final (monday, sunday) = calendarRange(CalendarLevel.week, _date);
+        return Column(
+          children: [
+            MonthlyCalendarView(
+              month: _date,
+              selectedDate: _date,
+              eventsByDate: data.eventsByDate,
+              dayEventsByDate: data.dayEventsByDate,
+              activitiesByDate: data.activitiesByDate,
+              readinessByDate: data.readinessByDate,
+              riskByDate: data.riskByDate,
+              onSelect: _tapDay,
+              onLongPress: _dayActions,
+              onOpenWeek: _openWeek,
+              onWeekLongPress: _weekActions,
+              onDrop: _drop,
+              mover: _mover,
+              compact: _compact,
+              today: widget.today,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DesignSpace.s12),
+              child: DaySection(
+                key: ValueKey('month-day-${isoDate(_date)}'),
+                date: _date,
+                selected: true,
+                data: data,
+                today: _today,
+                clock: widget.today,
+                onDayActions: _dayActions,
+                mover: _mover,
+                onMove: _moveTo,
+                week: PeriodSummary(data, monday, sunday, today: _today),
+              ),
+            ),
+          ],
         );
       case CalendarLevel.week:
         final (monday, _) = calendarRange(CalendarLevel.week, _date);
-        return WeeklyCalendarView(
+        return WeekView(
           weekStart: monday,
           selectedDate: _date,
-          eventsByDate: data.eventsByDate,
-          dayEventsByDate: data.dayEventsByDate,
-          activitiesByDate: data.activitiesByDate,
-          readinessByDate: data.readinessByDate,
+          data: data,
+          today: _today,
+          clock: widget.today,
+          loading: _loading,
           onSelect: _tapDay,
-          onLongPress: _dayActions,
-          onDrop: _drop,
-          mover: _mover,
-          onWeekActions: () => _weekActions(monday),
-          today: widget.today,
-        );
-      case CalendarLevel.day:
-        final key = isoDate(_date);
-        return DayCalendarView(
-          date: _date,
-          events: data.eventsByDate[key] ?? const [],
-          dayEvents: data.dayEventsByDate[key] ?? const [],
-          activities: data.activitiesByDate[key] ?? const [],
-          readiness: data.readinessByDate[key],
-          wellness: data.wellnessByDate[key],
+          onDayActions: _dayActions,
           mover: _mover,
           onMove: _moveTo,
-          today: widget.today,
-          week: () {
-            final (monday, sunday) = calendarRange(CalendarLevel.week, _date);
-            return PeriodSummary(data, monday, sunday, today: _today);
-          }(),
+          onDrop: _drop,
+          onWeekActions: () => _weekActions(monday),
+          onRefresh: _refresh,
         );
     }
   }

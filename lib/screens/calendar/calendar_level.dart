@@ -3,29 +3,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../util/dates.dart';
 
-/// The calendar's zoom levels, outermost first: pinch in or tap moves one
-/// step down, pinch out or the breadcrumb moves back up.
-enum CalendarLevel { year, month, week, day }
+/// The calendar's views, outermost first: pinch in or tap moves one step
+/// down, pinch out or the title dropdown moves back up. The week view holds
+/// the days too.
+enum CalendarLevel { year, month, week }
 
 extension CalendarLevelSteps on CalendarLevel {
   CalendarLevel? get inner => switch (this) {
     CalendarLevel.year => CalendarLevel.month,
     CalendarLevel.month => CalendarLevel.week,
-    CalendarLevel.week => CalendarLevel.day,
-    CalendarLevel.day => null,
+    CalendarLevel.week => null,
   };
 
   CalendarLevel? get outer => switch (this) {
     CalendarLevel.year => null,
     CalendarLevel.month => CalendarLevel.year,
     CalendarLevel.week => CalendarLevel.month,
-    CalendarLevel.day => CalendarLevel.week,
   };
 }
 
 /// The first and last day (inclusive) a [level] shows around [focus]: the
 /// whole year, the month's Monday-start grid (six weeks), the Monday-start
-/// week, or the day itself.
+/// week.
 (DateTime, DateTime) calendarRange(CalendarLevel level, DateTime focus) {
   final d = dateOnly(focus);
   switch (level) {
@@ -38,8 +37,6 @@ extension CalendarLevelSteps on CalendarLevel {
     case CalendarLevel.week:
       final start = startOfWeek(d);
       return (start, DateTime(start.year, start.month, start.day + 6));
-    case CalendarLevel.day:
-      return (d, d);
   }
 }
 
@@ -56,7 +53,6 @@ DateTime shiftPeriod(CalendarLevel level, DateTime focus, int amount) {
     CalendarLevel.year => clampDay(d.year + amount, d.month),
     CalendarLevel.month => clampDay(d.year, d.month + amount),
     CalendarLevel.week => DateTime(d.year, d.month, d.day + 7 * amount),
-    CalendarLevel.day => DateTime(d.year, d.month, d.day + amount),
   };
 }
 
@@ -86,9 +82,10 @@ class CalendarPrefs {
       final level = prefs.getString(levelKey);
       if (level == null) return null;
       return CalendarPrefs(
+        // 'day' was a view of its own before the week took it in.
         CalendarLevel.values.firstWhere(
           (l) => l.name == level,
-          orElse: () => CalendarLevel.month,
+          orElse: () => CalendarLevel.week,
         ),
         DateTime.tryParse(prefs.getString(dateKey) ?? ''),
       );

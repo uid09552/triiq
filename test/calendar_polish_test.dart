@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/data/models/local_event.dart';
 import 'package:triiq/l10n/app_localizations.dart';
-import 'package:triiq/screens/calendar/agenda_view.dart';
 import 'package:triiq/screens/calendar/calendar_day_marker.dart';
 import 'package:triiq/widgets/workout_steps.dart';
 
@@ -83,47 +82,6 @@ void main() {
     expect(planned.shape, BoxShape.circle);
     expect(triiq.shape, BoxShape.rectangle);
     expect(triiq.border, isNotNull);
-  });
-
-  testWidgets('the agenda lists only days with sessions', (t) async {
-    final tapped = <DateTime>[];
-    await t.pumpWidget(
-      wrap(
-        AgendaView(
-          month: DateTime(2026, 11),
-          eventsByDate: {
-            '2026-11-03': [ev('1', '2026-11-03')],
-            '2026-11-10': [ev('2', '2026-11-10', plan: true)],
-          },
-          activitiesByDate: {
-            '2026-11-10': [act('2026-11-10')],
-            '2026-11-12': [act('2026-11-12')],
-          },
-          onSelect: tapped.add,
-        ),
-      ),
-    );
-    expect(find.byKey(const ValueKey('agenda-2026-11-03')), findsOneWidget);
-    expect(find.byKey(const ValueKey('agenda-2026-11-10')), findsOneWidget);
-    expect(find.byKey(const ValueKey('agenda-2026-11-12')), findsOneWidget);
-    expect(find.byKey(const ValueKey('agenda-2026-11-04')), findsNothing);
-    expect(find.text('Morning ride'), findsNWidgets(2));
-    await t.tap(find.byKey(const ValueKey('agenda-2026-11-12')));
-    expect(tapped, [DateTime(2026, 11, 12)]);
-  });
-
-  testWidgets('an empty month says so', (t) async {
-    await t.pumpWidget(
-      wrap(
-        AgendaView(
-          month: DateTime(2026, 11),
-          eventsByDate: const {},
-          activitiesByDate: const {},
-          onSelect: (_) {},
-        ),
-      ),
-    );
-    expect(find.text('No sessions this month.'), findsOneWidget);
   });
 
   group('workout steps that did not parse', () {

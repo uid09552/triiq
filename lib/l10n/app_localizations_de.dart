@@ -5155,16 +5155,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get calendarYear => 'Jahr';
 
   @override
-  String get calendarDay => 'Tag';
-
-  @override
   String calBreadcrumbWeek(int week) {
     return 'KW $week';
-  }
-
-  @override
-  String calGoTo(String label) {
-    return 'Zu $label';
   }
 
   @override
@@ -7064,12 +7056,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get calAgendaTooltip => 'Agenda / Raster';
-
-  @override
-  String get agendaEmpty => 'Keine Einheiten in diesem Monat.';
-
-  @override
   String get energyTitle => 'Energie';
 
   @override
@@ -7352,21 +7338,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get modelDPrime => 'D′ · Streckenreserve über CS';
-
-  @override
-  String agendaPlannedItem(String name) {
-    return 'geplant $name';
-  }
-
-  @override
-  String agendaDoneItem(String name) {
-    return 'erledigt $name';
-  }
-
-  @override
-  String agendaWeekTotals(int week, String planned, String done) {
-    return 'KW $week · geplant $planned h · erledigt $done h';
-  }
 
   @override
   String get actPickOne => 'Wähle links eine Aktivität.';

@@ -429,7 +429,7 @@ void main() {
     });
   });
 
-  group('Calendar header crumbs', () {
+  group('Calendar header title', () {
     Future<void> pumpCalendar(WidgetTester tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.7;
@@ -479,29 +479,19 @@ void main() {
       expect(find.byKey(overlay), findsNothing);
     });
 
-    testWidgets('holding the year crumb works too', (tester) async {
+    testWidgets('a short tap on the title opens the views', (tester) async {
       await pumpCalendar(tester);
-      final g = await hold(tester, 'year');
-      expect(find.byKey(const ValueKey('period-stats-peek')), findsOneWidget);
-      await g.up();
-      await tester.pump();
-      expect(find.byKey(overlay), findsNothing);
-    });
-
-    testWidgets('a short tap on the year crumb still jumps up a level', (
-      tester,
-    ) async {
-      await pumpCalendar(tester);
-      await tester.tap(find.byKey(const ValueKey('crumb-year')));
+      await tester.tap(find.byKey(const ValueKey('crumb-month')));
       await tester.pumpAndSettle();
       expect(find.byKey(overlay), findsNothing);
-      // At the year level the month crumb is gone.
-      expect(find.byKey(const ValueKey('crumb-month')), findsNothing);
+      expect(find.byKey(const ValueKey('view-picker')), findsOneWidget);
     });
 
-    testWidgets('on the year level the peek is the year alone', (tester) async {
+    testWidgets('on the year view the peek is the year alone', (tester) async {
       await pumpCalendar(tester);
-      await tester.tap(find.byKey(const ValueKey('crumb-year')));
+      await tester.tap(find.byKey(const ValueKey('crumb-month')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('level-year')));
       await tester.pumpAndSettle();
       final g = await hold(tester, 'year');
       expect(find.byKey(const ValueKey('period-stats-peek')), findsOneWidget);

@@ -8405,23 +8405,11 @@ abstract class AppLocalizations {
   /// **'Year'**
   String get calendarYear;
 
-  /// No description provided for @calendarDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day'**
-  String get calendarDay;
-
   /// No description provided for @calBreadcrumbWeek.
   ///
   /// In en, this message translates to:
   /// **'Week {week}'**
   String calBreadcrumbWeek(int week);
-
-  /// No description provided for @calGoTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to {label}'**
-  String calGoTo(String label);
 
   /// No description provided for @calPrevious.
   ///
@@ -11406,18 +11394,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 line was not read as a step and is shown as plain text.} other{{count} lines were not read as steps and are shown as plain text.}} Intervals.icu may ignore them. Steps start with \"- \", e.g. \"- 10m 70%\".'**
   String workoutUnparsed(int count);
 
-  /// No description provided for @calAgendaTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Agenda / grid'**
-  String get calAgendaTooltip;
-
-  /// No description provided for @agendaEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No sessions this month.'**
-  String get agendaEmpty;
-
   /// No description provided for @energyTitle.
   ///
   /// In en, this message translates to:
@@ -11861,24 +11837,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'D′ · distance reserve above CS'**
   String get modelDPrime;
-
-  /// No description provided for @agendaPlannedItem.
-  ///
-  /// In en, this message translates to:
-  /// **'planned {name}'**
-  String agendaPlannedItem(String name);
-
-  /// No description provided for @agendaDoneItem.
-  ///
-  /// In en, this message translates to:
-  /// **'done {name}'**
-  String agendaDoneItem(String name);
-
-  /// No description provided for @agendaWeekTotals.
-  ///
-  /// In en, this message translates to:
-  /// **'Week {week} · planned {planned} h · done {done} h'**
-  String agendaWeekTotals(int week, String planned, String done);
 
   /// No description provided for @actPickOne.
   ///

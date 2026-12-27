@@ -7,11 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/data/models/local_event.dart';
 import 'package:triiq/data/repositories/activities_repository.dart';
-import 'package:triiq/evaluation/activity_route.dart';
 import 'package:triiq/evaluation/readiness.dart';
 import 'package:triiq/evaluation/readiness_service.dart';
 import 'package:triiq/l10n/app_localizations.dart';
-import 'package:triiq/screens/calendar/calendar_day_detail.dart';
+import 'package:triiq/screens/calendar/calendar_data.dart';
+import 'package:triiq/screens/calendar/day_section.dart';
 import 'package:triiq/screens/today/planned_session_card.dart';
 import 'package:triiq/screens/today/progress_card.dart';
 import 'package:triiq/screens/today/today_hero_card.dart';
@@ -85,14 +85,17 @@ final _views = <String, ({double height, Widget Function() build})>{
   ),
   'day_detail': (
     height: 640,
-    build: () => CalendarDayDetail(
+    build: () => DaySection(
       date: _now,
-      events: [_events.first],
-      activities: [_activities.last],
-      today: () => _now,
-      showMapTiles: false,
-      routes: ActivityRouteRepository(
-        fetch: (_) async => const ActivityRoute([]),
+      today: _now,
+      onDayActions: (_) {},
+      data: CalendarData(
+        eventsByDate: {
+          '2026-11-04': [_events.first],
+        },
+        activitiesByDate: {
+          '2026-11-04': [_activities.last],
+        },
       ),
     ),
   ),

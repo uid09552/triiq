@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_event.dart';
 import 'package:triiq/l10n/app_localizations.dart';
-import 'package:triiq/screens/calendar/calendar_day_detail.dart';
+import 'package:triiq/screens/calendar/calendar_data.dart';
+import 'package:triiq/screens/calendar/day_section.dart';
 import 'package:triiq/screens/calendar/day_events.dart';
 import 'package:triiq/screens/calendar/monthly_calendar_view.dart';
 import 'package:triiq/screens/events/event_editor_screen.dart';
@@ -94,12 +95,15 @@ void main() {
     final sick = ev('s', '2026-11-03', 'SICK', end: '2026-11-05', name: 'Flu');
     await t.pumpWidget(
       wrap(
-        CalendarDayDetail(
+        DaySection(
           date: DateTime(2026, 11, 4),
-          events: const [],
-          activities: const [],
-          dayEvents: [sick],
-          today: () => DateTime(2026, 11, 10),
+          today: DateTime(2026, 11, 10),
+          onDayActions: (_) {},
+          data: CalendarData(
+            dayEventsByDate: {
+              '2026-11-04': [sick],
+            },
+          ),
         ),
       ),
     );

@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/data/models/local_event.dart';
 import 'package:triiq/l10n/app_localizations.dart';
-import 'package:triiq/screens/calendar/calendar_day_detail.dart';
+import 'package:triiq/screens/calendar/calendar_data.dart';
+import 'package:triiq/screens/calendar/day_section.dart';
 
 LocalEvent planned(
   String name,
@@ -38,141 +39,111 @@ LocalActivity done(String type, {int load = 40, int secs = 2400}) =>
       syncedAt: DateTime(2026),
     );
 
-void main() {
-  Widget wrap(Widget w) => MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    locale: const Locale('en'),
-    home: Scaffold(body: SingleChildScrollView(child: w)),
-  );
-
-  final day = DateTime(2026, 11, 4);
-
-  testWidgets('date on one line, Today pill, done vs planned load with a bar', (
-    t,
-  ) async {
-    await t.pumpWidget(
-      wrap(
-        CalendarDayDetail(
-          date: day,
-          today: () => DateTime(2026, 11, 4, 9),
-          events: [
-            planned('Easy run', 'Run', load: 80),
-            planned('Strength', 'WeightTraining', load: 20),
-          ],
-          activities: [done('Run', load: 55)],
+Widget section(
+  DateTime today, {
+  List<LocalEvent> events = const [],
+  List<LocalActivity> activities = const [],
+}) => MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  locale: const Locale('en'),
+  home: Scaffold(
+    body: SingleChildScrollView(
+      child: DaySection(
+        date: DateTime(2026, 11, 4),
+        today: today,
+        onDayActions: (_) {},
+        data: CalendarData(
+          eventsByDate: {'2026-11-04': events},
+          activitiesByDate: {'2026-11-04': activities},
         ),
       ),
+    ),
+  ),
+);
+
+void main() {
+  testWidgets('day header with Today and done vs planned load', (t) async {
+    await t.pumpWidget(
+      section(
+        DateTime(2026, 11, 4),
+        events: [
+          planned('Easy run', 'Run', load: 80),
+          planned('Strength', 'WeightTraining', load: 20),
+        ],
+        activities: [done('Run', load: 55)],
+      ),
     );
-    expect(find.text('Wed, Nov 4'), findsOneWidget);
+    expect(find.text('Wednesday'), findsOneWidget);
+    expect(find.text('November 4'), findsOneWidget);
     expect(find.byKey(const ValueKey('day-today-pill')), findsOneWidget);
     expect(find.text('55 / 100 TSS'), findsOneWidget);
-    final bar = t.widget<LinearProgressIndicator>(
-      find.byKey(const ValueKey('day-progress')),
-    );
-    expect(bar.value, closeTo(0.55, 0.001));
   });
 
   testWidgets(
     'a planned run covered by a completed run gets a check; strength does not',
     (t) async {
       await t.pumpWidget(
-        wrap(
-          CalendarDayDetail(
-            date: day,
-            today: () => DateTime(2026, 11, 10),
-            events: [
-              planned('Easy run', 'Run'),
-              planned('Strength', 'WeightTraining'),
-            ],
-            activities: [done('Run')],
-          ),
+        section(
+          DateTime(2026, 11, 10),
+          events: [
+            planned('Easy run', 'Run'),
+            planned('Strength', 'WeightTraining'),
+          ],
+          activities: [done('Run')],
         ),
       );
       expect(find.byKey(const ValueKey('day-today-pill')), findsNothing);
       expect(find.byKey(const ValueKey('planned-done')), findsOneWidget);
+      expect(find.byKey(const ValueKey('done-badge')), findsOneWidget);
+      // Only planned cards carry the tag.
+      expect(find.text('Planned'), findsNWidgets(2));
     },
   );
 
-  testWidgets('rows show duration and load, completed ones too', (t) async {
+  testWidgets('cards show duration and load', (t) async {
     await t.pumpWidget(
-      wrap(
-        CalendarDayDetail(
-          date: day,
-          today: () => DateTime(2026, 11, 10),
-          events: [planned('Tempo', 'Ride', load: 70, secs: 5400)],
-          activities: [done('Run', load: 42, secs: 2700)],
-        ),
+      section(
+        DateTime(2026, 11, 10),
+        events: [planned('Tempo', 'Ride', load: 70, secs: 5400)],
+        activities: [done('Run', load: 42, secs: 2700)],
       ),
     );
-    expect(find.text('90 min · 70 TSS'), findsOneWidget);
-    expect(find.text('45 min · 42 TSS'), findsOneWidget);
-  });
-
-  testWidgets('only completed work: just the TSS, no progress bar', (t) async {
-    await t.pumpWidget(
-      wrap(
-        CalendarDayDetail(
-          date: day,
-          today: () => DateTime(2026, 11, 10),
-          events: const [],
-          activities: [done('Run', load: 33)],
-        ),
-      ),
-    );
-    expect(find.text('33 TSS'), findsWidgets);
-    expect(find.byKey(const ValueKey('day-progress')), findsNothing);
+    expect(find.text('1h 30m'), findsOneWidget);
+    expect(find.text('70'), findsOneWidget);
+    expect(find.text('45m'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
   });
 
   testWidgets('an empty day is a single quiet line', (t) async {
-    await t.pumpWidget(
-      wrap(
-        CalendarDayDetail(
-          date: day,
-          today: () => DateTime(2026, 11, 10),
-          events: const [],
-          activities: const [],
-        ),
-      ),
-    );
+    await t.pumpWidget(section(DateTime(2026, 11, 10)));
     expect(find.text('Nothing planned or logged this day.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('day-load')), findsNothing);
+    expect(find.byKey(const ValueKey('day-load-2026-11-04')), findsNothing);
   });
 
-  testWidgets(
-    'long-press on a completed run offers Compare with…; a swim does not',
-    (t) async {
-      await t.pumpWidget(
-        wrap(
-          CalendarDayDetail(
-            date: day,
-            today: () => DateTime(2026, 11, 10),
-            events: const [],
-            activities: [done('Run', load: 33), done('Swim', load: 20)],
-          ),
-        ),
-      );
+  testWidgets('a completed run offers Compare with…; a swim does not', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      section(
+        DateTime(2026, 11, 10),
+        activities: [done('Run', load: 33), done('Swim', load: 20)],
+      ),
+    );
 
-      await t.longPress(find.text('Morning Swim'));
-      await t.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('calendar-compare-action')),
-        findsNothing,
-      );
-      // The swim falls through to the day's own actions sheet; close it.
-      await t.tapAt(const Offset(5, 5));
-      await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('card-menu-Swim20')));
+    await t.pumpAndSettle();
+    expect(find.text('Compare with…'), findsNothing);
+    await t.tapAt(const Offset(5, 5));
+    await t.pumpAndSettle();
 
-      await t.longPress(find.text('Morning Run'));
-      await t.pumpAndSettle();
-      expect(find.text('Compare with…'), findsOneWidget);
-
-      await t.tap(find.byKey(const ValueKey('calendar-compare-action')));
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 400));
-      // Opens the compare screen with the run already chosen as the first.
-      expect(find.text('Compare'), findsOneWidget);
-      expect(find.byKey(const ValueKey('pick-first')), findsOneWidget);
-    },
-  );
+    await t.tap(find.byKey(const ValueKey('card-menu-Run33')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('compare-Run33')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    // Opens the compare screen with the run already chosen as the first.
+    expect(find.text('Compare'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pick-first')), findsOneWidget);
+  });
 }

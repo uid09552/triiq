@@ -96,9 +96,7 @@ void main() {
       bar(tester).selectedIndex,
       items.indexOf(MainNavigation.calendarTab),
     );
-    // The breadcrumb: 2027 › March.
-    expect(find.text('2027'), findsOneWidget);
-    expect(find.text('March'), findsOneWidget);
+    expect(find.text('March 2027'), findsOneWidget);
     expect(MainNavigation.instance.calendarFocus!.date, DateTime(2027, 3, 10));
     await drain(tester);
   });
@@ -184,8 +182,7 @@ void main() {
       await tester.runAsync(() => ioDelay(const Duration(milliseconds: 50)));
       await tester.pump();
     }
-    expect(find.text('2027'), findsOneWidget);
-    expect(find.text('March'), findsOneWidget);
+    expect(find.text('March 2027'), findsOneWidget);
     expect(find.byType(BackButton), findsOneWidget);
     await drain(tester);
   });
