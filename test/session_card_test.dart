@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_activity.dart';
 import 'package:triiq/evaluation/activity_route.dart';
 import 'package:triiq/l10n/app_localizations.dart';
-import 'package:triiq/screens/calendar/activity_feed_tile.dart';
+import 'package:triiq/screens/calendar/session_card.dart';
 
 import 'support/pump_until.dart';
 
@@ -40,34 +40,35 @@ Future<AppLocalizations> _l10n(WidgetTester tester) async {
 void main() {
   testWidgets('a run shows distance, pace per km and time', (tester) async {
     final l10n = await _l10n(tester);
-    final stats = activityFeedStats(
+    final stats = activityStats(
       _activity('Run', distance: 9250, seconds: 2460),
       l10n,
     );
-    expect(stats.map((s) => s.value), ['9.3 km', '4:26 /km', '41m']);
+    expect(stats.map((s) => s.value), ['41m', '9.3 km', '4:26 /km']);
   });
 
   testWidgets('a ride shows speed instead of pace', (tester) async {
     final l10n = await _l10n(tester);
-    final stats = activityFeedStats(
+    final stats = activityStats(
       _activity('Ride', distance: 104270, seconds: 13980),
       l10n,
     );
     expect(stats.map((s) => s.label), [
+      l10n.durationLabel,
       l10n.distanceLabel,
       l10n.feedSpeedLabel,
-      l10n.durationLabel,
     ]);
-    expect(stats[1].value, '26.9 km/h');
+    expect(stats[2].value, '26.9 km/h');
   });
 
   testWidgets('an activity without distance only has its time', (tester) async {
     final l10n = await _l10n(tester);
-    final stats = activityFeedStats(
+    final stats = activityStats(
       _activity('WeightTraining', seconds: 1800),
       l10n,
     );
-    expect(stats.single.value, '30m');
+    expect(stats.first.value, '30m');
+    expect(stats.map((s) => s.label), isNot(contains(l10n.distanceLabel)));
   });
 
   Future<void> pumpTile(
@@ -80,13 +81,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: ActivityFeedTile(
-            activity: activity,
-            routes: routes,
-            showTiles: false,
-            title: activity.name!,
-            subtitle: 'Completed',
-          ),
+          body: SessionCard.done(activity, showMap: true, routes: routes),
         ),
       ),
     );
@@ -109,7 +104,7 @@ void main() {
 
     expect(find.text('Afternoon Run'), findsOneWidget);
     expect(find.text('4:26 /km'), findsOneWidget);
-    expect(find.byKey(ValueKey('feed-map-${run.id}')), findsOneWidget);
+    expect(find.byKey(ValueKey('card-map-${run.id}')), findsOneWidget);
   });
 
   testWidgets('no GPS track: no map, figures still there', (tester) async {
@@ -119,7 +114,7 @@ void main() {
       swim,
       ActivityRouteRepository(fetch: (_) async => const ActivityRoute([])),
     );
-    expect(find.byKey(ValueKey('feed-map-${swim.id}')), findsNothing);
+    expect(find.byKey(ValueKey('card-map-${swim.id}')), findsNothing);
     expect(find.text('1.5 km'), findsOneWidget);
   });
 }

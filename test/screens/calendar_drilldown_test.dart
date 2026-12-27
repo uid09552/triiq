@@ -117,96 +117,111 @@ Future<void> pumpCalendar(
   await t.pumpAndSettle();
 }
 
-String crumb(WidgetTester t, String level) {
-  final w = t.widget(find.byKey(ValueKey('crumb-$level')));
-  if (w is Text) return w.data!;
-  return (t.widget(
-            find.descendant(
-              of: find.byKey(ValueKey('crumb-$level')),
-              matching: find.byType(Text),
-            ),
-          )
-          as Text)
-      .data!;
+String title(WidgetTester t) =>
+    t.widget<Text>(find.byKey(const ValueKey('calendar-title'))).data!;
+
+/// Opens the title dropdown and switches to the [level] view.
+Future<void> switchTo(WidgetTester t, String level) async {
+  await t.tap(find.byKey(const ValueKey('calendar-title')));
+  await t.pumpAndSettle();
+  await t.tap(find.byKey(ValueKey('level-$level')));
+  await t.pumpAndSettle();
 }
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('drill down year → month → week → day, and back by breadcrumb', (
+  testWidgets('week by default; the dropdown switches view and week', (
     t,
   ) async {
     await pumpCalendar(t);
-    expect(crumb(t, 'year'), '2026');
-    expect(crumb(t, 'month'), 'November');
-    expect(find.byKey(const ValueKey('crumb-week')), findsNothing);
+    expect(title(t), 'November 2026');
+    expect(find.byKey(const ValueKey('week-strip')), findsOneWidget);
 
-    await t.tap(find.byKey(const ValueKey('level-year')));
+    await t.tap(find.byKey(const ValueKey('calendar-title')));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('year-month-3')), findsOneWidget);
-    expect(find.byKey(const ValueKey('crumb-month')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('picker-week-2026-11-23')));
+    await t.pumpAndSettle();
+    // The same weekday, two weeks on.
+    expect(
+      find.byKey(const ValueKey('day-section-2026-11-27')),
+      findsOneWidget,
+    );
 
+    await switchTo(t, 'year');
+    expect(title(t), '2026');
     await t.tap(find.byKey(const ValueKey('year-month-3')));
     await t.pumpAndSettle();
-    expect(crumb(t, 'month'), 'March');
+    expect(title(t), 'March 2026');
 
     // The week-number column opens the week.
     await t.tap(find.byKey(const ValueKey('week-number-2026-03-02')));
     await t.pumpAndSettle();
-    expect(crumb(t, 'week'), 'Week 10');
     expect(find.byKey(const ValueKey('week-summary')), findsOneWidget);
+    expect(find.byKey(const ValueKey('strip-day-2026-03-02')), findsOneWidget);
 
-    // Month and Week have no day card: tapping a day opens the Day view.
-    await t.tap(find.byKey(const ValueKey('week-day-2026-03-04')));
+    // The view and date are remembered.
+    await t.tap(find.byKey(const ValueKey('strip-day-2026-03-04')));
     await t.pumpAndSettle();
-    expect(crumb(t, 'day'), 'Wed, Mar 4');
-
-    // Jump back up to the month from the breadcrumb.
-    await t.tap(find.byKey(const ValueKey('crumb-month')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('crumb-day')), findsNothing);
-    expect(find.byKey(const ValueKey('day-cell-2026-03-04')), findsOneWidget);
-
-    // The level and date are remembered.
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(CalendarPrefs.levelKey), 'month');
+    expect(prefs.getString(CalendarPrefs.levelKey), 'week');
     expect(prefs.getString(CalendarPrefs.dateKey), '2026-03-04');
   });
 
-  testWidgets('a visible + opens the day actions at every level', (t) async {
+  testWidgets('month lists the tapped day below the grid', (t) async {
+    await pumpCalendar(t, events: [workout('5', '2026-11-18')]);
+    await switchTo(t, 'month');
+    await t.tap(find.byKey(const ValueKey('day-cell-2026-11-18')));
+    await t.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('day-section-2026-11-18')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('session-5')), findsOneWidget);
+  });
+
+  testWidgets('a visible + opens the day actions in every view', (t) async {
     await pumpCalendar(t);
-    for (final level in ['year', 'month', 'week', 'day']) {
-      expect(find.byKey(const ValueKey('calendar-add')), findsOneWidget);
+    for (final level in ['week', 'month', 'year']) {
+      await switchTo(t, level);
       await t.tap(find.byKey(const ValueKey('calendar-add')));
       await t.pumpAndSettle();
       expect(find.byType(BottomSheet), findsOneWidget, reason: level);
       await t.tapAt(const Offset(5, 5));
       await t.pumpAndSettle();
-      final next = ['year', 'month', 'week', 'day'];
-      final i = next.indexOf(level);
-      if (i < 3) {
-        await t.tap(find.byKey(ValueKey('level-${next[i + 1]}')));
-        await t.pumpAndSettle();
-      }
     }
   });
 
-  testWidgets('reopens on the remembered level and date', (t) async {
+  testWidgets('reopens on the remembered view and date', (t) async {
     SharedPreferences.setMockInitialValues({
-      CalendarPrefs.levelKey: 'week',
+      CalendarPrefs.levelKey: 'day', // the old day view is now the week
       CalendarPrefs.dateKey: '2026-12-02',
     });
     await pumpCalendar(t);
-    expect(crumb(t, 'month'), 'December');
-    expect(crumb(t, 'week'), 'Week 49');
+    expect(title(t), 'December 2026');
+    expect(
+      find.byKey(const ValueKey('day-section-2026-12-02')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('swiping sideways changes the period', (t) async {
     await pumpCalendar(t);
+    await t.fling(
+      find.byKey(const ValueKey('week-strip')),
+      const Offset(-300, 0),
+      1000,
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('strip-day-2026-11-20')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('calendar-today')));
+    await t.pumpAndSettle();
+
+    await switchTo(t, 'month');
     final area = find.byKey(const ValueKey('day-cell-2026-11-18'));
     await t.fling(area, const Offset(-300, 0), 1000);
     await t.pumpAndSettle();
-    expect(crumb(t, 'month'), 'December');
+    expect(title(t), 'December 2026');
     await t.fling(
       find.byKey(const ValueKey('day-cell-2026-12-16')),
       const Offset(300, 0),
@@ -219,7 +234,7 @@ void main() {
       1000,
     );
     await t.pumpAndSettle();
-    expect(crumb(t, 'month'), 'October');
+    expect(title(t), 'October 2026');
   });
 
   testWidgets('drag a planned session to another day: rule warning and undo', (
@@ -239,8 +254,8 @@ void main() {
       ],
     );
 
-    final source = find.byKey(const ValueKey('week-planned-101'));
-    final target = find.byKey(const ValueKey('week-day-2026-11-14'));
+    final source = find.byKey(const ValueKey('session-101'));
+    final target = find.byKey(const ValueKey('day-header-2026-11-14'));
     await t.ensureVisible(target);
     await t.pumpAndSettle();
     final gesture = await t.startGesture(t.getCenter(source));
@@ -266,7 +281,7 @@ void main() {
     });
     final mover = FakeMover();
     await pumpCalendar(t, mover: mover, events: [workout('90', '2026-11-11')]);
-    await t.longPress(find.byKey(const ValueKey('week-planned-90')));
+    await t.longPress(find.byKey(const ValueKey('session-90')));
     await t.pumpAndSettle();
     expect(find.textContaining('past'), findsWidgets);
     expect(mover.moves, isEmpty);
@@ -274,7 +289,7 @@ void main() {
 
   testWidgets('swipe a planned session left: deleted with undo', (t) async {
     SharedPreferences.setMockInitialValues({
-      CalendarPrefs.levelKey: 'day',
+      CalendarPrefs.levelKey: 'week',
       CalendarPrefs.dateKey: '2026-11-14',
     });
     await pumpCalendar(
@@ -289,7 +304,10 @@ void main() {
     expect(PendingDeletes.instance.isHidden('plan:5'), isTrue);
     expect(row, findsNothing);
     // Not a period swipe: still on the same day.
-    expect(crumb(t, 'day'), 'Sat, Nov 14');
+    expect(
+      find.byKey(const ValueKey('day-section-2026-11-14')),
+      findsOneWidget,
+    );
 
     await t.tap(find.text('Undo'));
     await t.pumpAndSettle();
@@ -299,11 +317,13 @@ void main() {
 
   testWidgets('"Move to…" moves without a gesture', (t) async {
     SharedPreferences.setMockInitialValues({
-      CalendarPrefs.levelKey: 'day',
+      CalendarPrefs.levelKey: 'week',
       CalendarPrefs.dateKey: '2026-11-14',
     });
     final mover = FakeMover();
     await pumpCalendar(t, mover: mover, events: [workout('201', '2026-11-14')]);
+    await t.tap(find.byKey(const ValueKey('card-menu-201')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('move-201')));
     await t.pumpAndSettle();
     await t.tap(find.text('20'));
@@ -457,54 +477,15 @@ void main() {
     );
   });
 
-  for (final lang in ['en', 'de']) {
-    testWidgets('level labels stay on one line on a phone ($lang)', (t) async {
-      // A typical phone: 360 x 780 dp, minus ~80 dp top bar and 68 dp nav bar.
-      t.view.physicalSize = const Size(720, 1560);
-      t.view.devicePixelRatio = 2;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: Locale(lang),
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                height: 780 - 80 - 68,
-                child: CalendarScreen(
-                  loader: FakeLoader(
-                    const [],
-                    activities: [
-                      activity('a', '2026-11-13'),
-                      activity('b', '2026-11-13', type: 'Ride'),
-                      activity('c', '2026-11-13', type: 'Swim'),
-                    ],
-                  ),
-                  mover: FakeMover(),
-                  today: () => today,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await t.pumpAndSettle();
-
-      // Level labels stay on one line: each segment is a single text line.
-      for (final level in ['year', 'month', 'week', 'day']) {
-        final box = t.getSize(find.byKey(ValueKey('level-$level')));
-        expect(box.height, lessThan(20), reason: level);
-      }
-    });
-  }
-
-  testWidgets('month and week show no day card', (t) async {
-    await pumpCalendar(t);
-    expect(find.byKey(const ValueKey('day-detail-card')), findsNothing);
-    await t.tap(find.byKey(const ValueKey('level-week')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('day-detail-card')), findsNothing);
+  testWidgets('the strip has one dot per session', (t) async {
+    await pumpCalendar(
+      t,
+      events: [workout('1', '2026-11-13')],
+      activities: [activity('a', '2026-11-11', type: 'Swim')],
+    );
+    for (final day in ['11', '13']) {
+      expect(find.byKey(ValueKey('strip-dot-2026-11-$day-0')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('strip-dot-2026-11-12-0')), findsNothing);
   });
 }

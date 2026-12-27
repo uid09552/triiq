@@ -620,10 +620,10 @@ void main() {
     const excluded = [
       'lib/screens/calendar/calendar_screen.dart',
       'lib/screens/calendar/monthly_calendar_view.dart',
-      'lib/screens/calendar/weekly_calendar_view.dart',
-      'lib/screens/calendar/day_calendar_view.dart',
+      'lib/screens/calendar/week_view.dart',
+      'lib/screens/calendar/day_section.dart',
       'lib/screens/calendar/calendar_drag.dart',
-      'lib/screens/calendar/calendar_day_detail.dart',
+      'lib/screens/calendar/session_card.dart',
       'lib/screens/calendar/day_cell_parts.dart',
       'lib/screens/today/this_week_card.dart',
       'lib/screens/today/weekly_targets_row.dart',
@@ -647,19 +647,17 @@ void main() {
       }
     });
 
-    test('the calendar peeks only on the year and month crumbs', () {
+    test('the calendar peeks only on the header title', () {
       final source = File('lib/screens/calendar/calendar_screen.dart')
           .readAsStringSync();
       expect(RegExp('PeriodStatsCrumb\\(').allMatches(source).length, 1);
-      expect(source, contains('level == CalendarLevel.year'));
-      expect(source, contains('level == CalendarLevel.month'));
       // Day cells, week numbers and session cards keep their long-press
       // menus: none of their files peek (see `excluded` above).
       for (final path in [
         'lib/screens/calendar/monthly_calendar_view.dart',
-        'lib/screens/calendar/weekly_calendar_view.dart',
+        'lib/screens/calendar/week_view.dart',
         'lib/screens/calendar/day_cell_parts.dart',
-        'lib/screens/calendar/calendar_day_detail.dart',
+        'lib/screens/calendar/session_card.dart',
       ]) {
         expect(
           File(path).readAsStringSync(),

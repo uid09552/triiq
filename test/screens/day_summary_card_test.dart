@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:triiq/data/models/local_wellness.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/screens/calendar/day_summary_card.dart';
+
 import 'calendar_drilldown_test.dart' as d;
 
 void main() {
@@ -84,9 +85,7 @@ void main() {
     expect(find.byKey(const ValueKey('day-summary-details')), findsNothing);
   });
 
-  testWidgets('day view: the card sits right under the header, week shown', (
-    t,
-  ) async {
+  testWidgets('a day header opens that day\'s statistics under it', (t) async {
     await d.pumpCalendar(
       t,
       events: [
@@ -95,13 +94,11 @@ void main() {
       ],
       activities: [d.activity('a1', '2026-11-13', load: 65)],
     );
-    await t.tap(find.byKey(const ValueKey('level-day')));
-    await t.pumpAndSettle();
     final summary = find.byKey(const ValueKey('day-summary'));
+    expect(summary, findsNothing);
+    await t.tap(find.byKey(const ValueKey('day-header-2026-11-13')));
+    await t.pumpAndSettle();
     expect(summary, findsOneWidget);
-    // Not floating mid-screen: within 60 dp of the header's summary line.
-    final header = t.getRect(find.byKey(const ValueKey('calendar-summary')));
-    expect(t.getRect(summary).top - header.bottom, lessThan(60));
     expect(find.text('Week so far: 65 of 110 TSS · 1.0 h'), findsOneWidget);
   });
 }

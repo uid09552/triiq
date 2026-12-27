@@ -5109,16 +5109,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarYear => 'Year';
 
   @override
-  String get calendarDay => 'Day';
-
-  @override
   String calBreadcrumbWeek(int week) {
     return 'Week $week';
-  }
-
-  @override
-  String calGoTo(String label) {
-    return 'Go to $label';
   }
 
   @override
@@ -7009,12 +7001,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calAgendaTooltip => 'Agenda / grid';
-
-  @override
-  String get agendaEmpty => 'No sessions this month.';
-
-  @override
   String get energyTitle => 'Energy';
 
   @override
@@ -7294,21 +7280,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelDPrime => 'D′ · distance reserve above CS';
-
-  @override
-  String agendaPlannedItem(String name) {
-    return 'planned $name';
-  }
-
-  @override
-  String agendaDoneItem(String name) {
-    return 'done $name';
-  }
-
-  @override
-  String agendaWeekTotals(int week, String planned, String done) {
-    return 'Week $week · planned $planned h · done $done h';
-  }
 
   @override
   String get actPickOne => 'Pick an activity on the left.';

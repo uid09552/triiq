@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:triiq/data/models/local_event.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/plan/risk_forecast.dart';
-import 'package:triiq/screens/calendar/agenda_view.dart';
+import 'package:triiq/screens/calendar/calendar_data.dart';
+import 'package:triiq/screens/calendar/day_section.dart';
 
 LocalEvent ev(
   String date, {
@@ -69,28 +70,30 @@ void main() {
     expect(risk['2026-11-03']!.level, DayRisk.high);
   });
 
-  testWidgets('the agenda explains a flagged day', (t) async {
+  testWidgets('the day list explains a flagged day', (t) async {
     await t.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: Scaffold(
-          body: AgendaView(
-            month: DateTime(2026, 11),
-            eventsByDate: {
-              '2026-11-05': [ev('2026-11-05', load: 90)],
-            },
-            activitiesByDate: const {},
-            onSelect: (_) {},
-            riskByDate: const {
-              '2026-11-05': DayRiskInfo(
-                level: DayRisk.high,
-                form: -32,
-                hardStreak: 3,
-                highRiskForm: true,
-              ),
-            },
+          body: DaySection(
+            date: DateTime(2026, 11, 5),
+            today: today,
+            onDayActions: (_) {},
+            data: CalendarData(
+              eventsByDate: {
+                '2026-11-05': [ev('2026-11-05', load: 90)],
+              },
+              riskByDate: const {
+                '2026-11-05': DayRiskInfo(
+                  level: DayRisk.high,
+                  form: -32,
+                  hardStreak: 3,
+                  highRiskForm: true,
+                ),
+              },
+            ),
           ),
         ),
       ),
