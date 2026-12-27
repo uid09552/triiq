@@ -139,6 +139,7 @@ void main() {
     WidgetTester tester, {
     List<AIChatMessage> agentTurns = const [],
     bool connected = false,
+    KnowledgeRepository? knowledge,
   }) async {
     final model = _ScriptedChatModel(agentTurns);
     tester.view.physicalSize = const Size(800, 2600);
@@ -150,6 +151,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: TrainNowScreen(
+          knowledge: knowledge,
           today: () => _today,
           plannedItems: PlannedItemsRepository(
             events: EventsRepository(database: database),
@@ -558,6 +560,53 @@ void main() {
     );
     expect(prompt, contains('"Coach swim", 45 min, about unknown TSS'));
     expect(TrainingKnowledge.defaults.goals, isNotEmpty);
+  });
+
+  testWidgets('a technique set is created without an AI provider', (
+    tester,
+  ) async {
+    await PrivacySettings.instance.setAiConsent(false);
+    IntervalsSession.instance.debugSetConnected(true);
+    addTearDown(() => IntervalsSession.instance.debugSetConnected(false));
+    await open(
+      tester,
+      knowledge: KnowledgeRepository(
+        loadAsset: () async => File('docs/okf.md').readAsStringSync(),
+      ),
+    );
+    expect(mainButton(), findsNothing);
+    await tester.tap(find.text('Swim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('technique-sets')));
+    await realWait(tester);
+    await tester.tap(find.byKey(const ValueKey('technique-set-adv_catch')));
+    await realWait(tester);
+    expect(find.byKey(const ValueKey('technique-steps')), findsOneWidget);
+    expect(find.byKey(const ValueKey('swim-technique-card')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('technique-use')));
+    await tester.tap(find.byKey(const ValueKey('technique-use')));
+    await realWait(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create'));
+    await realWait(tester);
+
+    final draft = workouts.created.single;
+    expect(draft.sport, 'Swim');
+    expect(draft.description, contains('mtr'));
+    expect(draft.load, 40);
+  });
+
+  test('the swim prompt names the drills only with a level', () {
+    String prompt({String? level}) => TrainNowScreen.buildPrompt(
+      intensityWord: 'a steady endurance',
+      sport: 'Swim',
+      minutes: 60,
+      swimLevel: level,
+      swimDrills: const ['Front scull', 'Swim golf'],
+    );
+    expect(prompt(), contains('Vary the session'));
+    expect(prompt(level: 'advanced'), contains('Front scull, Swim golf'));
+    expect(prompt(level: 'advanced'), isNot(contains('Vary the session')));
   });
 }
 

@@ -5,6 +5,8 @@ import '../../data/planned_items.dart';
 import '../../l10n/app_localizations.dart';
 import '../../plan/brick_plan.dart';
 import '../../plan/plan_models.dart';
+import '../../plan/swim_technique.dart';
+import '../../widgets/swim_technique_card.dart';
 import '../../util/dates.dart';
 import '../../util/calendar_export.dart';
 import '../activities/activity_icons.dart';
@@ -41,6 +43,7 @@ Future<void> showPlanSessionSheet(
   required bool sent,
   VoidCallback? onChange,
   String? tip,
+  String? templateId,
 }) {
   final l10n = AppLocalizations.of(context)!;
   return showModalBottomSheet<void>(
@@ -104,19 +107,25 @@ Future<void> showPlanSessionSheet(
               const SizedBox(height: 12),
               Flexible(
                 child: SingleChildScrollView(
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: SelectableText(
-                      description,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontFamily: DesignFonts.code,
+                  child: Column(
+                    children: [
+                      if (templateId != null && swimSetIdOf(templateId) != null)
+                        SwimTechniqueCard(setId: swimSetIdOf(templateId)!),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: SelectableText(
+                          description,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontFamily: DesignFonts.code,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -159,6 +168,7 @@ Future<void> showPlanSessionSheetFor(BuildContext context, PlanSession s) =>
       name: s.name,
       sport: s.sport,
       tip: _brickTip(AppLocalizations.of(context)!, s.templateId),
+      templateId: s.templateId,
       date: s.date,
       minutes: s.minutes,
       load: s.load,
@@ -175,6 +185,7 @@ Future<void> showPlanSessionSheetForEvent(BuildContext context, LocalEvent e) =>
       name: e.name ?? '',
       sport: e.type ?? '',
       tip: _brickTip(AppLocalizations.of(context)!, e.planSessionTemplateId),
+      templateId: e.planSessionTemplateId,
       date: DateTime.tryParse(e.date) ?? clockNow(),
       minutes: (e.plannedTime ?? 0) ~/ 60,
       load: e.plannedLoad ?? 0,

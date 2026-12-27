@@ -21,6 +21,9 @@ import '../../l10n/app_localizations.dart';
 import '../../plan/bodyweight_strength.dart';
 import '../../plan/plan_actions.dart';
 import '../../plan/plan_changes.dart';
+import '../../plan/knowledge.dart';
+import '../../plan/plan_models.dart';
+import '../../plan/swim_technique.dart';
 import '../../util/calendar_export.dart';
 import '../../util/dates.dart';
 import '../../widgets/markdown_reply.dart';
@@ -28,6 +31,7 @@ import '../../widgets/workout_steps.dart';
 import '../settings/settings_screen.dart';
 import '../plan/plan_labels.dart';
 import 'planned_session_card.dart';
+import 'technique_sets_screen.dart';
 import 'strength_target_chips.dart';
 import '../../agent/ai_label.dart';
 import '../../util/clock.dart';
@@ -79,7 +83,13 @@ class TrainNowScreen extends StatefulWidget {
     this.initialEventId,
     this.initialSport,
     this.initialStrengthTargets,
+    this.goalStore,
+    this.knowledge,
   });
+
+  /// Test seams for the swim technique level and sets.
+  final GoalStore? goalStore;
+  final KnowledgeRepository? knowledge;
 
   /// The sport to start on (`Run`, `Ride`, `Swim` or `WeightTraining`);
   /// a planned session's presets still win.
@@ -119,6 +129,8 @@ class TrainNowScreen extends StatefulWidget {
     String? dayLabel,
     TrainingDetail detail = TrainingDetail.detailed,
     Set<StrengthTarget> strengthTargets = const {},
+    String? swimLevel,
+    List<String> swimDrills = const [],
   }) {
     final ref = reference;
     var refText = '';
@@ -150,7 +162,11 @@ class TrainNowScreen extends StatefulWidget {
                   "tomorrow's planned TSS together stay a sensible progression: "
                   'back off when tomorrow is already hard or today is already '
                   'loaded, and mention it in the rationale.'}'
-        '${sport == 'Swim' ? ' Vary the session: about one swim session in '
+        '${sport == 'Swim' && swimLevel != null ? ' I train technique at '
+                  '$swimLevel level. When you build technique in, use these '
+                  'drills by name: ${swimDrills.join(', ')}. Follow every drill '
+                  'with normal swimming, and keep paddles under 300mtr.' : ''}'
+        '${sport == 'Swim' && swimLevel == null ? ' Vary the session: about one swim session in '
                   'three or four, build the main set around technique instead of '
                   'straight swimming — name a specific drill and/or piece of '
                   'equipment (paddles, pull buoy, fins) rather than just '
@@ -227,6 +243,65 @@ class _TrainNowScreenState extends State<TrainNowScreen> {
   /// a recovery hint.
   DateTime get _targetDay => (widget.today ?? clockNow)();
 
+  late final _knowledge = widget.knowledge ?? KnowledgeRepository();
+
+  /// The goal's swim technique level and the drills that go with it.
+  SwimLevel _swimLevel = SwimLevel.basic;
+  List<String> _swimDrills = const [];
+
+  Future<void> _loadSwimLevel() async {
+    try {
+      final goal = await (widget.goalStore ?? GoalStore()).load();
+      final level = SwimLevel.values.asNameMap()[goal?.swimLevel];
+      if (level == null || level == SwimLevel.basic) return;
+      final knowledge = await _knowledge.load();
+      if (!mounted) return;
+      _swimLevel = level;
+      _swimDrills = [
+        for (final d in knowledge.drills.values)
+          if (d.levels.contains(level)) d.step,
+      ];
+    } catch (error, stack) {
+      logCaught('train_now_screen', error, stack);
+    }
+  }
+
+  /// Read-through technique sets; the one taken goes through the same
+  /// preview, replace / add and undo as a proposal.
+  Future<void> _openTechniqueSets() async {
+    final l10n = AppLocalizations.of(context)!;
+    final language = Localizations.localeOf(context).languageCode;
+    final minutes = _durationMinutes < 30 ? 30 : _durationMinutes.round();
+    final set = await Navigator.of(context).push<SwimSet>(
+      MaterialPageRoute(
+        builder: (_) => TechniqueSetsScreen(
+          minutes: minutes,
+          level: _swimLevel == SwimLevel.basic
+              ? SwimLevel.advanced
+              : _swimLevel,
+          knowledge: _knowledge,
+        ),
+      ),
+    );
+    if (set == null || !mounted) return;
+    if (!_canCreate) {
+      _showMessage(l10n.connectToCreateWorkout);
+      return;
+    }
+    final knowledge = await _knowledge.load();
+    if (!mounted) return;
+    await _confirmAndCreate(
+      PlannedWorkoutDraft(
+        name: set.text(language).name,
+        sport: 'Swim',
+        description: renderSwimSet(set, knowledge.drills, minutes).description,
+        date: _targetDay,
+        durationSeconds: minutes * 60,
+        load: (minutes / 60 * 40).round(),
+      ),
+    );
+  }
+
   /// Facts about the target day's and the next day's TSS, handed to the agent
   /// with every proposal. Empty until loaded.
   String _loadContext = '';
@@ -244,6 +319,7 @@ class _TrainNowScreenState extends State<TrainNowScreen> {
     AutoSyncService.instance.addListener(_loadTodays);
     SyncSettings.instance.addListener(_loadTodays);
     _loadTodays();
+    _loadSwimLevel();
   }
 
   @override
@@ -295,6 +371,8 @@ class _TrainNowScreenState extends State<TrainNowScreen> {
     loadContext: _loadContext,
     dayLabel: _isTargetToday ? null : isoDate(_targetDay),
     strengthTargets: _strengthTargets,
+    swimLevel: _swimLevel == SwimLevel.basic ? null : _swimLevel.name,
+    swimDrills: _swimDrills,
   );
 
   bool get _isTargetToday => isoDate(_targetDay) == isoDate(clockNow());
@@ -308,9 +386,9 @@ class _TrainNowScreenState extends State<TrainNowScreen> {
     final now = (widget.today ?? clockNow)();
     List<LocalEvent> items;
     try {
-      items = (await _plannedItems.getByDate(
-        isoDate(now),
-      )).where((e) => e.isTraining).toList();
+      items = (await _plannedItems.getByDate(isoDate(now)))
+          .where((e) => e.isTraining)
+          .toList();
     } catch (error) {
       debugPrint('TrainNow: cannot read today\'s plan: $error');
       items = const [];
@@ -338,9 +416,9 @@ class _TrainNowScreenState extends State<TrainNowScreen> {
       final done = await (widget.activities ?? ActivitiesRepository())
           .getByDate(isoDate(day));
       final doneTss = done.fold<int>(0, (s, a) => s + (a.trainingLoad ?? 0));
-      final tomorrow = (await _plannedItems.getByDate(
-        isoDate(next),
-      )).where((e) => e.isTraining).toList();
+      final tomorrow = (await _plannedItems.getByDate(isoDate(next)))
+          .where((e) => e.isTraining)
+          .toList();
       final tomorrowTss = tomorrow.fold<int>(
         0,
         (s, e) => s + (e.plannedLoad ?? 0),
@@ -627,6 +705,15 @@ class _TrainNowScreenState extends State<TrainNowScreen> {
                 hintText: l10n.customInstructionsHint,
                 border: const OutlineInputBorder(),
               ),
+            ),
+          ],
+          if (_sport == 'Swim') ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const ValueKey('technique-sets'),
+              onPressed: _isBusy || _publishing ? null : _openTechniqueSets,
+              icon: const Icon(Icons.pool_outlined),
+              label: Text(l10n.techniqueSets),
             ),
           ],
           const SizedBox(height: 20),

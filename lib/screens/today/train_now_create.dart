@@ -54,7 +54,13 @@ extension _TrainNowCreate on _TrainNowScreenState {
       _showMessage(l10n.couldNotStructureWorkout);
       return;
     }
+    await _confirmAndCreate(proposed);
+  }
 
+  /// Shows [proposed] and, once confirmed, writes it: added, or in place of
+  /// the planned session.
+  Future<void> _confirmAndCreate(PlannedWorkoutDraft proposed) async {
+    final l10n = AppLocalizations.of(context)!;
     final reference = _reference;
     final mode = await showModalBottomSheet<_CreateMode>(
       context: context,
@@ -194,9 +200,9 @@ extension _TrainNowCreate on _TrainNowScreenState {
     return buffer.text;
   }
 
-  void _showMessage(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _addToCalendar() async {
     final l10n = AppLocalizations.of(context)!;

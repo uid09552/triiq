@@ -220,4 +220,14 @@ void main() {
       expect(find.byKey(const ValueKey('brick-needs-two')), findsOneWidget);
     });
   });
+
+  testWidgets('a swim technique level is opt-in and saved', (tester) async {
+    final popped = await open(tester, tri);
+    expect(find.byKey(const ValueKey('swim-level')), findsOneWidget);
+    await tester.tap(find.text('Specialist'));
+    await tester.pump();
+    expect(find.textContaining('healthy shoulders'), findsOneWidget);
+    await save(tester);
+    expect(popped()!.swimLevel, 'specialist');
+  });
 }

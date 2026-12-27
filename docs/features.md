@@ -35,12 +35,14 @@ ramp and hold weeks, sport mix, long-session days and training days; taper and
 race week when the plan ends at your event. A deterministic engine decides
 every number; the LLM (when set up) writes the session texts. Triathlon plans
 add **brick runs** off the long ride, sized by race distance and build stage.
+Swimmers can switch on **Advanced** or **Specialist** freestyle technique sets.
 
 ## Train now
 
 Proposes a session for today (or the day you long-pressed) from your recent
 load — an alternative to the planned one, or a fresh one — and creates it in
-Intervals.icu after you review it.
+Intervals.icu after you review it. For swims, **Technique sets** offers ready
+freestyle drill sets with explanations, without an AI provider.
 
 ## Activities
 

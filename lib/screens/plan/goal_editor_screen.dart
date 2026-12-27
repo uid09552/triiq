@@ -6,10 +6,12 @@ import '../../plan/brick_plan.dart';
 import '../../plan/knowledge.dart';
 import '../../plan/plan_models.dart';
 import '../../plan/plan_service.dart';
+import '../../plan/swim_technique.dart';
 import '../../season/race_predictor.dart';
 import '../activities/activity_icons.dart';
 import '../season/race_predictor_screen.dart' show raceSpecLabel;
 import 'plan_labels.dart';
+import '../today/technique_sets_screen.dart' show swimLevelLabel;
 import '../../util/clock.dart';
 
 /// Edits the training goal: what the block is for, which days are free and
@@ -61,6 +63,7 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
   int? _perDay;
   late int _strength;
   late int _brickEvery;
+  String? _swimLevel;
   bool _brickTouched = false;
 
   /// Null = not set, only offered for a saved triathlon goal without one.
@@ -98,6 +101,7 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     _strengthDays = {...?goal?.strengthDays};
     _brickEvery = goal?.brickEvery ?? Goal.defaultBrickEvery;
     _raceDistance = goal?.raceDistance;
+    _swimLevel = goal?.swimLevel;
     if (goal == null || (goal.sport != Goal.triathlon)) {
       _distanceAuto = true;
       _raceDistance = Goal.defaultRaceDistance(_target);
@@ -179,6 +183,7 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
       maxSessionsPerDay: _perDay,
       brickEvery: _sport == Goal.triathlon ? _brickEvery : 0,
       raceDistance: _sport == Goal.triathlon ? _raceDistance : null,
+      swimLevel: _sport == Goal.triathlon ? _swimLevel : null,
       raceTaper: widget.initial?.raceTaper ?? const {},
       strengthPerWeek: _strength,
       strengthDays: _strength == 0 ? const {} : _strengthDays,
@@ -247,6 +252,7 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
           if (_sport == Goal.triathlon) ...[
             const SizedBox(height: 20),
             _mixEditor(l10n, theme),
+            if ((_mix['Swim'] ?? 0) > 0) ..._swimLevelEditor(l10n, theme),
             const SizedBox(height: 20),
             ..._brickEditor(l10n, theme),
           ],
@@ -350,6 +356,33 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
         ],
       ),
     );
+  }
+
+  List<Widget> _swimLevelEditor(AppLocalizations l10n, ThemeData theme) {
+    final level = SwimLevel.values.asNameMap()[_swimLevel] ?? SwimLevel.basic;
+    return [
+      const SizedBox(height: 20),
+      Text(l10n.swimLevelTitle, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      SegmentedButton<SwimLevel>(
+        key: const ValueKey('swim-level'),
+        showSelectedIcon: false,
+        segments: [
+          for (final l in SwimLevel.values)
+            ButtonSegment(value: l, label: Text(swimLevelLabel(l10n, l))),
+        ],
+        selected: {level},
+        onSelectionChanged: (s) => setState(
+          () => _swimLevel = s.first == SwimLevel.basic ? null : s.first.name,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(switch (level) {
+        SwimLevel.basic => l10n.swimLevelBasicHelp,
+        SwimLevel.advanced => l10n.swimLevelAdvancedHelp,
+        SwimLevel.specialist => l10n.swimLevelSpecialistHelp,
+      }, style: theme.textTheme.bodySmall),
+    ];
   }
 
   List<Widget> _brickEditor(AppLocalizations l10n, ThemeData theme) {

@@ -11,6 +11,7 @@ void main() {
       'propose_load_curve',
       'propose_session_change',
       'generate_training_plan',
+      'get_swim_technique',
     ]) {
       expect(trainingAgentSystemPrompt, contains('`$tool`'), reason: tool);
     }

@@ -9,6 +9,7 @@ import '../agent/llm_settings.dart';
 import 'brick_plan.dart';
 import 'plan_models.dart';
 import 'strength.dart';
+import 'swim_technique.dart';
 import '../agent/ai_label.dart';
 
 /// Rewrites a generated plan's sessions' `name`, `shortDescription` and
@@ -77,7 +78,8 @@ class SessionContentGenerator {
 
   /// Sessions whose text the engine wrote for a purpose; the model neither
   /// sees nor replaces them.
-  bool _isCurated(PlanSession s) => isBrickRun(s);
+  bool _isCurated(PlanSession s) =>
+      isBrickRun(s) || swimSetIdOf(s.templateId) != null;
 
   PlanSession _applied(PlanSession session, _SessionContent? content) =>
       content == null

@@ -12438,6 +12438,144 @@ abstract class AppLocalizations {
   /// **'Rehearse race day: same shoes, same fuel. Hold back for the first 5 minutes.'**
   String get planBrickTipSpecific;
 
+  /// No description provided for @swimLevelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swim technique'**
+  String get swimLevelTitle;
+
+  /// No description provided for @swimLevelBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get swimLevelBasic;
+
+  /// No description provided for @swimLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get swimLevelAdvanced;
+
+  /// No description provided for @swimLevelSpecialist.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialist'**
+  String get swimLevelSpecialist;
+
+  /// No description provided for @swimLevelBasicHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One simple drill every second week.'**
+  String get swimLevelBasicHelp;
+
+  /// No description provided for @swimLevelAdvancedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You swim 400 m freestyle without a break. Full technique sets every second week.'**
+  String get swimLevelAdvancedHelp;
+
+  /// No description provided for @swimLevelSpecialistHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a swim background and hold about 1:35 per 100 m or faster at threshold. A technique set every build week. Needs healthy shoulders.'**
+  String get swimLevelSpecialistHelp;
+
+  /// No description provided for @techniqueSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Technique sets'**
+  String get techniqueSets;
+
+  /// No description provided for @techniqueUseSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this set'**
+  String get techniqueUseSet;
+
+  /// No description provided for @techniqueHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How'**
+  String get techniqueHow;
+
+  /// No description provided for @techniqueCue.
+  ///
+  /// In en, this message translates to:
+  /// **'Think'**
+  String get techniqueCue;
+
+  /// No description provided for @techniqueFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Common fault'**
+  String get techniqueFault;
+
+  /// No description provided for @techniqueNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get techniqueNext;
+
+  /// No description provided for @techniqueWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get techniqueWhen;
+
+  /// No description provided for @techniqueEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get techniqueEquipment;
+
+  /// No description provided for @techniqueShoulder.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads the shoulder. Stop if it hurts, and leave paddles, sculling and band out until it is pain-free. See a doctor or physio if pain stays.'**
+  String get techniqueShoulder;
+
+  /// No description provided for @equipmentSnorkel.
+  ///
+  /// In en, this message translates to:
+  /// **'snorkel'**
+  String get equipmentSnorkel;
+
+  /// No description provided for @equipmentFins.
+  ///
+  /// In en, this message translates to:
+  /// **'fins'**
+  String get equipmentFins;
+
+  /// No description provided for @equipmentPaddles.
+  ///
+  /// In en, this message translates to:
+  /// **'paddles'**
+  String get equipmentPaddles;
+
+  /// No description provided for @equipmentPullBuoy.
+  ///
+  /// In en, this message translates to:
+  /// **'pull buoy'**
+  String get equipmentPullBuoy;
+
+  /// No description provided for @equipmentAnkleBand.
+  ///
+  /// In en, this message translates to:
+  /// **'ankle band'**
+  String get equipmentAnkleBand;
+
+  /// No description provided for @equipmentTempoTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'tempo trainer'**
+  String get equipmentTempoTrainer;
+
+  /// No description provided for @chatSrcSwimTechnique.
+  ///
+  /// In en, this message translates to:
+  /// **'swim technique'**
+  String get chatSrcSwimTechnique;
+
   /// No description provided for @planBrickTip.
   ///
   /// In en, this message translates to:

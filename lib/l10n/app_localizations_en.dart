@@ -7680,6 +7680,78 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rehearse race day: same shoes, same fuel. Hold back for the first 5 minutes.';
 
   @override
+  String get swimLevelTitle => 'Swim technique';
+
+  @override
+  String get swimLevelBasic => 'Standard';
+
+  @override
+  String get swimLevelAdvanced => 'Advanced';
+
+  @override
+  String get swimLevelSpecialist => 'Specialist';
+
+  @override
+  String get swimLevelBasicHelp => 'One simple drill every second week.';
+
+  @override
+  String get swimLevelAdvancedHelp =>
+      'You swim 400 m freestyle without a break. Full technique sets every second week.';
+
+  @override
+  String get swimLevelSpecialistHelp =>
+      'You have a swim background and hold about 1:35 per 100 m or faster at threshold. A technique set every build week. Needs healthy shoulders.';
+
+  @override
+  String get techniqueSets => 'Technique sets';
+
+  @override
+  String get techniqueUseSet => 'Use this set';
+
+  @override
+  String get techniqueHow => 'How';
+
+  @override
+  String get techniqueCue => 'Think';
+
+  @override
+  String get techniqueFault => 'Common fault';
+
+  @override
+  String get techniqueNext => 'Next step';
+
+  @override
+  String get techniqueWhen => 'When';
+
+  @override
+  String get techniqueEquipment => 'Equipment';
+
+  @override
+  String get techniqueShoulder =>
+      'Loads the shoulder. Stop if it hurts, and leave paddles, sculling and band out until it is pain-free. See a doctor or physio if pain stays.';
+
+  @override
+  String get equipmentSnorkel => 'snorkel';
+
+  @override
+  String get equipmentFins => 'fins';
+
+  @override
+  String get equipmentPaddles => 'paddles';
+
+  @override
+  String get equipmentPullBuoy => 'pull buoy';
+
+  @override
+  String get equipmentAnkleBand => 'ankle band';
+
+  @override
+  String get equipmentTempoTrainer => 'tempo trainer';
+
+  @override
+  String get chatSrcSwimTechnique => 'swim technique';
+
+  @override
   String get planBrickTip => 'Brick: start within 5 minutes of the ride.';
 
   @override

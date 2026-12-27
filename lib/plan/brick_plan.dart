@@ -274,10 +274,16 @@ PlanSession scaleSession(PlanSession s, double factor) {
     minutes: scale(s.minutes),
     load: scale(s.load),
     lowMinutes: s.lowMinutes * factor,
-    description: s.description.replaceAllMapped(
-      RegExp(r'(\d+)m (\d+%)'),
-      (m) => '${scale(int.parse(m[1]!))}m ${m[2]}',
-    ),
+    // A set written in distances is shortened by its repeats.
+    description: s.description.contains('mtr')
+        ? s.description.replaceAllMapped(
+            RegExp(r'^(\d+)x$', multiLine: true),
+            (m) => '${scale(int.parse(m[1]!))}x',
+          )
+        : s.description.replaceAllMapped(
+            RegExp(r'(\d+)m (\d+%)'),
+            (m) => '${scale(int.parse(m[1]!))}m ${m[2]}',
+          ),
     techniqueFocus: s.techniqueFocus,
   );
 }

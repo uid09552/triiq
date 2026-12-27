@@ -251,4 +251,30 @@ void main() {
     expect(result.sessions.last.name, 'Brick run: first steps');
     expect(result.sessions.last.description, run.description);
   });
+
+  test('a technique set is left as written', () async {
+    final set = PlanSession(
+      weekIndex: 0,
+      date: DateTime(2026, 11, 2),
+      slot: SessionSlot.z2,
+      templateId: 'swimset.adv_catch',
+      name: 'Catch and forearm',
+      sport: 'Swim',
+      minutes: 45,
+      load: 30,
+      lowMinutes: 45,
+      description: '- 200mtr 75% Pace warm up easy',
+      techniqueFocus: true,
+    );
+    var called = false;
+    final g = generator(configured, (settings, messages) async {
+      called = true;
+      return reply('[]');
+    });
+
+    final result = await g.enrich(plan([set]));
+
+    expect(called, isFalse);
+    expect(result.sessions.single.description, set.description);
+  });
 }

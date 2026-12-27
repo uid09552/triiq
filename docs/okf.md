@@ -105,7 +105,8 @@ athlete can:
 | Frequent segments (Insights → Segments, and on a run/ride's page) | ✅ Implemented — the stretches the latest 50 outdoor runs and rides (together) cover more than once in the same direction, found **on the device** from their GPS tracks (`lib/evaluation/segments.dart` in an isolate, `segment_service.dart`). Running segments are 400–1,000 m, riding segments 1–5 km, an activity is in at most 2 and its fastest pass counts (elapsed time, stops included). List with maps per sport; a segment shows speed over time and every effort with its gap to the best; the activity page shows its time and rank |
 | Brick / transition tracking | ✅ Implemented — a bike→run or swim→bike pair on one day gets a card on Activity detail: transition time, how fast the legs settled, early speed/HR cost |
 | Chat screen | ✅ Talks to the agent — streams replies, renders them as formatted markdown (incl. tables), shows which tool is running, starter questions on the empty state, **New chat** to start over; reads the training plan and proposes graph, plan and session changes as cards you **Apply** or **Dismiss** |
-| "Train now" | ✅ Implemented — shows today's planned sessions; **Find alternative** (today's session as reference, replace it or add alongside) or **Propose training** when nothing is planned; the agent uses the last 7 days of TSS/CTL/ATL plus the day's done/other-planned TSS and the next day's planned TSS. **Change training** (Calendar plan-session sheet, planned-workout detail) opens it on that session's day with the session preselected |
+| "Train now" | ✅ Implemented — shows today's planned sessions; **Find alternative** (today's session as reference, replace it or add alongside) or **Propose training** when nothing is planned; the agent uses the last 7 days of TSS/CTL/ATL plus the day's done/other-planned TSS and the next day's planned TSS. **Change training** (Calendar plan-session sheet, planned-workout detail) opens it on that session's day with the session preselected. For swims, **Technique sets** (no AI needed) lists the sets of §5.4 |
+| Swim technique levels | ✅ Implemented — triathlon goals with swimming choose *Standard*, *Advanced* or *Specialist*; the higher levels put the curated freestyle sets of §5.4 into the plan |
 | Create a planned workout on Intervals.icu | ✅ Implemented — "Create in Intervals.icu" turns the proposal into a structured workout on today's calendar, after a preview |
 | Accessibility | ✅ Implemented — screen readers get a summary of every chart: line charts per series ("CTL: latest 64, +3 over the range") and the selected point, bar and stacked charts (count, latest, highest), the session stream chart (which streams), the load heatmap (training days, total TSS, longest streak, the layout, and the busiest weekday in the week table), the chart overview strip (the range shown) and tappable legend entries (toggle buttons: "CTL: shown. Tap to hide."), the readiness gauge ("Readiness 72 of 100"), the weekly target rings ("Swim: 1.2 / 2.0 h, 60 %"), Today's hero card as one summary (status, readiness, today's session, tomorrow) and each week-ribbon day ("Wed, Nov 4: done. Open in the calendar."). Every Today gesture has a button or menu path (swipe → screen-reader actions and the ⋯ menu; attention cards → ×). Nothing relies on colour alone: deltas carry +/−, readiness signal pills a rating icon (check, warning, error) and a spoken rating, risk tiles a text label, Compare's B line is dashed (`ChartSeries.dashed`, in the legend too). Today, Insights and the activity page are tested at 1.3× and 2× text (`test/accessibility_test.dart`, Today at 360 dp and 2× in `test/today_states_test.dart`; the activity stat grid grows with the text), and the small icon buttons keep a 48 dp touch target |
 | Error and empty states | ✅ Implemented — one `StatusMessage` (`lib/widgets/status_message.dart`): icon, short title, plain reason, one action. `describeError` maps failures to text you can act on — offline (no response, socket, timeout) → "You're offline" + Retry; HTTP 401/403 → "Intervals.icu refused the request" + Open Profile; not connected → Open Profile; 429 / 5xx → wait and retry; SQLite → local data; else "Something went wrong". The exception text only behind an expandable **Details**. Empty states (`StatusMessage.needsSync`) say what is missing and offer Open Sync. Used on Insights, Performance curves, Durability, Best efforts, Compare periods, Wellness trends, the load heatmap, Weekly review, Activities and the activity page's chart |
@@ -2065,6 +2066,16 @@ prescription, not a canned template. The proposal streams in as markdown,
 same rendering as Chat (below); **Ask again** re-runs it. Needs an LLM provider
 configured, same as Chat.
 
+**Technique sets (swim).** With Swim picked, **Technique sets** opens the
+five *Advanced* and five *Specialist* sets of §5.4 (starting at the goal's
+level, else *Advanced*), sized to the chosen duration (at least 30 min). Each
+explains its purpose and drills in the app's language and shows the steps;
+**Use this set** goes through the same preview, replace / add alongside and
+undo as a proposal (load estimated at 40 TSS per hour). No AI provider is
+involved, so the text carries no AI label. Creating still needs an
+Intervals.icu connection (or an unsent plan session to replace). When the
+goal has a level, the trainer is also told to use those drills by name.
+
 **Formatting.** Markdown from the trainer (Chat, Train now, the weekly
 review) is drawn by `MarkdownReply` with the app's own look: `##` headings
 carry an accent bar, `###` headings are small letter-spaced labels, bullets
@@ -2753,7 +2764,12 @@ LLM. In a swim-including plan, the swim Z2 session on every other build/
 build_plus/peak week is a **technique session** (named drills — catch-up
 drill, fingertip drag, bilateral breathing, high-elbow catch — instead of
 plain effort percentages); which weeks get one is always the engine's
-choice, never the model's.
+choice, never the model's. A goal with a swim technique level gets a whole
+curated set instead (§5.4; *Specialist*: every build, build_plus and peak
+week), in sessions of 30 minutes and more. Its text is fixed: the model
+neither receives nor rewrites it, a race taper shortens it by cutting
+repeats, and its planned load is the technique template's. The session sheet
+explains the drills above the steps.
 
 ### Activities
 
@@ -3047,7 +3063,7 @@ test of 21 models (F1 0.93 / 0.97). Llama 3.3 70B scored 0.61.
 The rules and session templates the plan engine (`lib/plan/`) and the chat
 agent (`get_session_template`) read. This file is bundled as an app asset; the
 parser (`KnowledgeRepository`) reads **only** fenced blocks whose info string
-is `okf-rules`, `okf-goal` or `okf-template`. Everything else here is prose
+is `okf-rules`, `okf-goal`, `okf-template`, `okf-drill` or `okf-swimset`. Everything else here is prose
 for humans. Each block is one JSON object (valid YAML as well). A block that
 fails to parse is skipped and reported; the engine falls back to built-in
 defaults rather than generate from half a rule set.
@@ -3603,3 +3619,244 @@ before gets the short `openers` session when it is a training day.
 }
 ```
 
+### 5.4 Swim technique
+
+Freestyle drills (`okf-drill`) and technique sets (`okf-swimset`) for
+*Advanced* and *Specialist* swimmers, opted into per goal (**Swim technique**)
+and browsable in Train now. A set's blocks are repeated `reps` times (between
+`min` and `max`, chosen to fit the session length at a threshold pace of 1:45
+per 100 m for advanced, 1:30 for specialist), the first block is the warm-up,
+the last the cool-down, and left-over time becomes easy 200s before it.
+
+What the drills rest on (search summaries and abstracts only, no paper read in
+full):
+
+- Faster swimmers shorten the gap between arm pulls, so full catch-up is not
+  taught as a goal (Chollet; Seifert).
+- One-arm and catch-up drills change roll and hand depth compared with full
+  stroke and are slower, so a drill is always followed by normal swimming
+  (López; Arellano).
+- Breathing to one side adds asymmetry; a snorkel or alternating sides evens
+  it out.
+- Paddles lengthen the stroke at a given rate; four weeks of them did not
+  improve 50 m time.
+- Under fatigue stroke length falls and rate rises.
+- Swim volume and sudden jumps in it are linked to shoulder pain. Swimmers
+  report paddles aggravating pain; no causal study was found.
+- Early vertical forearm and sculling "feel" are coaching consensus only.
+
+Set design, doses, pace constants and level thresholds are judgement calls.
+Shoulder limits per session (tested): paddles up to 300 m, sculling up to
+200 m, ankle band up to 300 m, never paddles and band together, and no two
+high-load sets next to each other in the rotation.
+
+```okf-drill
+{"id":"front_scull","levels":["advanced","specialist"],"equipment":["pull buoy"],"shoulderLoad":"medium","step":"Front scull","en":{"name":"Front scull","purpose":"Find steady pressure on the hand and forearm before the pull starts.","how":"Lie face down, arms forward and a little wider than the shoulders, elbows high. Sweep the hands out and in with small turns of the forearm. Move forward slowly.","cue":"Press the water back, not down.","fault":"Elbows drop and the hands push down. Make the sweep smaller and look at your forearms.","progression":"Swap the pull buoy for a light kick, then scull half a length and swim the rest without a stop.","when":"Early in the session while you are fresh."},"de":{"name":"Wriggen vorn","purpose":"Gleichmäßigen Druck auf Hand und Unterarm finden, bevor der Zug beginnt.","how":"Bauchlage, Arme vorn und etwas breiter als die Schultern, Ellbogen hoch. Die Hände mit kleinen Drehungen des Unterarms nach außen und innen führen. Langsam vorwärtskommen.","cue":"Wasser nach hinten drücken, nicht nach unten.","fault":"Die Ellbogen sinken und die Hände drücken nach unten. Bewegung kleiner machen und auf die Unterarme schauen.","progression":"Pull Buoy durch leichten Beinschlag ersetzen, dann eine halbe Bahn wriggen und ohne Pause weiterschwimmen.","when":"Früh in der Einheit, solange du frisch bist."}}
+```
+
+```okf-drill
+{"id":"fist_open","levels":["advanced","specialist"],"equipment":[],"shoulderLoad":"low","step":"Fist drill","en":{"name":"Fist, then open hand","purpose":"Use the forearm as part of the paddle.","how":"Swim with loose fists. Keep the elbow near the surface as the forearm tips down. Then open the hands and keep the same pressure on the forearm.","cue":"Pull with the forearm, the hand comes along.","fault":"The arm slips through fast. Slow the front of the stroke until you feel resistance.","progression":"Open one finger more every length.","when":"Directly before normal swimming, so the contrast stays."},"de":{"name":"Faust, dann offene Hand","purpose":"Den Unterarm als Teil der Zugfläche nutzen.","how":"Mit lockeren Fäusten schwimmen. Der Ellbogen bleibt nah an der Oberfläche, während der Unterarm nach unten kippt. Dann die Hände öffnen und den Druck am Unterarm behalten.","cue":"Mit dem Unterarm ziehen, die Hand kommt mit.","fault":"Der Arm rutscht schnell durch. Vorn langsamer werden, bis du Widerstand spürst.","progression":"Mit jeder Bahn einen Finger mehr öffnen.","when":"Direkt vor normalem Schwimmen, damit der Unterschied spürbar bleibt."}}
+```
+
+```okf-drill
+{"id":"long_dog","levels":["specialist"],"equipment":["snorkel"],"shoulderLoad":"medium","step":"Long dog paddle","en":{"name":"Long dog paddle","purpose":"Practise the catch and pull without the arm recovery.","how":"Reach one arm forward under water, set the forearm, press back to the hip, then slide the hand forward under water. The other arm waits in front. Roll with every stroke.","cue":"Reach, set, press.","fault":"The body stays flat and the pull gets short. Start each press from the hip.","progression":"Drop the snorkel and breathe every third stroke.","when":"After sculling, before faster swimming."},"de":{"name":"Langer Hundekraul","purpose":"Wasserfassen und Zug ohne Armrückführung über Wasser üben.","how":"Einen Arm unter Wasser nach vorn strecken, Unterarm stellen, bis zur Hüfte nach hinten drücken und die Hand unter Wasser wieder nach vorn schieben. Der andere Arm wartet vorn. Bei jedem Zug mitrollen.","cue":"Strecken, stellen, drücken.","fault":"Der Körper bleibt flach und der Zug wird kurz. Jeden Druck aus der Hüfte starten.","progression":"Ohne Schnorchel schwimmen und jeden dritten Zug atmen.","when":"Nach dem Wriggen, vor schnellerem Schwimmen."}}
+```
+
+```okf-drill
+{"id":"six_three_six","levels":["advanced","specialist"],"equipment":["fins"],"shoulderLoad":"low","step":"Side kick switch","en":{"name":"Six kicks, three strokes","purpose":"Link the body roll to the arm stroke and stay long on both sides.","how":"Kick six times on your side with the lower arm forward and the upper arm on the hip. Take three strokes and stop on the other side.","cue":"Hip and shoulder turn together.","fault":"The head lifts to breathe. Turn it with the body and keep one goggle in the water.","progression":"Take the fins off, then go down to four kicks.","when":"After the warm-up."},"de":{"name":"Sechs Kicks, drei Züge","purpose":"Körperrollen und Armzug verbinden und auf beiden Seiten lang bleiben.","how":"Sechs Beinschläge in Seitlage, unterer Arm vorn, oberer Arm an der Hüfte. Dann drei Züge und auf der anderen Seite ankommen.","cue":"Hüfte und Schulter drehen zusammen.","fault":"Der Kopf hebt sich beim Atmen. Mit dem Körper drehen, ein Brillenglas bleibt im Wasser.","progression":"Flossen weglassen, danach auf vier Kicks verkürzen.","when":"Nach dem Einschwimmen."}}
+```
+
+```okf-drill
+{"id":"single_arm","levels":["advanced","specialist"],"equipment":["fins"],"shoulderLoad":"low","step":"Single arm","en":{"name":"Single arm, other arm at the side","purpose":"Show differences between left and right, and link the pull to the hip.","how":"Swim with one arm, the other stays at the hip. Breathe away from the working arm. Change arms every length.","cue":"The hip starts the pull.","fault":"The body rocks without moving forward. Kick a little more and slow the entry.","progression":"Without fins, then the same number of strokes on both sides.","when":"When one side feels weaker."},"de":{"name":"Einarmig, anderer Arm an der Seite","purpose":"Unterschiede zwischen links und rechts zeigen und Zug und Hüfte verbinden.","how":"Mit einem Arm schwimmen, der andere bleibt an der Hüfte. Zur Seite des ruhenden Arms atmen. Nach jeder Bahn wechseln.","cue":"Die Hüfte startet den Zug.","fault":"Der Körper schaukelt ohne Vortrieb. Etwas mehr Beinschlag und ruhiger eintauchen.","progression":"Ohne Flossen, danach gleich viele Züge auf beiden Seiten.","when":"Wenn sich eine Seite schwächer anfühlt."}}
+```
+
+```okf-drill
+{"id":"three_quarter","levels":["advanced","specialist"],"equipment":[],"shoulderLoad":"low","step":"Three-quarter catch-up","en":{"name":"Three-quarter catch-up","purpose":"Give the front arm time to set without a dead spot.","how":"Start the pull when the other hand passes your head on its way forward. The hands do not touch in front.","cue":"One arm goes as the other arrives.","fault":"Gliding with both arms in front. Start the pull a little earlier.","progression":"Keep the timing while the speed rises.","when":"Before stroke-rate work."},"de":{"name":"Dreiviertel-Abschlag","purpose":"Dem vorderen Arm Zeit zum Wasserfassen geben, ohne Pause im Vortrieb.","how":"Den Zug starten, wenn die andere Hand auf dem Weg nach vorn am Kopf vorbeikommt. Die Hände berühren sich vorn nicht.","cue":"Ein Arm geht, wenn der andere kommt.","fault":"Gleiten mit beiden Armen vorn. Den Zug etwas früher beginnen.","progression":"Das Timing halten, während das Tempo steigt.","when":"Vor Übungen zur Zugfrequenz."}}
+```
+
+```okf-drill
+{"id":"rate_ladder","levels":["advanced","specialist"],"equipment":["tempo trainer"],"shoulderLoad":"low","step":"Stroke-rate ladder","en":{"name":"Stroke-rate ladder","purpose":"Find the rate at which you are fast without losing length.","how":"Start at your easy rate. Raise it by about two strokes a minute each repeat. Note time and strokes. Without a beeper, count strokes for ten seconds.","cue":"Quicker rhythm, same catch.","fault":"The rate goes up and the hand slips. Go back one step and hold it there.","progression":"Start one step higher next time, only if your stroke count holds.","when":"In the middle of the session, rested."},"de":{"name":"Frequenzleiter","purpose":"Die Zugfrequenz finden, bei der du schnell bist und lang bleibst.","how":"Mit deiner lockeren Frequenz beginnen. Bei jeder Wiederholung etwa zwei Züge pro Minute mehr. Zeit und Züge merken. Ohne Taktgeber die Züge in zehn Sekunden zählen.","cue":"Schnellerer Rhythmus, gleiches Wasserfassen.","fault":"Die Frequenz steigt und die Hand rutscht durch. Eine Stufe zurück und dort bleiben.","progression":"Beim nächsten Mal eine Stufe höher beginnen, aber nur, wenn die Zugzahl stabil bleibt.","when":"In der Mitte der Einheit, ausgeruht."}}
+```
+
+```okf-drill
+{"id":"swim_golf","levels":["advanced","specialist"],"equipment":[],"shoulderLoad":"low","step":"Swim golf","en":{"name":"Swim golf","purpose":"Balance stroke length and speed with one number.","how":"Add your time in seconds and your strokes for the repeat. Try to lower the sum by a stroke, then by a second. Compare only in the same pool.","cue":"Fewer strokes, same clock.","fault":"A long glide lowers the strokes but costs time. Watch both numbers.","progression":"Hold your best sum at a faster pace.","when":"After drills, to check that they carried over."},"de":{"name":"Schwimm-Golf","purpose":"Zuglänge und Tempo mit einer Zahl ausbalancieren.","how":"Zeit in Sekunden und Züge der Wiederholung addieren. Die Summe erst um einen Zug, dann um eine Sekunde senken. Nur im gleichen Becken vergleichen.","cue":"Weniger Züge, gleiche Uhr.","fault":"Langes Gleiten senkt die Zugzahl, kostet aber Zeit. Beide Zahlen beachten.","progression":"Die beste Summe bei höherem Tempo halten.","when":"Nach den Übungen, um zu prüfen, ob etwas hängen bleibt."}}
+```
+
+```okf-drill
+{"id":"snorkel_line","levels":["advanced","specialist"],"equipment":["snorkel"],"shoulderLoad":"low","step":"Snorkel line","en":{"name":"Snorkel, straight line","purpose":"See and fix crossing hands while the head stays still.","how":"Swim with a front snorkel and look at the pool line. Each hand enters in front of its own shoulder and pulls beside the line, not across it.","cue":"Two rails, one for each hand.","fault":"The hips swing. Enter a little wider.","progression":"Every second length without the snorkel, same line.","when":"At the start, as a reference for the session."},"de":{"name":"Schnorchel auf der Linie","purpose":"Überkreuzende Hände sehen und korrigieren, während der Kopf ruhig bleibt.","how":"Mit Frontschnorchel schwimmen und auf die Bodenlinie schauen. Jede Hand taucht vor der eigenen Schulter ein und zieht neben der Linie, nicht darüber.","cue":"Zwei Schienen, eine für jede Hand.","fault":"Die Hüfte pendelt. Etwas breiter eintauchen.","progression":"Jede zweite Bahn ohne Schnorchel auf der gleichen Linie.","when":"Am Anfang, als Vorlage für die Einheit."}}
+```
+
+```okf-drill
+{"id":"side_switch","levels":["advanced","specialist"],"equipment":[],"shoulderLoad":"low","step":"Breathing-side switch","en":{"name":"Breathing-side switch","purpose":"Keep the stroke even on both breathing sides.","how":"Breathe left on the first length, right on the second, then every third stroke. Breathe out steadily under water. Never hold your breath for this drill.","cue":"The front arm stays long while you breathe.","fault":"The front hand sinks during the breath. Turn the head earlier and less.","progression":"Compare strokes per length for each side and bring them together.","when":"At easy to steady effort."},"de":{"name":"Atemseite wechseln","purpose":"Den Zug auf beiden Atemseiten gleich halten.","how":"Erste Bahn links atmen, zweite rechts, dann jeden dritten Zug. Unter Wasser gleichmäßig ausatmen. Bei dieser Übung nie die Luft anhalten.","cue":"Der vordere Arm bleibt lang, während du atmest.","fault":"Die vordere Hand sinkt beim Atmen. Den Kopf früher und weniger drehen.","progression":"Züge pro Bahn für beide Seiten vergleichen und angleichen.","when":"Bei lockerem bis zügigem Tempo."}}
+```
+
+```okf-drill
+{"id":"sighting","levels":["advanced","specialist"],"equipment":[],"shoulderLoad":"low","step":"Sight and breathe","en":{"name":"Sight, then breathe","purpose":"Look ahead in open water without the legs sinking.","how":"As the front hand starts to press, lift only the eyes above the water, look, then turn to the side and breathe. Sight twice each length.","cue":"Eyes up, chin stays wet.","fault":"The whole head comes up and the hips drop. Look first, breathe second.","progression":"Do it at race pace, then in open water with company.","when":"Late in the session, when you are a little tired."},"de":{"name":"Orientieren, dann atmen","purpose":"Im Freiwasser nach vorn schauen, ohne dass die Beine sinken.","how":"Wenn die vordere Hand zu drücken beginnt, nur die Augen über Wasser heben, schauen, dann zur Seite drehen und atmen. Zweimal pro Bahn.","cue":"Augen hoch, Kinn bleibt nass.","fault":"Der ganze Kopf kommt hoch und die Hüfte sinkt. Erst schauen, dann atmen.","progression":"Im Renntempo, danach in Begleitung im Freiwasser.","when":"Spät in der Einheit, wenn du etwas müde bist."}}
+```
+
+```okf-drill
+{"id":"loose_paddles","levels":["specialist"],"equipment":["paddles"],"shoulderLoad":"high","step":"Paddles, finger strap only","en":{"name":"Paddles, finger strap only","purpose":"Get instant feedback on hand angle and pressure.","how":"Use paddles only slightly larger than your hand and leave out the wrist strap. Swim smoothly so the paddle stays flat on the palm. Follow each repeat with bare hands.","cue":"The paddle sticks because you press evenly.","fault":"The paddle lifts at the entry or exit. Enter fingertips first and press back to the end.","progression":"More bare-hand swimming with the same feel, not larger paddles.","when":"Only with pain-free shoulders and after a full warm-up."},"de":{"name":"Paddles nur mit Fingerschlaufe","purpose":"Sofort spüren, ob Handwinkel und Druck stimmen.","how":"Paddles nehmen, die nur wenig größer als die Hand sind, ohne Handgelenkschlaufe. Ruhig schwimmen, sodass das Paddle flach an der Hand bleibt. Nach jeder Wiederholung ohne Paddles weiterschwimmen.","cue":"Das Paddle hält, weil du gleichmäßig drückst.","fault":"Das Paddle löst sich beim Eintauchen oder am Ende. Fingerspitzen zuerst eintauchen und bis zum Schluss nach hinten drücken.","progression":"Mehr ohne Paddles mit gleichem Gefühl, keine größeren Paddles.","when":"Nur mit schmerzfreien Schultern und nach vollständigem Einschwimmen."}}
+```
+
+```okf-drill
+{"id":"band_pull","levels":["specialist"],"equipment":["ankle band","pull buoy"],"shoulderLoad":"high","step":"Band pull","en":{"name":"Pull with ankle band","purpose":"Show gaps in the pull and hold body tension without a kick.","how":"Put a band around the ankles and use a pull buoy. Take short, steady strokes and keep the body tight. Follow with normal swimming.","cue":"One arm takes over from the other.","fault":"The legs sway. Shorten the stroke and tighten the middle of the body.","progression":"Without the buoy for half a length.","when":"In the middle of the session, never on the same day as paddles."},"de":{"name":"Armzug mit Fußband","purpose":"Lücken im Zug zeigen und Körperspannung ohne Beinschlag halten.","how":"Band um die Knöchel, dazu ein Pull Buoy. Kurze, gleichmäßige Züge und den Körper fest halten. Danach normal schwimmen.","cue":"Ein Arm übernimmt vom anderen.","fault":"Die Beine pendeln. Zug verkürzen und die Körpermitte anspannen.","progression":"Eine halbe Bahn ohne Pull Buoy.","when":"In der Mitte der Einheit, nie am gleichen Tag wie Paddles."}}
+```
+
+```okf-drill
+{"id":"pace_hold","levels":["advanced","specialist"],"equipment":[],"shoulderLoad":"medium","step":"Count hold","en":{"name":"Race pace with a stroke limit","purpose":"Keep your technique when you get tired.","how":"Count strokes on the first repeat. Swim every repeat in the same time with at most one stroke more. If you need two more, take extra rest or stop.","cue":"The clock and the count both hold.","fault":"The rate rises to save the time. End the set there and note the repeat.","progression":"One more clean repeat next time, then a little less rest.","when":"Not the day before or after a hard swim."},"de":{"name":"Renntempo mit Zuglimit","purpose":"Die Technik halten, wenn du müde wirst.","how":"In der ersten Wiederholung Züge zählen. Jede weitere in gleicher Zeit mit höchstens einem Zug mehr. Brauchst du zwei mehr, länger pausieren oder aufhören.","cue":"Uhr und Zugzahl bleiben gleich.","fault":"Die Frequenz steigt, um die Zeit zu retten. Serie beenden und die Wiederholung merken.","progression":"Beim nächsten Mal eine saubere Wiederholung mehr, danach etwas weniger Pause.","when":"Nicht am Tag vor oder nach einer harten Schwimmeinheit."}}
+```
+
+```okf-swimset
+{
+  "id": "adv_catch", "order": 0, "level": "advanced", "load": "medium",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 3, "max": 6, "rest": 20, "steps": [{"m": 25, "pct": 60, "drill": "front_scull"}, {"m": 25, "pct": 78, "text": "swim, same pressure"}]},
+    {"reps": 6, "min": 4, "max": 10, "rest": 15, "steps": [{"m": 25, "pct": 70, "drill": "fist_open"}, {"m": 25, "pct": 82, "text": "open hands"}]},
+    {"reps": 4, "min": 2, "max": 6, "rest": 20, "steps": [{"m": 100, "pct": 85, "text": "set the forearm, then press"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Catch and forearm", "purpose": "Get hold of the water earlier with hand and forearm.", "when": "Early in the build, rested."},
+  "de": {"name": "Wasserfassen mit dem Unterarm", "purpose": "Das Wasser früher mit Hand und Unterarm fassen.", "when": "Früh im Aufbau, ausgeruht."}
+}
+```
+
+```okf-swimset
+{
+  "id": "adv_rotation", "order": 1, "level": "advanced", "load": "low",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 3, "max": 6, "rest": 20, "steps": [{"m": 50, "pct": 65, "drill": "six_three_six"}]},
+    {"reps": 4, "min": 4, "max": 8, "rest": 20, "steps": [{"m": 25, "pct": 65, "drill": "single_arm"}, {"m": 25, "pct": 80, "text": "swim, even on both sides"}]},
+    {"reps": 4, "min": 2, "max": 6, "rest": 20, "steps": [{"m": 100, "pct": 82, "text": "long and rolling"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Rotation and balance", "purpose": "Drive the stroke from the body and swim evenly on both sides.", "when": "When your shoulders feel tired or one side is weaker."},
+  "de": {"name": "Rollen und Balance", "purpose": "Den Zug aus dem Körper antreiben und beidseitig gleich schwimmen.", "when": "Wenn die Schultern müde sind oder eine Seite schwächer ist."}
+}
+```
+
+```okf-swimset
+{
+  "id": "adv_timing", "order": 2, "level": "advanced", "load": "low",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 3, "max": 6, "rest": 15, "steps": [{"m": 25, "pct": 72, "drill": "three_quarter"}, {"m": 25, "pct": 82, "text": "swim, no pause in front"}]},
+    {"reps": 5, "min": 5, "max": 5, "rest": 20, "steps": [{"m": 50, "pct": 85, "drill": "rate_ladder"}]},
+    {"reps": 4, "min": 4, "max": 8, "rest": 25, "steps": [{"m": 50, "pct": 86, "drill": "swim_golf"}]},
+    {"reps": 2, "min": 1, "max": 5, "rest": 20, "steps": [{"m": 100, "pct": 82, "text": "your best rhythm"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Timing and stroke rate", "purpose": "Remove the pause in front and find your best rhythm.", "when": "In the middle of the build."},
+  "de": {"name": "Timing und Zugfrequenz", "purpose": "Die Pause vorn beseitigen und deinen besten Rhythmus finden.", "when": "In der Mitte des Aufbaus."}
+}
+```
+
+```okf-swimset
+{
+  "id": "adv_line", "order": 3, "level": "advanced", "load": "low",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 3, "max": 6, "rest": 20, "steps": [{"m": 50, "pct": 75, "drill": "snorkel_line"}]},
+    {"reps": 3, "min": 2, "max": 4, "rest": 20, "steps": [{"m": 100, "pct": 80, "drill": "side_switch"}]},
+    {"reps": 6, "min": 4, "max": 10, "rest": 15, "steps": [{"m": 50, "pct": 82, "drill": "sighting"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Line, breathing and sighting", "purpose": "Swim straight, breathe calmly and look ahead without losing position.", "when": "Before open-water swims."},
+  "de": {"name": "Linie, Atmung und Orientierung", "purpose": "Gerade schwimmen, ruhig atmen und nach vorn schauen, ohne die Lage zu verlieren.", "when": "Vor Einheiten im Freiwasser."}
+}
+```
+
+```okf-swimset
+{
+  "id": "adv_pace", "order": 4, "level": "advanced", "load": "medium",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 300, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 2, "max": 4, "rest": 15, "steps": [{"m": 25, "pct": 70, "drill": "fist_open"}, {"m": 25, "pct": 82, "text": "open hands"}]},
+    {"reps": 6, "min": 4, "max": 8, "rest": 25, "steps": [{"m": 50, "pct": 95, "drill": "pace_hold"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 72, "text": "easy"}]},
+    {"reps": 2, "min": 1, "max": 5, "rest": 20, "steps": [{"m": 100, "pct": 82, "text": "steady, same stroke count"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Technique at pace", "purpose": "Take the new stroke into faster swimming.", "when": "Once the drills feel natural."},
+  "de": {"name": "Technik im Tempo", "purpose": "Den neuen Zug ins schnellere Schwimmen mitnehmen.", "when": "Wenn sich die Übungen natürlich anfühlen."}
+}
+```
+
+```okf-swimset
+{
+  "id": "spec_catch", "order": 0, "level": "specialist", "load": "high",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 300, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 4, "max": 6, "rest": 15, "steps": [{"m": 25, "pct": 60, "drill": "front_scull"}, {"m": 25, "pct": 80, "text": "swim, same pressure"}]},
+    {"reps": 4, "min": 4, "max": 8, "rest": 20, "steps": [{"m": 25, "pct": 65, "drill": "long_dog"}, {"m": 25, "pct": 85, "text": "swim, set early"}]},
+    {"reps": 4, "min": 3, "max": 6, "rest": 20, "steps": [{"m": 50, "pct": 82, "drill": "loose_paddles"}, {"m": 50, "pct": 85, "text": "bare hands, same feel"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Catch under load", "purpose": "Sharpen the catch, then test it with a little more resistance.", "when": "With rested, pain-free shoulders."},
+  "de": {"name": "Wasserfassen unter Last", "purpose": "Das Wasserfassen schärfen und dann mit etwas mehr Widerstand prüfen.", "when": "Mit ausgeruhten, schmerzfreien Schultern."}
+}
+```
+
+```okf-swimset
+{
+  "id": "spec_rate", "order": 1, "level": "specialist", "load": "low",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 300, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 2, "max": 4, "rest": 15, "steps": [{"m": 25, "pct": 72, "drill": "three_quarter"}, {"m": 25, "pct": 82, "text": "swim, no pause in front"}]},
+    {"reps": 6, "min": 6, "max": 6, "rest": 20, "steps": [{"m": 50, "pct": 88, "drill": "rate_ladder"}]},
+    {"reps": 4, "min": 4, "max": 8, "rest": 20, "steps": [{"m": 50, "pct": 88, "drill": "swim_golf"}]},
+    {"reps": 3, "min": 2, "max": 6, "rest": 15, "steps": [{"m": 100, "pct": 85, "text": "hold your best rate"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Stroke-rate control", "purpose": "Choose your rate on purpose and keep your stroke length.", "when": "When you know your race pace."},
+  "de": {"name": "Frequenzkontrolle", "purpose": "Die Zugfrequenz bewusst wählen und die Zuglänge halten.", "when": "Wenn du dein Renntempo kennst."}
+}
+```
+
+```okf-swimset
+{
+  "id": "spec_pull", "order": 2, "level": "specialist", "load": "high",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 300, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 2, "max": 6, "rest": 15, "steps": [{"m": 25, "pct": 70, "drill": "fist_open"}, {"m": 25, "pct": 82, "text": "open hands"}]},
+    {"reps": 6, "min": 4, "max": 12, "rest": 25, "steps": [{"m": 25, "pct": 70, "drill": "band_pull"}, {"m": 25, "pct": 82, "text": "add the kick back"}]},
+    {"reps": 4, "min": 3, "max": 6, "rest": 20, "steps": [{"m": 100, "pct": 85, "text": "steady pressure"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Pull without gaps", "purpose": "Hold tension and link the arms without help from the legs.", "when": "Not next to a hard swim or an upper-body strength day."},
+  "de": {"name": "Zug ohne Lücken", "purpose": "Spannung halten und die Arme ohne Hilfe der Beine verbinden.", "when": "Nicht neben harter Schwimmeinheit oder Krafttraining für den Oberkörper."}
+}
+```
+
+```okf-swimset
+{
+  "id": "spec_symmetry", "order": 3, "level": "specialist", "load": "low",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 300, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 3, "max": 6, "rest": 15, "steps": [{"m": 50, "pct": 78, "drill": "snorkel_line"}]},
+    {"reps": 4, "min": 2, "max": 8, "rest": 15, "steps": [{"m": 25, "pct": 65, "drill": "single_arm"}, {"m": 25, "pct": 82, "text": "swim, even on both sides"}]},
+    {"reps": 3, "min": 2, "max": 6, "rest": 15, "steps": [{"m": 100, "pct": 85, "drill": "side_switch"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 200, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Symmetry and breathing", "purpose": "Make left and right equal, with and without the breath.", "when": "As a lighter week for the shoulders."},
+  "de": {"name": "Symmetrie und Atmung", "purpose": "Links und rechts angleichen, mit und ohne Atmung.", "when": "Als leichtere Woche für die Schultern."}
+}
+```
+
+```okf-swimset
+{
+  "id": "spec_race", "order": 4, "level": "specialist", "load": "medium",
+  "blocks": [
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 300, "pct": 75, "text": "warm up easy"}]},
+    {"reps": 4, "min": 2, "max": 4, "rest": 15, "steps": [{"m": 25, "pct": 65, "drill": "long_dog"}, {"m": 25, "pct": 85, "text": "swim, set early"}]},
+    {"reps": 4, "min": 2, "max": 6, "rest": 15, "steps": [{"m": 100, "pct": 85, "text": "build some fatigue"}]},
+    {"reps": 8, "min": 6, "max": 12, "rest": 20, "steps": [{"m": 50, "pct": 97, "drill": "pace_hold"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 70, "text": "easy"}]},
+    {"reps": 4, "min": 2, "max": 6, "rest": 15, "steps": [{"m": 50, "pct": 80, "drill": "sighting"}]},
+    {"reps": 1, "min": 1, "max": 1, "rest": 0, "steps": [{"m": 100, "pct": 72, "text": "cool down"}]}
+  ],
+  "en": {"name": "Race technique when tired", "purpose": "Keep stroke count and pace once you are tired.", "when": "In the last weeks before the taper."},
+  "de": {"name": "Renntechnik bei Ermüdung", "purpose": "Zugzahl und Tempo halten, wenn du müde bist.", "when": "In den letzten Wochen vor dem Tapering."}
+}
+```

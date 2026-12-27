@@ -90,6 +90,7 @@ class PlanAssistantTools {
     if (g.isTriathlon) 'sport_mix_percent': g.sportMix,
     if (g.isTriathlon) 'brick_every': g.brickEvery,
     if (g.isTriathlon) 'race_distance': g.raceDistance,
+    if (g.isTriathlon) 'swim_technique_level': g.swimLevel ?? 'basic',
     'hold_every_4th': g.holdEvery4th,
     'session_mix_percent': g.slotShares ?? 'goal type default',
     'preferences': {

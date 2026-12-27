@@ -31,6 +31,7 @@ import '../../plan/plan_inputs.dart';
 import '../../plan/plan_models.dart';
 import '../../plan/plan_service.dart';
 import '../../plan/strength.dart';
+import '../../plan/swim_technique.dart';
 import '../../util/dates.dart';
 import '../knowledge_sections.dart';
 import '../plan_proposals.dart';

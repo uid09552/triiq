@@ -405,6 +405,22 @@ extension _ToolSpecs on TrainingDataTools {
       run: (args) => _generatePlan(args),
     ),
     _tool(
+      name: 'get_swim_technique',
+      description:
+          'Freestyle technique sets and drills for advanced and specialist '
+          'swimmers: purpose, how, cue, common fault and equipment. Optional '
+          'level (advanced, specialist) and id (a set or drill; a set id also '
+          'returns its steps). Read-only.',
+      schema: const {
+        'type': 'object',
+        'properties': {
+          'level': {'type': 'string'},
+          'id': {'type': 'string'},
+        },
+      },
+      run: (args) => _swimTechnique(args),
+    ),
+    _tool(
       name: 'get_session_template',
       description:
           'The session recipe behind a plan session: name, intended '

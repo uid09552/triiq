@@ -7741,6 +7741,78 @@ class AppLocalizationsDe extends AppLocalizations {
       'Übe den Renntag: gleiche Schuhe, gleiche Verpflegung. Halte dich die ersten 5 Minuten zurück.';
 
   @override
+  String get swimLevelTitle => 'Schwimmtechnik';
+
+  @override
+  String get swimLevelBasic => 'Standard';
+
+  @override
+  String get swimLevelAdvanced => 'Fortgeschritten';
+
+  @override
+  String get swimLevelSpecialist => 'Spezialist';
+
+  @override
+  String get swimLevelBasicHelp => 'Alle zwei Wochen eine einfache Übung.';
+
+  @override
+  String get swimLevelAdvancedHelp =>
+      'Du schwimmst 400 m Kraul ohne Pause. Komplette Techniksets alle zwei Wochen.';
+
+  @override
+  String get swimLevelSpecialistHelp =>
+      'Du kommst vom Schwimmen und hältst an der Schwelle etwa 1:35 pro 100 m oder schneller. Jede Aufbauwoche ein Technikset. Nur mit gesunden Schultern.';
+
+  @override
+  String get techniqueSets => 'Techniksets';
+
+  @override
+  String get techniqueUseSet => 'Dieses Set nehmen';
+
+  @override
+  String get techniqueHow => 'So geht\'s';
+
+  @override
+  String get techniqueCue => 'Denk an';
+
+  @override
+  String get techniqueFault => 'Typischer Fehler';
+
+  @override
+  String get techniqueNext => 'Nächster Schritt';
+
+  @override
+  String get techniqueWhen => 'Wann';
+
+  @override
+  String get techniqueEquipment => 'Material';
+
+  @override
+  String get techniqueShoulder =>
+      'Belastet die Schulter. Hör bei Schmerzen auf und lass Paddles, Wriggen und Band weg, bis du schmerzfrei bist. Bleibt der Schmerz, geh zum Arzt oder zur Physiotherapie.';
+
+  @override
+  String get equipmentSnorkel => 'Schnorchel';
+
+  @override
+  String get equipmentFins => 'Flossen';
+
+  @override
+  String get equipmentPaddles => 'Paddles';
+
+  @override
+  String get equipmentPullBuoy => 'Pull Buoy';
+
+  @override
+  String get equipmentAnkleBand => 'Fußband';
+
+  @override
+  String get equipmentTempoTrainer => 'Tempo Trainer';
+
+  @override
+  String get chatSrcSwimTechnique => 'Schwimmtechnik';
+
+  @override
   String get planBrickTip =>
       'Koppeltraining: Innerhalb von 5 Minuten nach der Radeinheit loslaufen.';
 

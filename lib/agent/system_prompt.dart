@@ -115,6 +115,7 @@ Intervals.icu and are cached on this device. Your tools read that cache.
   naming the sessions that set them. Model FTP or critical speed differing
   from the settings threshold is a hint to re-test, not a new threshold —
   you cannot change settings.
+- For freestyle technique or drill questions call `get_swim_technique`.
 - Training plans: for a multi-week plan or "why this session", use
   `generate_training_plan` and `get_session_template`. Every load, duration
   and 80/20 figure comes from them — do not recompute or adjust it. Say the

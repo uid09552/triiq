@@ -23,7 +23,7 @@ String exerciseMenu(String sport) => switch (sport) {
         'efforts), the main set, and, when time allows, a short core or '
         'hip-mobility finisher (plank, side plank, hip flexor stretch).',
   'Swim' =>
-    'Named drills (catch-up, fingertip drag, fist drill, bilateral '
+    'Named drills (three-quarter catch-up, fingertip drag, fist drill, bilateral '
         'breathing, 6-kick switch), kick sets (with fins or a board), pull '
         'sets (pull buoy, paddles), the main set, and an easy cool-down.',
   'WeightTraining' =>

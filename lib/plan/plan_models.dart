@@ -29,6 +29,7 @@ class Goal {
     this.strengthDays = const {},
     this.brickEvery = 0,
     this.raceDistance,
+    this.swimLevel,
     this.raceTaper = const {},
   });
 
@@ -98,6 +99,12 @@ class Goal {
   /// `half70`, `full140`); null keeps the fixed 20 minutes of goals saved
   /// before the choice existed.
   final String? raceDistance;
+
+  /// Triathlon only: `advanced` or `specialist` technique sets; null is the
+  /// standard one-drill session.
+  final String? swimLevel;
+
+  static const swimLevels = ['advanced', 'specialist'];
 
   /// Brick rhythm a new triathlon goal starts with.
   static const defaultBrickEvery = 2;
@@ -277,6 +284,10 @@ class Goal {
     if (distance != null && !raceDistances.contains(distance)) {
       return 'Unknown race distance "$distance".';
     }
+    final level = swimLevel;
+    if (level != null && !swimLevels.contains(level)) {
+      return 'Unknown swim technique level "$level".';
+    }
     if (strengthPerWeek < 0 || strengthPerWeek > maxStrengthPerWeek) {
       return 'Strength & mobility is 0 to $maxStrengthPerWeek sessions a '
           'week.';
@@ -331,6 +342,8 @@ class Goal {
     int? brickEvery,
     String? raceDistance,
     bool clearRaceDistance = false,
+    String? swimLevel,
+    bool clearSwimLevel = false,
     Map<String, int>? raceTaper,
   }) => Goal(
     targetType: targetType ?? this.targetType,
@@ -355,12 +368,14 @@ class Goal {
     strengthDays: strengthDays ?? this.strengthDays,
     brickEvery: brickEvery ?? this.brickEvery,
     raceDistance: clearRaceDistance ? null : raceDistance ?? this.raceDistance,
+    swimLevel: clearSwimLevel ? null : swimLevel ?? this.swimLevel,
     raceTaper: raceTaper ?? this.raceTaper,
   );
 
   Map<String, dynamic> toJson() => {
     'brickEvery': brickEvery,
     'raceDistance': raceDistance,
+    'swimLevel': swimLevel,
     'raceTaper': raceTaper,
     'targetType': targetType,
     'weekdays': weekdays.toList()..sort(),
@@ -385,6 +400,7 @@ class Goal {
   factory Goal.fromJson(Map<String, dynamic> json) => Goal(
     brickEvery: (json['brickEvery'] as num?)?.toInt() ?? 0,
     raceDistance: json['raceDistance'] as String?,
+    swimLevel: json['swimLevel'] as String?,
     raceTaper: {
       for (final e
           in (json['raceTaper'] as Map<String, dynamic>? ?? const {}).entries)

@@ -211,6 +211,71 @@ extension _PlanToolHandlers on TrainingDataTools {
     };
   }
 
+  /// The technique sets and drills the plan and Train now use.
+  Future<Map<String, dynamic>> _swimTechnique(Map<String, dynamic> args) async {
+    final knowledge = await _knowledge.load();
+    final levelArg = args['level'];
+    final level = SwimLevel.values.asNameMap()[levelArg];
+    if (levelArg != null && (level == null || level == SwimLevel.basic)) {
+      return {'error': 'level must be advanced or specialist.'};
+    }
+    final id = args['id'] as String?;
+    final sets = [
+      for (final s in knowledge.swimSets)
+        if ((level == null || s.level == level) && (id == null || s.id == id))
+          s,
+    ];
+    final drills = [
+      for (final d in knowledge.drills.values)
+        if (id == null
+            ? level == null || d.levels.contains(level)
+            : d.id == id || sets.any((s) => s.drillIds.contains(d.id)))
+          d,
+    ];
+    if (id != null && sets.isEmpty && drills.isEmpty) {
+      return {
+        'error': 'Unknown id "$id".',
+        'sets': [for (final s in knowledge.swimSets) s.id],
+        'drills': knowledge.drills.keys.toList(),
+      };
+    }
+    return {
+      'sets': [
+        for (final s in sets)
+          {
+            'id': s.id,
+            'level': s.level.name,
+            'shoulder_load': s.load,
+            'name': s.text('en').name,
+            'purpose': s.text('en').purpose,
+            'when': s.text('en').when,
+            'drills': s.drillIds.toList(),
+            // At 60 minutes, the usual swim length.
+            if (id != null)
+              'steps': renderSwimSet(s, knowledge.drills, 60).description,
+          },
+      ],
+      'drills': [
+        for (final d in drills)
+          {
+            'id': d.id,
+            'name': d.text('en').name,
+            'equipment': d.equipment,
+            'shoulder_load': d.shoulderLoad,
+            'purpose': d.text('en').purpose,
+            'how': d.text('en').how,
+            'cue': d.text('en').cue,
+            'common_fault': d.text('en').fault,
+            'next_step': d.text('en').progression,
+            'when': d.text('en').when,
+          },
+      ],
+      'note':
+          'Always follow a drill with normal swimming. Sets and drills with '
+          'medium or high shoulder_load: stop on pain.',
+    };
+  }
+
   Future<Map<String, dynamic>> _sessionTemplate(
     Map<String, dynamic> args,
   ) async {

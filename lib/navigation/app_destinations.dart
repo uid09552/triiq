@@ -108,6 +108,10 @@ const _tabKeywords = <String, List<String>>{
     'monat',
     'geplant',
     'verschieben',
+    'technique',
+    'drill',
+    'technik',
+    'schwimmtechnik',
   ],
   MainNavigation.chatTab: [
     'trainer',

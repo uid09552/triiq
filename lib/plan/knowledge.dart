@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../evaluation/insights.dart';
 import '../evaluation/readiness.dart';
+import 'swim_technique.dart';
 
 /// Where the knowledge lives: section 5 of the app spec, bundled as an asset.
 const knowledgeAssetPath = 'docs/okf.md';
@@ -385,12 +386,18 @@ class TrainingKnowledge {
     required this.rules,
     required this.goals,
     required this.templates,
+    this.drills = const {},
+    this.swimSets = const [],
     this.warnings = const [],
   });
 
   final PlanRules rules;
   final Map<String, GoalProfile> goals;
   final List<SessionTemplate> templates;
+
+  /// Swim technique drills by id, and the sets built from them.
+  final Map<String, SwimDrill> drills;
+  final List<SwimSet> swimSets;
 
   /// Blocks that could not be read, for the UI to mention.
   final List<String> warnings;
@@ -405,7 +412,7 @@ class TrainingKnowledge {
   factory TrainingKnowledge.parse(String markdown) {
     final text = markdown.replaceAll('\r\n', '\n');
     final fence = RegExp(
-      r'^```okf-(rules|goal|template)[ \t]*\n(.*?)\n```[ \t]*$',
+      r'^```okf-(rules|goal|template|drill|swimset)[ \t]*\n(.*?)\n```[ \t]*$',
       multiLine: true,
       dotAll: true,
     );
@@ -413,6 +420,8 @@ class TrainingKnowledge {
     PlanRules? rules;
     final goals = <String, GoalProfile>{};
     final templates = <SessionTemplate>[];
+    final drills = <String, SwimDrill>{};
+    final sets = <SwimSet>[];
     final warnings = <String>[];
 
     var index = 0;
@@ -430,12 +439,28 @@ class TrainingKnowledge {
             goals[goal.id] = goal;
           case 'template':
             templates.add(SessionTemplate.fromJson(json));
+          case 'drill':
+            final drill = SwimDrill.fromJson(json);
+            drills[drill.id] = drill;
+          case 'swimset':
+            sets.add(SwimSet.fromJson(json));
         }
       } catch (error) {
         warnings.add('$label skipped: $error');
         debugPrint('TrainingKnowledge: $label skipped: $error');
       }
     }
+
+    // A set can precede its drills, so it is checked once all are read.
+    sets.removeWhere((set) {
+      final unknown = set.drillIds.where((d) => !drills.containsKey(d));
+      if (unknown.isEmpty) return false;
+      final message =
+          'okf-swimset ${set.id} skipped: unknown drill "${unknown.first}".';
+      warnings.add(message);
+      debugPrint('TrainingKnowledge: $message');
+      return true;
+    });
 
     if (rules == null) {
       warnings.add('No usable okf-rules block; using built-in defaults.');
@@ -452,6 +477,8 @@ class TrainingKnowledge {
       rules: rules ?? PlanRules.defaults,
       goals: goals,
       templates: templates,
+      drills: drills,
+      swimSets: sets,
       warnings: warnings,
     );
   }
@@ -554,6 +581,8 @@ class KnowledgeRepository {
         rules: base.rules,
         goals: base.goals,
         templates: base.templates,
+        drills: base.drills,
+        swimSets: base.swimSets,
         warnings: [
           'Knowledge file could not be read; using built-in defaults.',
         ],

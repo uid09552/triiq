@@ -42,9 +42,8 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               configured ? l10n.askAboutTraining : l10n.obSetupTrainerTitle,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
             if (needsConsent) ...[
@@ -174,9 +173,8 @@ class _ActivityLine extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ),
         ],
@@ -395,6 +393,7 @@ String? toolSourceLabel(AppLocalizations l10n, String tool) => switch (tool) {
   'get_weekly_review' => l10n.chatSrcWeekly,
   'get_bricks' => l10n.chatSrcBricks,
   'get_session_template' => l10n.chatSrcTemplate,
+  'get_swim_technique' => l10n.chatSrcSwimTechnique,
   _ => null,
 };
 
