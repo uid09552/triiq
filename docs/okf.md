@@ -2312,7 +2312,9 @@ over 3 h), the day-before and pre-race carbs per kg, and an intake schedule
 **5 km / 10 km estimate** (`lib/season/run_estimator.dart`). A hard effort
 proves you are at least this fast, never that you are only this fast, so:
 *races* (the Intervals.icu race flag or `sub_type`, or a `RACE_*` event on the
-day of that day's longest run; distance snapped to a standard one within 3 %)
+day of that day's longest run; distance snapped to a standard one within 3 %;
+a run straight off the bike, as in a triathlon or brick, is never a race, only a
+training split, and is left out of the back-test)
 count in full, weighted by age (half-life 120 days) and closeness in distance;
 *training splits* (curve bests and cached per-session efforts, the fastest of
 the last 90 days, else the year) only join a recent (≤ 180 days) race when
@@ -2706,7 +2708,8 @@ goal saved without a race distance keeps the fixed 20-minute brick. The plan
 screen's goal and week cards name the bricks and the session sheet gives a tip
 per stage; the AI content pass never rewrites them, and
 `generate_training_plan` takes `brick_every` and `race_distance` (a saved
-goal's other preferences are kept). Not built: repeated bike/run sets in one
+goal's other preferences are kept; one switched to triathlon there gets the
+editor's brick defaults). Not built: repeated bike/run sets in one
 session (a calendar entry holds one sport) and swim→bike bricks; repeats can
 be done by hand.
 

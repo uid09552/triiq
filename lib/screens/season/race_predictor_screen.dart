@@ -192,6 +192,8 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
     RacePrediction p,
   ) {
     final theme = Theme.of(context);
+    // At large text the badge would push long titles into a mid-word break.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
     return [
       if (p.missing.isNotEmpty)
         Card(
@@ -208,7 +210,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
         ),
       if (p.legs.isNotEmpty)
         SectionCard(
-          icon: Icons.flag_outlined,
+          icon: large ? null : Icons.flag_outlined,
           title: l10n.raceTotal,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,7 +247,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
       if (p.legs.isNotEmpty) ...[
         const SizedBox(height: 16),
         SectionCard(
-          icon: Icons.route_outlined,
+          icon: large ? null : Icons.route_outlined,
           title: l10n.racePacingTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,7 +258,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
         ),
         const SizedBox(height: 16),
         SectionCard(
-          icon: Icons.local_drink_outlined,
+          icon: large ? null : Icons.local_drink_outlined,
           title: l10n.fuelingTitle,
           child: _Fueling(plan: p.fueling),
         ),
@@ -306,23 +308,37 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
       for (final s in leg.steps)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 92,
-                child: Text(
-                  leg.sport == 'Swim'
-                      ? '${(s.fromM).round()}–${(s.toM).round()} m'
-                      : l10n.pacingRange(km(s.fromM), km(s.toM)),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-              Expanded(child: Text('${note(s.note)} · ${target(s)}')),
-            ],
+          child: _pacingRow(
+            context,
+            range: leg.sport == 'Swim'
+                ? '${(s.fromM).round()}–${(s.toM).round()}\u00a0m'
+                : l10n.pacingRange(km(s.fromM), km(s.toM)),
+            text: '${note(s.note)} · ${target(s)}',
           ),
         ),
     ];
   }
+}
+
+/// The distance beside its advice; above it at large text.
+Widget _pacingRow(
+  BuildContext context, {
+  required String range,
+  required String text,
+}) {
+  final label = Text(range, style: Theme.of(context).textTheme.bodySmall);
+  if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [label, Text(text)],
+    );
+  }
+  return Row(
+    children: [
+      SizedBox(width: 92, child: label),
+      Expanded(child: Text(text)),
+    ],
+  );
 }
 
 /// The range, confidence and basis of a 5 / 10 km estimate.
@@ -346,7 +362,7 @@ class _RunBasis extends StatelessWidget {
     final hasRace = rows.any((e) => e.kind == RunEvidenceKind.race);
 
     String distance(double m) =>
-        '${NumberFormat('0.#', locale).format(m / 1000)} km';
+        '${NumberFormat('0.#', locale).format(m / 1000)}\u00a0km';
     String line(RunEvidence e) => switch (e.kind) {
       RunEvidenceKind.race =>
         e.date == null
@@ -446,17 +462,19 @@ class _LegRow extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
+      child: Wrap(
+        spacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          SizedBox(width: 90, child: Text(legLabel(l10n, leg.sport))),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 78),
+            child: Text(legLabel(l10n, leg.sport)),
+          ),
           Text(
             clock(leg.seconds),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(detail, style: Theme.of(context).textTheme.bodySmall),
-          ),
+          Text(detail, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );

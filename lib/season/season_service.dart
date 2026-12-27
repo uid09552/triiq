@@ -16,6 +16,7 @@ import '../plan/plan_models.dart';
 import '../util/dates.dart';
 import 'fitness_forecast.dart';
 import 'illness_mode.dart';
+import 'brick_analysis.dart';
 import 'race_predictor.dart';
 import 'run_estimator.dart';
 import 'season_timeline.dart';
@@ -330,11 +331,18 @@ class RaceInputsLoader {
     final yearAgo = isoDate(DateTime(today.year, today.month, today.day - 365));
 
     var runs = const <LocalActivity>[];
+    // Run legs off the bike: efforts, but too slow to stand for a race.
+    var offBike = const <String>{};
     try {
+      final all = await _activities.getRange(yearAgo, isoDate(today));
       runs = [
-        for (final a in await _activities.getRange(yearAgo, isoDate(today)))
+        for (final a in all)
           if (sportFamily(a.type) == 'run') a,
       ];
+      offBike = {
+        for (final b in findBricks(all))
+          if (b.kind == BrickKind.bikeRun) b.second.id,
+      };
     } catch (e, st) {
       logCaught('race_inputs', e, st);
     }
@@ -365,7 +373,7 @@ class RaceInputsLoader {
             a.raw['race'] == true ||
             a.raw['sub_type'] == 'RACE' ||
             (raceDays.contains(a.date) && identical(longest[a.date], a));
-        if (!flagged) continue;
+        if (!flagged || offBike.contains(a.id)) continue;
         final moving = a.movingTime;
         final elapsed = (a.raw['elapsed_time'] as num?)?.toInt();
         final distance = a.distance;

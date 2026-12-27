@@ -3053,7 +3053,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pacingRange(String start, String end) {
-    return '$start–$end km';
+    return '$start–$end km';
   }
 
   @override
@@ -3144,8 +3144,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'An $count deiner Rennen geprüft: im Schnitt $pct % daneben.',
-      one: 'An 1 deiner Rennen geprüft: im Schnitt $pct % daneben.',
+      other: 'An $count deiner Rennen geprüft: im Schnitt $pct % daneben.',
+      one: 'An 1 deiner Rennen geprüft: im Schnitt $pct % daneben.',
     );
     return '$_temp0';
   }

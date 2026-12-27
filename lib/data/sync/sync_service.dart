@@ -87,7 +87,10 @@ class SyncService {
   /// fire the same three requests twice over. Static, because separate
   /// instances share nothing else.
   static final Map<String, Future<SyncResult>> _inFlight = {};
-  static Future<void> _queue = Future<void>.value();
+
+  /// The tail of the queue; null while nothing runs. An already completed
+  /// future kept here would deliver its callbacks in the zone that made it.
+  static Future<void>? _queue;
 
   /// Fetches [oldest]..[newest], joining a fetch of that same range that is
   /// already running and otherwise queueing behind whatever is — never
@@ -99,10 +102,17 @@ class SyncService {
 
     // A predecessor's failure is its own caller's problem, not this call's,
     // so the queue only waits for it to finish either way.
-    final future = _queue.then((_) => _fetchRange(oldest, newest));
+    Future<SyncResult> fetch() => _fetchRange(oldest, newest);
+    final ahead = _queue;
+    final future = ahead == null
+        ? Future.microtask(fetch)
+        : ahead.then((_) => fetch());
     _inFlight[key] = future;
     _queue = future.then((_) {}, onError: (_) {});
-    return future.whenComplete(() => _inFlight.remove(key));
+    return future.whenComplete(() {
+      _inFlight.remove(key);
+      if (_inFlight.isEmpty) _queue = null;
+    });
   }
 
   /// Window size for long ranges: one request per type per 90 days keeps
@@ -393,9 +403,8 @@ class SyncService {
     Duration maxAge = const Duration(hours: 1),
   }) async {
     if (!_session.isConnected) return;
-    final last = (await _syncStateRepository.get(
-      _eventsHorizonScope,
-    ))?.lastSyncedAt;
+    final last = (await _syncStateRepository.get(_eventsHorizonScope))
+        ?.lastSyncedAt;
     if (last != null && clockNow().difference(last) < maxAge) return;
     await syncEventsHorizon();
   }

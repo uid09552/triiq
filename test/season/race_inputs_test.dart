@@ -120,6 +120,63 @@ void main() {
     },
   );
 
+  test('a run off the bike is an effort, not a race', () async {
+    LocalActivity at(
+      String id,
+      String type,
+      String start, {
+      bool race = false,
+    }) {
+      final a = run(
+        id,
+        start.substring(0, 10),
+        type == 'Run' ? 10000 : 40000,
+        type == 'Run' ? 2900 : 3600,
+        raw: {'start_date_local': start, if (race) 'race': true},
+      );
+      return LocalActivity(
+        id: a.id,
+        date: a.date,
+        type: type,
+        name: a.name,
+        movingTime: a.movingTime,
+        distance: a.distance,
+        trainingLoad: null,
+        raw: a.raw,
+        syncedAt: a.syncedAt,
+      );
+    }
+
+    final inputs = await RaceInputsLoader(
+      curves: _NoCurves(),
+      activities: _Activities([
+        at('ride', 'Ride', '2026-05-03T08:00:00'),
+        at('offBike', 'Run', '2026-05-03T09:05:00', race: true),
+        at('ride2', 'Ride', '2026-05-17T08:00:00'),
+        at('triRun', 'Run', '2026-05-17T09:05:00'),
+        at('solo', 'Run', '2026-05-24T09:00:00', race: true),
+      ]),
+      events: _Events([
+        LocalEvent(
+          id: 'tri',
+          date: '2026-05-17',
+          category: 'RACE_A',
+          type: null,
+          name: 'Triathlon',
+          description: null,
+          plannedLoad: null,
+          plannedTime: null,
+          plannedDistance: null,
+          indoor: false,
+          raw: const {},
+          syncedAt: DateTime(2026),
+        ),
+      ]),
+    ).load();
+
+    expect([for (final r in inputs.runRaces) r.activityId], ['solo']);
+  });
+
   test('a failing repository still returns inputs', () async {
     final inputs = await RaceInputsLoader(
       curves: _NoCurves(),

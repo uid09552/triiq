@@ -4982,7 +4982,7 @@ abstract class AppLocalizations {
   /// No description provided for @pacingRange.
   ///
   /// In en, this message translates to:
-  /// **'{start}–{end} km'**
+  /// **'{start}–{end} km'**
   String pacingRange(String start, String end);
 
   /// No description provided for @fuelingTitle.
@@ -5108,7 +5108,7 @@ abstract class AppLocalizations {
   /// No description provided for @raceBacktest.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Checked on 1 of your past races: off by {pct} % on average.} other{Checked on {count} of your past races: off by {pct} % on average.}}'**
+  /// **'{count, plural, =1{Checked on 1 of your past races: off by {pct} % on average.} other{Checked on {count} of your past races: off by {pct} % on average.}}'**
   String raceBacktest(int count, String pct);
 
   /// No description provided for @raceDisclaimer.

@@ -227,6 +227,29 @@ void main() {
     expect(sessions.any((s) => (s as Map)['brick'] != null), isTrue);
   });
 
+  test('a saved run goal switched to triathlon gets bricks', () async {
+    await cacheFourWeeks();
+    await GoalStore().save(
+      const Goal(
+        targetType: 'short_event',
+        weekdays: {1, 2, 3, 4, 5, 6, 7},
+        weeklyHours: 10,
+      ),
+    );
+
+    final result = await call('generate_training_plan', {'sport': 'Triathlon'});
+    expect(result['brick_every'], 2);
+    expect(result['race_distance'], 'olympic');
+
+    final off = await call('generate_training_plan', {
+      'sport': 'Triathlon',
+      'brick_every': 0,
+      'race_distance': 'sprint',
+    });
+    expect(off['brick_every'], 0);
+    expect(off['race_distance'], 'sprint');
+  });
+
   test(
     'a new triathlon from chat starts with bricks; bad values fail',
     () async {

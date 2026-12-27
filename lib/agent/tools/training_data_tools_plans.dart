@@ -84,6 +84,8 @@ extension _PlanToolHandlers on TrainingDataTools {
     final triathlon = sport == Goal.triathlon;
     final brickEvery = (brickArg as num?)?.toInt();
     final strength = (strengthArg as num?)?.toInt();
+    // A saved goal that becomes a triathlon has no brick choice yet.
+    final toTriathlon = triathlon && saved != null && !saved.isTriathlon;
     // A saved goal keeps everything that isn't passed (preferences included);
     // a fresh triathlon goal starts with bricks like the goal editor's.
     final goal =
@@ -98,8 +100,12 @@ extension _PlanToolHandlers on TrainingDataTools {
                   sportMix: mix,
                   loadFactors: factors,
                   strengthPerWeek: strength,
-                  brickEvery: brickEvery,
-                  raceDistance: distanceArg as String?,
+                  brickEvery:
+                      brickEvery ??
+                      (toTriathlon ? Goal.defaultBrickEvery : null),
+                  raceDistance:
+                      distanceArg as String? ??
+                      (toTriathlon ? Goal.defaultRaceDistance(goalType) : null),
                 ) ??
                 Goal(
                   targetType: goalType,

@@ -130,10 +130,9 @@ class _SetDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final language = Localizations.localeOf(context).languageCode;
     final rendered = renderSwimSet(set, knowledge.drills, minutes);
     return Scaffold(
-      appBar: AppBar(title: Text(set.text(language).name)),
+      appBar: AppBar(title: Text(l10n.techniqueSets)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
