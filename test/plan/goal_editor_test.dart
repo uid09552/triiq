@@ -172,4 +172,62 @@ void main() {
     expect(popped()!.strengthPerWeek, 2);
     expect(popped()!.strengthDays, {2});
   });
+
+  group('bricks', () {
+    testWidgets('a new triathlon goal starts with bricks every 2nd week', (
+      tester,
+    ) async {
+      final popped = await open(tester, null);
+      await tester.tap(find.text('Triathlon'));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('brick-dose')), findsOneWidget);
+      await save(tester);
+      expect(popped()!.brickEvery, 2);
+      expect(popped()!.raceDistance, 'half70');
+    });
+
+    testWidgets('a saved triathlon goal keeps no bricks', (tester) async {
+      final popped = await open(tester, tri);
+      await save(tester);
+      expect(popped()!.brickEvery, 0);
+      expect(popped()!.raceDistance, isNull);
+    });
+
+    testWidgets('switching a run goal to triathlon takes the default', (
+      tester,
+    ) async {
+      final popped = await open(
+        tester,
+        tri.copyWith(sport: 'Run', brickEvery: 0),
+      );
+      await tester.tap(find.text('Triathlon'));
+      await tester.pump();
+      await save(tester);
+      expect(popped()!.brickEvery, 2);
+      expect(popped()!.raceDistance, 'half70');
+    });
+
+    testWidgets('one session a day warns that bricks need two', (tester) async {
+      await open(tester, tri.copyWith(brickEvery: 2));
+      expect(find.byKey(const ValueKey('brick-needs-two')), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('per-day')),
+          matching: find.text('1'),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('brick-needs-two')), findsOneWidget);
+    });
+  });
+
+  testWidgets('a swim technique level is opt-in and saved', (tester) async {
+    final popped = await open(tester, tri);
+    expect(find.byKey(const ValueKey('swim-level')), findsOneWidget);
+    await tester.tap(find.text('Specialist'));
+    await tester.pump();
+    expect(find.textContaining('healthy shoulders'), findsOneWidget);
+    await save(tester);
+    expect(popped()!.swimLevel, 'specialist');
+  });
 }

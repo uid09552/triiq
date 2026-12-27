@@ -10,9 +10,10 @@ String clock(num seconds) {
 }
 
 /// `4:35 /km` style pace from seconds per km.
-String paceKm(double secPerKm) => '${clock(secPerKm)} /km';
+String paceKm(double secPerKm) => '${clock(secPerKm)}\u00a0/\u2060km';
 
 /// `1:42 /100 m` style swim pace.
-String pace100(double secPer100) => '${clock(secPer100)} /100 m';
+String pace100(double secPer100) =>
+    '${clock(secPer100)}\u00a0/\u2060100\u00a0m';
 
 String signed(double v) => '${v >= 0 ? '+' : ''}${v.round()}';

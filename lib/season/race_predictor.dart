@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+import '../util/clock.dart';
+import 'run_estimator.dart';
+
 /// A race: swim / ride / run distances in metres (0 = leg not in the
 /// race) and the transition allowances in seconds.
 class RaceSpec {
@@ -110,7 +113,32 @@ class RaceInputs {
     this.elevationGainM = 0,
     this.hot = false,
     this.openWater = true,
+    this.runRaces = const [],
+    this.runEfforts = const [],
+    this.runCriticalSpeed,
+    this.runDPrime,
+    this.runThresholdSpeed,
+    this.weeklyRunKm,
+    this.runBacktest,
+    this.today,
   });
+
+  /// Races and training splits for the 5 / 10 km estimate. Without
+  /// [runEfforts], undated efforts are taken from [runBests].
+  final List<RunEffort> runRaces;
+  final List<RunEffort> runEfforts;
+
+  /// Critical speed (m/s) and D' (m) from the pace model.
+  final double? runCriticalSpeed;
+  final double? runDPrime;
+
+  /// The configured threshold pace as a speed (m/s).
+  final double? runThresholdSpeed;
+  final double? weeklyRunKm;
+  final RunBacktest? runBacktest;
+
+  /// The day the estimate is made (now when null).
+  final DateTime? today;
 
   /// (metres, seconds) best efforts from the pace curve.
   final List<({double metres, double seconds})> runBests;
@@ -225,7 +253,12 @@ class RacePrediction {
     required this.slowdown,
     required this.fueling,
     required this.missing,
+    this.runEstimate,
   });
+
+  /// The range and basis of a 3–12 km run-only prediction, with the same
+  /// allowance applied as the leg time; null otherwise.
+  final RunEstimate? runEstimate;
 
   final RaceSpec spec;
   final List<LegPrediction> legs;
@@ -569,8 +602,28 @@ RacePrediction predictRace(RaceSpec spec, RaceInputs inputs) {
       );
     }
   }
+  RunEstimate? runEstimate;
   if (spec.runM > 0) {
-    final r = predictFromBests(inputs.runBests, spec.runM);
+    if (spec.runM >= 3000 && spec.runM <= 12000) {
+      runEstimate = estimateRun(
+        metres: spec.runM,
+        today: inputs.today ?? clockNow(),
+        races: inputs.runRaces,
+        efforts: inputs.runEfforts.isNotEmpty
+            ? inputs.runEfforts
+            : [
+                for (final b in inputs.runBests)
+                  RunEffort(metres: b.metres, seconds: b.seconds),
+              ],
+        criticalSpeed: inputs.runCriticalSpeed,
+        dPrime: inputs.runDPrime,
+        thresholdSpeed: inputs.runThresholdSpeed,
+        weeklyKm: inputs.weeklyRunKm,
+        backtest: inputs.runBacktest,
+      );
+    }
+    final r =
+        runEstimate?.seconds ?? predictFromBests(inputs.runBests, spec.runM);
     if (r == null) {
       missing.add('Run');
     } else {
@@ -636,6 +689,7 @@ RacePrediction predictRace(RaceSpec spec, RaceInputs inputs) {
       totalSeconds: total,
     ),
     missing: missing,
+    runEstimate: spec.isTriathlon ? null : runEstimate?.scaled(slow),
   );
 }
 

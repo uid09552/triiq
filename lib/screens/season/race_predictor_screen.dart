@@ -5,13 +5,16 @@ import '../../agent/chat_handoff.dart';
 import '../chat/ask_trainer.dart';
 import '../../l10n/app_localizations.dart';
 import '../../season/race_predictor.dart';
+import '../../season/run_estimator.dart';
 import '../../season/season_service.dart';
 import '../../season/season_timeline.dart';
 import '../../widgets/section_card.dart';
 import 'season_format.dart';
 
-typedef RaceInputsFn =
-    Future<RaceInputs> Function({DateTime? raceDay, bool hot});
+typedef RaceInputsFn = Future<RaceInputs> Function({
+  DateTime? raceDay,
+  bool hot,
+});
 
 String raceSpecLabel(AppLocalizations l10n, RaceSpec s) => switch (s.id) {
   'run5k' => l10n.raceSpec5k,
@@ -125,6 +128,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             key: const ValueKey('race-spec'),
+            isExpanded: true,
             initialValue: _spec.id,
             decoration: InputDecoration(labelText: l10n.raceChoose),
             items: [
@@ -143,6 +147,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
           const SizedBox(height: 12),
           DropdownButtonFormField<SeasonRace?>(
             key: const ValueKey('race-day'),
+            isExpanded: true,
             initialValue: _race,
             decoration: InputDecoration(labelText: l10n.raceDayLabel),
             items: [
@@ -187,6 +192,8 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
     RacePrediction p,
   ) {
     final theme = Theme.of(context);
+    // At large text the badge would push long titles into a mid-word break.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
     return [
       if (p.missing.isNotEmpty)
         Card(
@@ -203,7 +210,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
         ),
       if (p.legs.isNotEmpty)
         SectionCard(
-          icon: Icons.flag_outlined,
+          icon: large ? null : Icons.flag_outlined,
           title: l10n.raceTotal,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,6 +223,8 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
                 ),
               ),
               if (!p.complete) const Icon(Icons.info_outline, size: 18),
+              if (p.runEstimate case final estimate?)
+                _RunBasis(estimate: estimate),
               const SizedBox(height: 8),
               for (final leg in p.legs) _LegRow(leg: leg, ftp: null),
               if (p.t1 + p.t2 > 0)
@@ -238,7 +247,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
       if (p.legs.isNotEmpty) ...[
         const SizedBox(height: 16),
         SectionCard(
-          icon: Icons.route_outlined,
+          icon: large ? null : Icons.route_outlined,
           title: l10n.racePacingTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +258,7 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
         ),
         const SizedBox(height: 16),
         SectionCard(
-          icon: Icons.local_drink_outlined,
+          icon: large ? null : Icons.local_drink_outlined,
           title: l10n.fuelingTitle,
           child: _Fueling(plan: p.fueling),
         ),
@@ -299,22 +308,132 @@ class _RacePredictorScreenState extends State<RacePredictorScreen> {
       for (final s in leg.steps)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 92,
-                child: Text(
-                  leg.sport == 'Swim'
-                      ? '${(s.fromM).round()}–${(s.toM).round()} m'
-                      : l10n.pacingRange(km(s.fromM), km(s.toM)),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-              Expanded(child: Text('${note(s.note)} · ${target(s)}')),
-            ],
+          child: _pacingRow(
+            context,
+            range: leg.sport == 'Swim'
+                ? '${(s.fromM).round()}–${(s.toM).round()}\u00a0m'
+                : l10n.pacingRange(km(s.fromM), km(s.toM)),
+            text: '${note(s.note)} · ${target(s)}',
           ),
         ),
     ];
+  }
+}
+
+/// The distance beside its advice; above it at large text.
+Widget _pacingRow(
+  BuildContext context, {
+  required String range,
+  required String text,
+}) {
+  final label = Text(range, style: Theme.of(context).textTheme.bodySmall);
+  if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [label, Text(text)],
+    );
+  }
+  return Row(
+    children: [
+      SizedBox(width: 92, child: label),
+      Expanded(child: Text(text)),
+    ],
+  );
+}
+
+/// The range, confidence and basis of a 5 / 10 km estimate.
+class _RunBasis extends StatelessWidget {
+  const _RunBasis({required this.estimate});
+
+  final RunEstimate estimate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    final style = Theme.of(context).textTheme.bodySmall;
+    // Rounded outwards, so the shown range never looks tighter than it is.
+    final low = (estimate.low / 5).floor() * 5;
+    final high = (estimate.high / 5).ceil() * 5;
+    final rows = [
+      for (final e in estimate.evidence)
+        if (e.used) e,
+    ].take(3).toList();
+    final hasRace = rows.any((e) => e.kind == RunEvidenceKind.race);
+
+    String distance(double m) =>
+        '${NumberFormat('0.#', locale).format(m / 1000)}\u00a0km';
+    String line(RunEvidence e) => switch (e.kind) {
+      RunEvidenceKind.race =>
+        e.date == null
+            ? l10n.raceEvidenceTraining(distance(e.metres), clock(e.seconds))
+            : l10n.raceEvidenceRace(
+                distance(e.metres),
+                clock(e.seconds),
+                DateFormat.MMMd(locale).format(e.date!),
+              ),
+      RunEvidenceKind.training => l10n.raceEvidenceTraining(
+        distance(e.metres),
+        clock(e.seconds),
+      ),
+      RunEvidenceKind.criticalSpeed => l10n.raceEvidenceCs,
+      RunEvidenceKind.threshold => l10n.raceEvidenceThreshold,
+    };
+
+    final backtest = estimate.backtest;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 4),
+        Text(
+          l10n.raceRange(clock(low), clock(high)),
+          key: const ValueKey('race-range'),
+        ),
+        Text(switch (estimate.confidence) {
+          EstimateConfidence.high => l10n.raceConfidenceHigh,
+          EstimateConfidence.medium => l10n.raceConfidenceMedium,
+          EstimateConfidence.low => l10n.raceConfidenceLow,
+        }, style: style),
+        if (rows.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(
+              key: const ValueKey('race-evidence'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.raceBasedOn,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                for (final e in rows) Text(line(e), style: style),
+              ],
+            ),
+          ),
+        if (estimate.likelySubmaximal || !hasRace)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              estimate.likelySubmaximal
+                  ? l10n.raceHintSubmax
+                  : l10n.raceHintNoRace,
+              key: const ValueKey('race-hint'),
+              style: style,
+            ),
+          ),
+        if (backtest != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.raceBacktest(
+                backtest.count,
+                NumberFormat('0.0', locale).format(backtest.meanAbsError * 100),
+              ),
+              key: const ValueKey('race-backtest'),
+              style: style,
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -343,17 +462,19 @@ class _LegRow extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
+      child: Wrap(
+        spacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          SizedBox(width: 90, child: Text(legLabel(l10n, leg.sport))),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 78),
+            child: Text(legLabel(l10n, leg.sport)),
+          ),
           Text(
             clock(leg.seconds),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(detail, style: Theme.of(context).textTheme.bodySmall),
-          ),
+          Text(detail, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );

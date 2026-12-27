@@ -33,13 +33,16 @@ editor opens with that day and kind preset) or delete its sessions.
 2–16 weeks for run, ride or triathlon. Drag the load curve, set the weekly
 ramp and hold weeks, sport mix, long-session days and training days; taper and
 race week when the plan ends at your event. A deterministic engine decides
-every number; the LLM (when set up) writes the session texts.
+every number; the LLM (when set up) writes the session texts. Triathlon plans
+add **brick runs** off the long ride, sized by race distance and build stage.
+Swimmers can switch on **Advanced** or **Specialist** freestyle technique sets.
 
 ## Train now
 
 Proposes a session for today (or the day you long-pressed) from your recent
 load — an alternative to the planned one, or a fresh one — and creates it in
-Intervals.icu after you review it.
+Intervals.icu after you review it. For swims, **Technique sets** offers ready
+freestyle drill sets with explanations, without an AI provider.
 
 ## Activities
 
@@ -61,7 +64,8 @@ multi-graph workbench. **Weekly review** with a note from the trainer.
 
 Fitness forecast with **form on race day**, a timeline of build / taper /
 race / recovery across all A/B/C races with a **conflict check**, the **race
-predictor** (finish time, pacing and fuelling plan) and **illness / injury
+predictor** (finish time, pacing and fuelling plan; for 5 and 10 km a likely
+range from your races, with what it rests on) and **illness / injury
 mode** (rest, cross-training and a graded return, applied only on confirm).
 
 ## Android extras

@@ -17,12 +17,15 @@ import 'package:triiq/data/sync/sync_settings.dart';
 import 'package:triiq/l10n/app_localizations.dart';
 import 'package:triiq/plan/knowledge.dart';
 import 'package:triiq/plan/plan_engine.dart';
+import 'package:triiq/data/planned_items.dart';
+import 'package:triiq/plan/brick_plan.dart';
 import 'package:triiq/plan/plan_inputs.dart';
 import 'package:triiq/plan/plan_models.dart';
 import 'package:triiq/plan/plan_service.dart';
 import 'package:triiq/plan/plan_writer.dart';
 import 'package:triiq/screens/plan/goal_editor_screen.dart';
 import 'package:triiq/screens/plan/plan_screen.dart';
+import 'package:triiq/screens/plan/plan_session_sheet.dart';
 import 'package:triiq/screens/today/train_now_screen.dart';
 import 'package:triiq/util/dates.dart';
 import 'package:triiq/widgets/main_navigation.dart';
@@ -208,6 +211,74 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('hold-preview')), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  TrainingPlan brickPlan(Goal g) => PlanEngine(knowledge)
+      .generate(
+        goal: g,
+        startDate: startOfWeek(DateTime.now()),
+        recentWeeklyLoads: null,
+        today: DateTime.now(),
+      )
+      .plan!;
+
+  const brickGoal = Goal(
+    targetType: 'long_distance',
+    sport: Goal.triathlon,
+    weekdays: {1, 2, 3, 4, 5, 6, 7},
+    weeklyHours: 12,
+    baselineWeeklyLoad: 400,
+    weeks: 4,
+    holdEvery4th: false,
+    brickEvery: 1,
+    raceDistance: 'olympic',
+  );
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'bricks show on the goal and week cards at 2x (${brightness.name})',
+      (tester) async {
+        await tester.runAsync(() async {
+          await service.goals.save(brickGoal);
+          await plans.save(brickPlan(brickGoal));
+        });
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+        await open(tester);
+
+        expect(find.byKey(const ValueKey('goal-bricks')), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('plan-week-brick-0')),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('a brick opened from a calendar event has its tip', (
+    tester,
+  ) async {
+    final brick = brickPlan(brickGoal).sessions.firstWhere(isBrickRun);
+    final event = PlannedItemsRepository.toLocalEvent(brick);
+    await open(
+      tester,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => showPlanSessionSheetForEvent(context, event),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await ioWait(tester);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Start within 5 minutes'), findsOneWidget);
   });
 
   testWidgets('a goal shows the load graph; a drag is saved into the goal', (

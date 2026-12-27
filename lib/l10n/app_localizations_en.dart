@@ -3023,7 +3023,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pacingRange(String start, String end) {
-    return '$start–$end km';
+    return '$start–$end km';
   }
 
   @override
@@ -3065,6 +3065,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String fuelStep(int minute, String sport, int carbs, int fluid) {
     return '$minute min · $sport: $carbs g carbs, $fluid ml';
+  }
+
+  @override
+  String raceRange(String low, String high) {
+    return 'Likely range: $low–$high';
+  }
+
+  @override
+  String get raceConfidenceHigh => 'Good basis: recent race';
+
+  @override
+  String get raceConfidenceMedium => 'Fair basis';
+
+  @override
+  String get raceConfidenceLow => 'Rough estimate';
+
+  @override
+  String get raceBasedOn => 'Based on';
+
+  @override
+  String raceEvidenceRace(String distance, String time, String date) {
+    return 'Race $distance in $time, $date';
+  }
+
+  @override
+  String raceEvidenceTraining(String distance, String time) {
+    return 'Fastest $distance in training: $time';
+  }
+
+  @override
+  String get raceEvidenceCs => 'Critical speed from your pace curve';
+
+  @override
+  String get raceEvidenceThreshold => 'Your threshold pace setting';
+
+  @override
+  String get raceHintNoRace =>
+      'No recent race found. Mark a run as a race in Intervals.icu, or run an all-out 3 to 5 km, to sharpen this.';
+
+  @override
+  String get raceHintSubmax =>
+      'Your training runs look easier than your threshold suggests, so you may be faster than this.';
+
+  @override
+  String raceBacktest(int count, String pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Checked on $count of your past races: off by $pct % on average.',
+      one: 'Checked on 1 of your past races: off by $pct % on average.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7577,7 +7629,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planGoalBrickHelp =>
-      'A short run straight off the long ride, in build and peak weeks.';
+      'A run straight off the long ride in build weeks. It trains the first minutes off the bike, not extra fitness, and its minutes come out of an easy run.';
+
+  @override
+  String get planGoalRaceDistance => 'Race distance';
+
+  @override
+  String get planGoalRaceDistanceNone => 'Not set (always 20 min)';
+
+  @override
+  String planGoalBrickDose(int a, int b, int c) {
+    return 'First $a min easy, then $b min, close to the race $c min with race effort.';
+  }
+
+  @override
+  String get planGoalBrickNeedsTwo => 'Bricks need two sessions a day.';
+
+  @override
+  String planGoalBricksOn(String rhythm, String distance) {
+    return 'Bricks: $rhythm · $distance';
+  }
+
+  @override
+  String get planGoalBricksOff => 'No bricks. Edit the goal to add them.';
+
+  @override
+  String planWeekBrick(int min, String stage) {
+    return 'Brick: $min min run off the long ride ($stage)';
+  }
+
+  @override
+  String get planBrickStageFirst => 'first steps';
+
+  @override
+  String get planBrickStageBuild => 'build';
+
+  @override
+  String get planBrickStageSpecific => 'race effort';
+
+  @override
+  String get planBrickTipFirst =>
+      'Start within 5 minutes of the ride. Keep it easy: heavy legs in the first minutes are normal.';
+
+  @override
+  String get planBrickTipBuild =>
+      'Start within 5 minutes. Short, quick steps first, then let the pace come.';
+
+  @override
+  String get planBrickTipSpecific =>
+      'Rehearse race day: same shoes, same fuel. Hold back for the first 5 minutes.';
+
+  @override
+  String get swimLevelTitle => 'Swim technique';
+
+  @override
+  String get swimLevelBasic => 'Standard';
+
+  @override
+  String get swimLevelAdvanced => 'Advanced';
+
+  @override
+  String get swimLevelSpecialist => 'Specialist';
+
+  @override
+  String get swimLevelBasicHelp => 'One simple drill every second week.';
+
+  @override
+  String get swimLevelAdvancedHelp =>
+      'You swim 400 m freestyle without a break. Full technique sets every second week.';
+
+  @override
+  String get swimLevelSpecialistHelp =>
+      'You have a swim background and hold about 1:35 per 100 m or faster at threshold. A technique set every build week. Needs healthy shoulders.';
+
+  @override
+  String get techniqueSets => 'Technique sets';
+
+  @override
+  String get techniqueUseSet => 'Use this set';
+
+  @override
+  String get techniqueHow => 'How';
+
+  @override
+  String get techniqueCue => 'Think';
+
+  @override
+  String get techniqueFault => 'Common fault';
+
+  @override
+  String get techniqueNext => 'Next step';
+
+  @override
+  String get techniqueWhen => 'When';
+
+  @override
+  String get techniqueEquipment => 'Equipment';
+
+  @override
+  String get techniqueShoulder =>
+      'Loads the shoulder. Stop if it hurts, and leave paddles, sculling and band out until it is pain-free. See a doctor or physio if pain stays.';
+
+  @override
+  String get equipmentSnorkel => 'snorkel';
+
+  @override
+  String get equipmentFins => 'fins';
+
+  @override
+  String get equipmentPaddles => 'paddles';
+
+  @override
+  String get equipmentPullBuoy => 'pull buoy';
+
+  @override
+  String get equipmentAnkleBand => 'ankle band';
+
+  @override
+  String get equipmentTempoTrainer => 'tempo trainer';
+
+  @override
+  String get chatSrcSwimTechnique => 'swim technique';
 
   @override
   String get planBrickTip => 'Brick: start within 5 minutes of the ride.';

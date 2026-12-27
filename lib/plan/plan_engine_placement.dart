@@ -82,7 +82,7 @@ extension _Placement on PlanEngine {
       final e = entries[i];
       final wanted = goal.longDays[e.sport];
       if (e.slot == SessionSlot.long && wanted != null && days[i] != wanted) {
-        notes.add('$PlanEngine.noteLongDay:${e.sport}');
+        notes.add('${PlanEngine.noteLongDay}:${e.sport}');
       }
     }
     final intervalIndexes = [

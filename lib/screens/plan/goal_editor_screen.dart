@@ -2,11 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../plan/brick_plan.dart';
 import '../../plan/knowledge.dart';
 import '../../plan/plan_models.dart';
 import '../../plan/plan_service.dart';
+import '../../plan/swim_technique.dart';
+import '../../season/race_predictor.dart';
 import '../activities/activity_icons.dart';
+import '../season/race_predictor_screen.dart' show raceSpecLabel;
 import 'plan_labels.dart';
+import '../../widgets/adaptive_choice.dart';
+import '../today/technique_sets_screen.dart' show swimLevelLabel;
 import '../../util/clock.dart';
 
 /// Edits the training goal: what the block is for, which days are free and
@@ -58,6 +64,14 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
   int? _perDay;
   late int _strength;
   late int _brickEvery;
+  String? _swimLevel;
+  bool _brickTouched = false;
+
+  /// Null = not set, only offered for a saved triathlon goal without one.
+  String? _raceDistance;
+
+  /// Follows the goal type until chosen.
+  bool _distanceAuto = false;
   late Set<int> _strengthDays;
   final _baseline = TextEditingController();
   final _ramp = TextEditingController();
@@ -86,7 +100,13 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     // (0 for goals saved before the option existed).
     _strength = goal?.strengthPerWeek ?? Goal.defaultStrengthPerWeek;
     _strengthDays = {...?goal?.strengthDays};
-    _brickEvery = goal?.brickEvery ?? 0;
+    _brickEvery = goal?.brickEvery ?? Goal.defaultBrickEvery;
+    _raceDistance = goal?.raceDistance;
+    _swimLevel = goal?.swimLevel;
+    if (goal == null || (goal.sport != Goal.triathlon)) {
+      _distanceAuto = true;
+      _raceDistance = Goal.defaultRaceDistance(_target);
+    }
     if (goal?.baselineWeeklyLoad != null) {
       _baseline.text = goal!.baselineWeeklyLoad!.round().toString();
     }
@@ -163,6 +183,8 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
       intervalDays: _intervalDays,
       maxSessionsPerDay: _perDay,
       brickEvery: _sport == Goal.triathlon ? _brickEvery : 0,
+      raceDistance: _sport == Goal.triathlon ? _raceDistance : null,
+      swimLevel: _sport == Goal.triathlon ? _swimLevel : null,
       raceTaper: widget.initial?.raceTaper ?? const {},
       strengthPerWeek: _strength,
       strengthDays: _strength == 0 ? const {} : _strengthDays,
@@ -190,6 +212,8 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
           Text(l10n.planGoalTarget, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            isExpanded: true,
+            itemHeight: null,
             initialValue: _target,
             items: [
               for (final goal in widget.knowledge.goals.values)
@@ -199,40 +223,37 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
               _target = value ?? _target;
               // A new goal type brings its template mix unless one was chosen.
               if (!_slotsTouched) _slots = _templateSlots(_target);
+              if (_distanceAuto) {
+                _raceDistance = Goal.defaultRaceDistance(_target);
+              }
             }),
           ),
           const SizedBox(height: 20),
           Text(l10n.planGoalSport, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
-          SegmentedButton<String>(
-            segments: [
-              for (final sport in Goal.sports)
-                ButtonSegment(
-                  value: sport,
-                  label: Text(sportLabel(l10n, sport)),
-                ),
-            ],
-            selected: {_sport},
-            onSelectionChanged: (s) => setState(() => _sport = s.first),
+          AdaptiveChoice<String>(
+            choiceKey: const ValueKey('goal-sport'),
+            values: Goal.sports,
+            label: (sport) => sportLabel(l10n, sport),
+            selected: _sport,
+            onSelected: (sport) => setState(() {
+              _sport = sport;
+              final saved = widget.initial;
+              // A goal that wasn't a triathlon has no brick choice yet.
+              if (_sport == Goal.triathlon &&
+                  saved != null &&
+                  saved.sport != Goal.triathlon &&
+                  !_brickTouched) {
+                _brickEvery = Goal.defaultBrickEvery;
+              }
+            }),
           ),
           if (_sport == Goal.triathlon) ...[
             const SizedBox(height: 20),
             _mixEditor(l10n, theme),
+            if ((_mix['Swim'] ?? 0) > 0) ..._swimLevelEditor(l10n, theme),
             const SizedBox(height: 20),
-            Text(l10n.planGoalBrickTitle, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            SegmentedButton<int>(
-              key: const ValueKey('brick-every'),
-              segments: [
-                ButtonSegment(value: 0, label: Text(l10n.planGoalBrickOff)),
-                ButtonSegment(value: 2, label: Text(l10n.planGoalBrickSecond)),
-                ButtonSegment(value: 1, label: Text(l10n.planGoalBrickWeekly)),
-              ],
-              selected: {_brickEvery},
-              onSelectionChanged: (s) => setState(() => _brickEvery = s.first),
-            ),
-            const SizedBox(height: 4),
-            Text(l10n.planGoalBrickHelp, style: theme.textTheme.bodySmall),
+            ..._brickEditor(l10n, theme),
           ],
           const SizedBox(height: 20),
           Text(l10n.planGoalDays, style: theme.textTheme.titleSmall),
@@ -270,14 +291,16 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              OutlinedButton.icon(
-                onPressed: _pickDate,
-                icon: const Icon(Icons.event_outlined),
-                label: Text(
-                  _eventDate == null
-                      ? l10n.planGoalEventDate
-                      : MaterialLocalizations.of(context)
-                            .formatMediumDate(_eventDate!),
+              Flexible(
+                child: OutlinedButton.icon(
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.event_outlined),
+                  label: Text(
+                    _eventDate == null
+                        ? l10n.planGoalEventDate
+                        : MaterialLocalizations.of(context)
+                              .formatMediumDate(_eventDate!),
+                  ),
                 ),
               ),
               if (_eventDate != null)
@@ -336,6 +359,100 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     );
   }
 
+  List<Widget> _swimLevelEditor(AppLocalizations l10n, ThemeData theme) {
+    final level = SwimLevel.values.asNameMap()[_swimLevel] ?? SwimLevel.basic;
+    return [
+      const SizedBox(height: 20),
+      Text(l10n.swimLevelTitle, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      AdaptiveChoice<SwimLevel>(
+        choiceKey: const ValueKey('swim-level'),
+        showSelectedIcon: false,
+        values: SwimLevel.values,
+        label: (l) => swimLevelLabel(l10n, l),
+        selected: level,
+        onSelected: (l) =>
+            setState(() => _swimLevel = l == SwimLevel.basic ? null : l.name),
+      ),
+      const SizedBox(height: 4),
+      Text(switch (level) {
+        SwimLevel.basic => l10n.swimLevelBasicHelp,
+        SwimLevel.advanced => l10n.swimLevelAdvancedHelp,
+        SwimLevel.specialist => l10n.swimLevelSpecialistHelp,
+      }, style: theme.textTheme.bodySmall),
+    ];
+  }
+
+  List<Widget> _brickEditor(AppLocalizations l10n, ThemeData theme) {
+    final distance = _raceDistance;
+    final unsetAllowed =
+        widget.initial?.sport == Goal.triathlon &&
+        widget.initial?.raceDistance == null;
+    return [
+      Text(l10n.planGoalRaceDistance, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      DropdownButtonFormField<String>(
+        key: const ValueKey('race-distance'),
+        isExpanded: true,
+        itemHeight: null,
+        initialValue: distance ?? '',
+        items: [
+          if (unsetAllowed)
+            DropdownMenuItem(
+              value: '',
+              child: Text(l10n.planGoalRaceDistanceNone),
+            ),
+          for (final id in Goal.raceDistances)
+            DropdownMenuItem(
+              value: id,
+              child: Text(raceSpecLabel(l10n, RaceSpec.byId(id)!)),
+            ),
+        ],
+        onChanged: (value) => setState(() {
+          _raceDistance = (value ?? '').isEmpty ? null : value;
+          _distanceAuto = false;
+        }),
+      ),
+      const SizedBox(height: 12),
+      Text(l10n.planGoalBrickTitle, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      AdaptiveChoice<int>(
+        choiceKey: const ValueKey('brick-every'),
+        values: const [0, 2, 1],
+        label: (every) => switch (every) {
+          0 => l10n.planGoalBrickOff,
+          2 => l10n.planGoalBrickSecond,
+          _ => l10n.planGoalBrickWeekly,
+        },
+        selected: _brickEvery,
+        onSelected: (every) => setState(() {
+          _brickEvery = every;
+          _brickTouched = true;
+        }),
+      ),
+      const SizedBox(height: 4),
+      Text(l10n.planGoalBrickHelp, style: theme.textTheme.bodySmall),
+      if (_brickEvery > 0 && distance != null)
+        Text(
+          l10n.planGoalBrickDose(
+            brickMinutes(distance, BrickStage.first),
+            brickMinutes(distance, BrickStage.build),
+            brickMinutes(distance, BrickStage.specific),
+          ),
+          key: const ValueKey('brick-dose'),
+          style: theme.textTheme.bodySmall,
+        ),
+      if (_brickEvery > 0 && (_perDay ?? 2) == 1)
+        Text(
+          l10n.planGoalBrickNeedsTwo,
+          key: const ValueKey('brick-needs-two'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.error,
+          ),
+        ),
+    ];
+  }
+
   Widget _weeksEditor(AppLocalizations l10n, ThemeData theme) {
     final shown =
         _weeks ??
@@ -383,6 +500,52 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     );
   }
 
+  /// A section title with its total, which moves below when both don't fit.
+  Widget _totalHeader(ThemeData theme, String title, Widget total) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 8,
+      children: [
+        Text(title, style: theme.textTheme.titleSmall),
+        total,
+      ],
+    ),
+  );
+
+  /// A share's label beside its slider; above it at large text.
+  Widget _shareRow({
+    Widget? icon,
+    required String label,
+    required double labelWidth,
+    required Widget slider,
+  }) {
+    final lead = [
+      if (icon != null) ...[icon, const SizedBox(width: 8)],
+    ];
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ...lead,
+              Expanded(child: Text(label)),
+            ],
+          ),
+          slider,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        ...lead,
+        SizedBox(width: labelWidth, child: Text(label)),
+        Expanded(child: slider),
+      ],
+    );
+  }
+
   Widget _mixEditor(AppLocalizations l10n, ThemeData theme) {
     final scheme = theme.colorScheme;
     final total = Goal.triathlonSports.fold<int>(
@@ -393,51 +556,38 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.planGoalMixTitle,
-                style: theme.textTheme.titleSmall,
-              ),
+        _totalHeader(
+          theme,
+          l10n.planGoalMixTitle,
+          Text(
+            l10n.planGoalMixTotal(total),
+            key: const ValueKey('goal-mix-total'),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: ok ? scheme.primary : scheme.error,
+              fontWeight: FontWeight.w700,
             ),
-            Text(
-              l10n.planGoalMixTotal(total),
-              key: const ValueKey('goal-mix-total'),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: ok ? scheme.primary : scheme.error,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+          ),
         ),
         for (final sport in Goal.triathlonSports)
-          Row(
-            children: [
-              Icon(activityTypeIcon(sport), color: sportColor(sport, scheme)),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 96,
-                child: Text(
-                  l10n.planGoalMixShare(
-                    sportLabel(l10n, sport),
-                    _mix[sport] ?? 0,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Slider(
-                  key: ValueKey('goal-mix-$sport'),
-                  value: (_mix[sport] ?? 0).toDouble(),
-                  max: 100,
-                  divisions: 20,
-                  activeColor: sportColor(sport, scheme),
-                  label: '${_mix[sport] ?? 0}%',
-                  onChanged: (value) =>
-                      setState(() => _mix[sport] = value.round()),
-                ),
-              ),
-            ],
+          _shareRow(
+            icon: Icon(
+              activityTypeIcon(sport),
+              color: sportColor(sport, scheme),
+            ),
+            labelWidth: 96,
+            label: l10n.planGoalMixShare(
+              sportLabel(l10n, sport),
+              _mix[sport] ?? 0,
+            ),
+            slider: Slider(
+              key: ValueKey('goal-mix-$sport'),
+              value: (_mix[sport] ?? 0).toDouble(),
+              max: 100,
+              divisions: 20,
+              activeColor: sportColor(sport, scheme),
+              label: '${_mix[sport] ?? 0}%',
+              onChanged: (value) => setState(() => _mix[sport] = value.round()),
+            ),
           ),
       ],
     );
@@ -454,45 +604,33 @@ class _GoalEditorScreenState extends State<GoalEditorScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.planGoalSlotsTitle,
-                style: theme.textTheme.titleSmall,
-              ),
+        _totalHeader(
+          theme,
+          l10n.planGoalSlotsTitle,
+          Text(
+            l10n.planGoalMixTotal(total),
+            key: const ValueKey('goal-slots-total'),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: total == 100 ? scheme.primary : scheme.error,
+              fontWeight: FontWeight.w700,
             ),
-            Text(
-              l10n.planGoalMixTotal(total),
-              key: const ValueKey('goal-slots-total'),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: total == 100 ? scheme.primary : scheme.error,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+          ),
         ),
         for (final k in Goal.slotKeys)
-          Row(
-            children: [
-              SizedBox(
-                width: 130,
-                child: Text('${label(k)}: ${_slots[k] ?? 0}%'),
-              ),
-              Expanded(
-                child: Slider(
-                  key: ValueKey('goal-slot-$k'),
-                  value: (_slots[k] ?? 0).toDouble(),
-                  max: 100,
-                  divisions: 20,
-                  label: '${_slots[k] ?? 0}%',
-                  onChanged: (v) => setState(() {
-                    _slots[k] = v.round();
-                    _slotsTouched = true;
-                  }),
-                ),
-              ),
-            ],
+          _shareRow(
+            labelWidth: 130,
+            label: '${label(k)}: ${_slots[k] ?? 0}%',
+            slider: Slider(
+              key: ValueKey('goal-slot-$k'),
+              value: (_slots[k] ?? 0).toDouble(),
+              max: 100,
+              divisions: 20,
+              label: '${_slots[k] ?? 0}%',
+              onChanged: (v) => setState(() {
+                _slots[k] = v.round();
+                _slotsTouched = true;
+              }),
+            ),
           ),
         if (_slotsTouched)
           TextButton(

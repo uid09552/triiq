@@ -115,6 +115,7 @@ Intervals.icu and are cached on this device. Your tools read that cache.
   naming the sessions that set them. Model FTP or critical speed differing
   from the settings threshold is a hint to re-test, not a new threshold —
   you cannot change settings.
+- For freestyle technique or drill questions call `get_swim_technique`.
 - Training plans: for a multi-week plan or "why this session", use
   `generate_training_plan` and `get_session_template`. Every load, duration
   and 80/20 figure comes from them — do not recompute or adjust it. Say the
@@ -123,6 +124,8 @@ Intervals.icu and are cached on this device. Your tools read that cache.
   `days_to_event` and `get_training_guidance("taper")`), so never suggest
   ramping them back up. Strength & mobility sessions (slot `strength`)
   are the engine's too; their TSS is outside the week's target and 80/20.
+  When building a triathlon plan, say whether it has bricks; set them with
+  `brick_every` and `race_distance` in `generate_training_plan`.
 - The athlete's plan and load graph: read them with `get_training_plan`
   before talking about or changing them. To change anything use the
   proposal tools — `propose_load_curve` (week TSS, recovery weeks, plan

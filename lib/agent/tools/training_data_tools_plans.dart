@@ -64,28 +64,67 @@ extension _PlanToolHandlers on TrainingDataTools {
       };
     }
 
-    final goal = Goal(
-      targetType: goalType,
-      weekdays: weekdays ?? saved!.weekdays,
-      weeklyHours: hours ?? saved!.weeklyHours,
-      sport: (args['sport'] as String?) ?? saved?.sport ?? 'Run',
-      eventDate: saved?.eventDate,
-      baselineWeeklyLoad:
-          (args['baseline_weekly_load'] as num?)?.toDouble() ??
-          saved?.baselineWeeklyLoad,
-      maxWeeklyIncrease: saved?.maxWeeklyIncrease,
-      maxCtlRamp: saved?.maxCtlRamp,
-      weeks: (weeksArg as num?)?.toInt() ?? saved?.weeks,
-      sportMix: mix ?? saved?.sportMix ?? Goal.defaultSportMix,
-      loadFactors: factors ?? saved?.loadFactors ?? const [],
-      strengthPerWeek:
-          (strengthArg as num?)?.toInt() ?? saved?.strengthPerWeek ?? 0,
-      strengthDays: {
-        ...?saved?.strengthDays.where(
-          (d) => (weekdays ?? saved.weekdays).contains(d),
-        ),
-      },
-    );
+    final brickArg = args['brick_every'];
+    if (brickArg != null &&
+        (brickArg is! num || !const [0, 1, 2].contains(brickArg))) {
+      return {
+        'error':
+            'brick_every must be 0 (none), 1 (weekly) or 2 (every 2nd week).',
+      };
+    }
+    final distanceArg = args['race_distance'];
+    if (distanceArg != null && !Goal.raceDistances.contains(distanceArg)) {
+      return {
+        'error':
+            'race_distance must be one of ${Goal.raceDistances.join(', ')}.',
+      };
+    }
+
+    final sport = (args['sport'] as String?) ?? saved?.sport ?? 'Run';
+    final triathlon = sport == Goal.triathlon;
+    final brickEvery = (brickArg as num?)?.toInt();
+    final strength = (strengthArg as num?)?.toInt();
+    // A saved goal that becomes a triathlon has no brick choice yet.
+    final toTriathlon = triathlon && saved != null && !saved.isTriathlon;
+    // A saved goal keeps everything that isn't passed (preferences included);
+    // a fresh triathlon goal starts with bricks like the goal editor's.
+    final goal =
+        (saved?.copyWith(
+                  targetType: goalType,
+                  weekdays: weekdays,
+                  weeklyHours: hours,
+                  sport: sport,
+                  baselineWeeklyLoad: (args['baseline_weekly_load'] as num?)
+                      ?.toDouble(),
+                  weeks: (weeksArg as num?)?.toInt(),
+                  sportMix: mix,
+                  loadFactors: factors,
+                  strengthPerWeek: strength,
+                  brickEvery:
+                      brickEvery ??
+                      (toTriathlon ? Goal.defaultBrickEvery : null),
+                  raceDistance:
+                      distanceArg as String? ??
+                      (toTriathlon ? Goal.defaultRaceDistance(goalType) : null),
+                ) ??
+                Goal(
+                  targetType: goalType,
+                  weekdays: weekdays!,
+                  weeklyHours: hours!,
+                  sport: sport,
+                  baselineWeeklyLoad: (args['baseline_weekly_load'] as num?)
+                      ?.toDouble(),
+                  weeks: (weeksArg as num?)?.toInt(),
+                  sportMix: mix ?? Goal.defaultSportMix,
+                  loadFactors: factors ?? const [],
+                  strengthPerWeek: strength ?? 0,
+                  brickEvery:
+                      brickEvery ?? (triathlon ? Goal.defaultBrickEvery : 0),
+                  raceDistance:
+                      distanceArg as String? ??
+                      (triathlon ? Goal.defaultRaceDistance(goalType) : null),
+                ))
+            .withoutStalePreferences();
 
     final now = _clock();
     final requested = TrainingDataTools._parseDate(args['start_date']);
@@ -118,6 +157,8 @@ extension _PlanToolHandlers on TrainingDataTools {
       'start_date': TrainingDataTools._isoDate(plan.startDate),
       'baseline_weekly_load': plan.baselineLoad.round(),
       if (plan.sportMix.isNotEmpty) 'sport_mix': plan.sportMix,
+      if (goal.isTriathlon) 'brick_every': goal.brickEvery,
+      if (goal.isTriathlon) 'race_distance': goal.raceDistance,
       'weeks': [
         for (final week in plan.weeks)
           {
@@ -155,6 +196,8 @@ extension _PlanToolHandlers on TrainingDataTools {
                   'name': s.name,
                   'minutes': s.minutes,
                   'load': s.load,
+                  if (isBrickRun(s))
+                    'brick': brickStageOf(s.templateId)?.name ?? 'fixed',
                 },
             ],
           },
@@ -171,6 +214,71 @@ extension _PlanToolHandlers on TrainingDataTools {
           '80/20 share. Nothing is saved: the '
           'athlete sees a card under your reply; Apply opens the plan '
           'preview, where they take the plan (or open the Plan screen).',
+    };
+  }
+
+  /// The technique sets and drills the plan and Train now use.
+  Future<Map<String, dynamic>> _swimTechnique(Map<String, dynamic> args) async {
+    final knowledge = await _knowledge.load();
+    final levelArg = args['level'];
+    final level = SwimLevel.values.asNameMap()[levelArg];
+    if (levelArg != null && (level == null || level == SwimLevel.basic)) {
+      return {'error': 'level must be advanced or specialist.'};
+    }
+    final id = args['id'] as String?;
+    final sets = [
+      for (final s in knowledge.swimSets)
+        if ((level == null || s.level == level) && (id == null || s.id == id))
+          s,
+    ];
+    final drills = [
+      for (final d in knowledge.drills.values)
+        if (id == null
+            ? level == null || d.levels.contains(level)
+            : d.id == id || sets.any((s) => s.drillIds.contains(d.id)))
+          d,
+    ];
+    if (id != null && sets.isEmpty && drills.isEmpty) {
+      return {
+        'error': 'Unknown id "$id".',
+        'sets': [for (final s in knowledge.swimSets) s.id],
+        'drills': knowledge.drills.keys.toList(),
+      };
+    }
+    return {
+      'sets': [
+        for (final s in sets)
+          {
+            'id': s.id,
+            'level': s.level.name,
+            'shoulder_load': s.load,
+            'name': s.text('en').name,
+            'purpose': s.text('en').purpose,
+            'when': s.text('en').when,
+            'drills': s.drillIds.toList(),
+            // At 60 minutes, the usual swim length.
+            if (id != null)
+              'steps': renderSwimSet(s, knowledge.drills, 60).description,
+          },
+      ],
+      'drills': [
+        for (final d in drills)
+          {
+            'id': d.id,
+            'name': d.text('en').name,
+            'equipment': d.equipment,
+            'shoulder_load': d.shoulderLoad,
+            'purpose': d.text('en').purpose,
+            'how': d.text('en').how,
+            'cue': d.text('en').cue,
+            'common_fault': d.text('en').fault,
+            'next_step': d.text('en').progression,
+            'when': d.text('en').when,
+          },
+      ],
+      'note':
+          'Always follow a drill with normal swimming. Sets and drills with '
+          'medium or high shoulder_load: stop on pain.',
     };
   }
 

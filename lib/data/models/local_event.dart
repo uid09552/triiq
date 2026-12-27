@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:triiq/client/intervalls/intervalls_client.dart';
+
 import '../../util/clock.dart';
 
 /// A *planned* calendar entry from Intervals.icu — a prescribed workout, a
@@ -65,6 +66,7 @@ class LocalEvent {
   static const planSessionKey = 'triiq_plan_session';
   static const planSentKey = 'triiq_plan_sent';
   static const planSlotKey = 'triiq_plan_slot';
+  static const planTemplateKey = 'triiq_plan_template';
 
   /// Whether this is one of TriIQ's own plan sessions.
   bool get isPlanSession => raw[planSessionKey] != null;
@@ -77,6 +79,9 @@ class LocalEvent {
 
   /// For a plan session: its slot name (`z2`, `intervals`, `long`).
   String? get planSessionSlot => raw[planSlotKey] as String?;
+
+  /// For a plan session: the template it was built from.
+  String? get planSessionTemplateId => raw[planTemplateKey] as String?;
 
   /// When the entry starts, from `start_date_local`, falling back to the
   /// cached day. Null only if neither parses.

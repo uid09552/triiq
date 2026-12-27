@@ -202,6 +202,88 @@ void main() {
     expect(first['sessions'], hasLength(3));
   });
 
+  test('saved preferences and brick choices survive a new plan', () async {
+    await cacheFourWeeks();
+    await GoalStore().save(
+      const Goal(
+        targetType: 'long_distance',
+        sport: Goal.triathlon,
+        weekdays: {1, 2, 3, 4, 5, 6, 7},
+        weeklyHours: 14,
+        brickEvery: 1,
+        raceDistance: 'olympic',
+        maxSessionsPerDay: 2,
+      ),
+    );
+
+    final result = await call('generate_training_plan', {'weeks': 6});
+
+    expect(result['brick_every'], 1);
+    expect(result['race_distance'], 'olympic');
+    final sessions = [
+      for (final w in result['weeks'] as List)
+        ...(w as Map)['sessions'] as List,
+    ];
+    expect(sessions.any((s) => (s as Map)['brick'] != null), isTrue);
+  });
+
+  test('a saved run goal switched to triathlon gets bricks', () async {
+    await cacheFourWeeks();
+    await GoalStore().save(
+      const Goal(
+        targetType: 'short_event',
+        weekdays: {1, 2, 3, 4, 5, 6, 7},
+        weeklyHours: 10,
+      ),
+    );
+
+    final result = await call('generate_training_plan', {'sport': 'Triathlon'});
+    expect(result['brick_every'], 2);
+    expect(result['race_distance'], 'olympic');
+
+    final off = await call('generate_training_plan', {
+      'sport': 'Triathlon',
+      'brick_every': 0,
+      'race_distance': 'sprint',
+    });
+    expect(off['brick_every'], 0);
+    expect(off['race_distance'], 'sprint');
+  });
+
+  test(
+    'a new triathlon from chat starts with bricks; bad values fail',
+    () async {
+      await cacheFourWeeks();
+      final tri = {...args, 'sport': 'Triathlon'};
+
+      final result = await call('generate_training_plan', tri);
+      expect(result['brick_every'], 2);
+      expect(result['race_distance'], 'half70');
+
+      final off = await call('generate_training_plan', {
+        ...tri,
+        'brick_every': 0,
+        'race_distance': 'sprint',
+      });
+      expect(off['brick_every'], 0);
+      expect(off['race_distance'], 'sprint');
+      expect(
+        (await call('generate_training_plan', {
+          ...tri,
+          'brick_every': 3,
+        }))['error'],
+        contains('brick_every'),
+      );
+      expect(
+        (await call('generate_training_plan', {
+          ...tri,
+          'race_distance': 'ultra',
+        }))['error'],
+        contains('race_distance'),
+      );
+    },
+  );
+
   test(
     'bad arguments come back as an error string, not an exception',
     () async {

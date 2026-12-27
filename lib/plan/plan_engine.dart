@@ -7,6 +7,7 @@ import 'knowledge.dart';
 import 'load_curve.dart';
 import 'plan_models.dart';
 import 'race_plan.dart';
+import 'swim_technique.dart';
 import 'strength.dart';
 import '../util/clock.dart';
 
@@ -489,7 +490,34 @@ class PlanEngine {
       );
       final load = weekLoad * entry.fraction;
       final targetMinutes = _roundTo5(load / template.tssPerHour * 60);
-      final technique = _isTechniqueSession(entry, phase, weekIndex);
+      final level = SwimLevel.values.asNameMap()[goal.swimLevel];
+      final technique = _isTechniqueSession(entry, phase, weekIndex, level);
+      if (technique && level != null && targetMinutes >= 30) {
+        final sets = swimSetsFor(knowledge.swimSets, level);
+        if (sets.isNotEmpty) {
+          final turn = level == SwimLevel.specialist
+              ? weekIndex
+              : weekIndex ~/ 2;
+          final set = sets[turn % sets.length];
+          final rendered = renderSwimSet(set, knowledge.drills, targetMinutes);
+          sessions.add(
+            PlanSession(
+              weekIndex: weekIndex,
+              date: _plusDays(weekStart, days[n] - 1),
+              slot: entry.slot,
+              templateId: swimSetTemplateId(set.id),
+              name: set.text('en').name,
+              sport: entry.sport,
+              minutes: rendered.minutes,
+              load: (rendered.minutes / 60 * template.tssPerHour).round(),
+              lowMinutes: rendered.minutes * (1 - rendered.hardShare),
+              description: rendered.description,
+              techniqueFocus: true,
+            ),
+          );
+          continue;
+        }
+      }
       final drill = technique
           ? _techniqueDrills[(weekIndex ~/ 2) % _techniqueDrills.length]
           : null;
@@ -529,16 +557,21 @@ class PlanEngine {
     'High-elbow catch',
   ];
 
-  /// The swim Z2 session, on every other build/build_plus/peak week, is a
-  /// technique session rather than plain aerobic swim — never in a recovery
+  /// The swim Z2 session, on every other build/build_plus/peak week (every
+  /// one for a specialist), is a technique session rather than plain aerobic swim — never in a recovery
   /// or taper week, and never the swim interval session (the week's one
   /// hard swim effort). Deterministic so it's testable with no AI involved;
   /// what the session actually *says* is the content-generation pass's job.
-  static bool _isTechniqueSession(_Entry entry, String phase, int weekIndex) =>
+  static bool _isTechniqueSession(
+    _Entry entry,
+    String phase,
+    int weekIndex,
+    SwimLevel? level,
+  ) =>
       entry.sport == 'Swim' &&
       entry.slot == SessionSlot.z2 &&
       const {buildPhase, 'build_plus', 'peak'}.contains(phase) &&
-      weekIndex.isEven;
+      (level == SwimLevel.specialist || weekIndex.isEven);
 
   /// [day] plus [days] calendar days at midnight — not 24-hour steps, which
   /// land on 23:00 of the day before once a clock change is in between.

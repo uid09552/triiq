@@ -129,8 +129,10 @@ List<EffortSession> parsePaceEfforts(
   return out;
 }
 
-typedef EffortsFetcher =
-    Future<List<EffortSession>> Function(CurveSport sport, int days);
+typedef EffortsFetcher = Future<List<EffortSession>> Function(
+  CurveSport sport,
+  int days,
+);
 
 /// Per-session best efforts, fetched once and kept in SQLite beside the other
 /// cached streams (under `efforts:` keys) for [maxAge].
@@ -151,6 +153,32 @@ class BestEffortsRepository {
 
   static String _key(CurveSport sport, int days) =>
       'efforts:${sport.name}:$days';
+
+  /// Whatever is cached for [sport], from the longest window stored; never
+  /// fetches.
+  Future<List<EffortSession>> cachedAny(CurveSport sport) async {
+    final db = await _database.database;
+    final rows = await db.query(
+      'activity_streams',
+      where: 'activity_id LIKE ?',
+      whereArgs: ['efforts:${sport.name}:%'],
+    );
+    var days = -1;
+    String? data;
+    for (final row in rows) {
+      final d = int.tryParse((row['activity_id'] as String).split(':').last);
+      if (d != null && d > days) {
+        days = d;
+        data = row['data'] as String;
+      }
+    }
+    if (data == null) return const [];
+    final json = jsonDecode(data) as Map<String, dynamic>;
+    return [
+      for (final s in json['sessions'] as List? ?? const [])
+        ?EffortSession.fromJson(s as Map<String, dynamic>),
+    ];
+  }
 
   Future<List<EffortSession>> load(
     CurveSport sport,

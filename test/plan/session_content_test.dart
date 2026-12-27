@@ -213,4 +213,68 @@ void main() {
 
     expect(sentPrompt, contains('"technique_focus":true'));
   });
+
+  test('a brick run is neither sent nor rewritten', () async {
+    final brick = session().copyWith(description: '- 5m 75% Pace ease down');
+    final run = PlanSession(
+      weekIndex: 0,
+      date: brick.date,
+      slot: SessionSlot.z2,
+      templateId: 'brick_run.first',
+      name: 'Brick run: first steps',
+      sport: 'Run',
+      minutes: 15,
+      load: 14,
+      lowMinutes: 15,
+      description: '- 15m 76% Pace easy, short quick steps',
+    );
+    String? sent;
+    final g = generator(configured, (settings, messages) async {
+      sent = messages.last.contentAsString;
+      return reply(
+        jsonEncode([
+          for (var i = 0; i < 2; i++)
+            {
+              'index': i,
+              'name': 'Rewritten',
+              'short_description': 'Rewritten.',
+              'description': '- 10m 60%',
+            },
+        ]),
+      );
+    });
+
+    final result = await g.enrich(plan([session(), run]));
+
+    expect(sent, isNot(contains('"index":1')));
+    expect(result.sessions.first.name, 'Rewritten');
+    expect(result.sessions.last.name, 'Brick run: first steps');
+    expect(result.sessions.last.description, run.description);
+  });
+
+  test('a technique set is left as written', () async {
+    final set = PlanSession(
+      weekIndex: 0,
+      date: DateTime(2026, 11, 2),
+      slot: SessionSlot.z2,
+      templateId: 'swimset.adv_catch',
+      name: 'Catch and forearm',
+      sport: 'Swim',
+      minutes: 45,
+      load: 30,
+      lowMinutes: 45,
+      description: '- 200mtr 75% Pace warm up easy',
+      techniqueFocus: true,
+    );
+    var called = false;
+    final g = generator(configured, (settings, messages) async {
+      called = true;
+      return reply('[]');
+    });
+
+    final result = await g.enrich(plan([set]));
+
+    expect(called, isFalse);
+    expect(result.sessions.single.description, set.description);
+  });
 }

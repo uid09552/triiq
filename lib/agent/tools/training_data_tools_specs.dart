@@ -84,8 +84,9 @@ extension _ToolSpecs on TrainingDataTools {
           'and forecast race-day form. race is one of: '
           '${RaceSpec.presets.map((p) => p.id).join(', ')}. Optional '
           'race_date (YYYY-MM-DD) to include the forecast form, hot (bool). '
-          'Legs without data come back in missing_legs. A model estimate — '
-          'say so. Read-only.',
+          'Legs without data come back in missing_legs. A 5 or 10 km run also '
+          'returns range_seconds, confidence and evidence: quote the range, '
+          'not only the point. A model estimate — say so. Read-only.',
       schema: {
         'type': 'object',
         'properties': {
@@ -386,9 +387,38 @@ extension _ToolSpecs on TrainingDataTools {
                 'saved goal\'s, else 0). The engine sets their phase, '
                 'day and content.',
           },
+          'brick_every': {
+            'type': 'integer',
+            'description':
+                'Triathlon only: a run off the long ride every N build '
+                'weeks; 0 none, 1 weekly, 2 every 2nd week (default: the '
+                'saved goal\'s, else 2).',
+          },
+          'race_distance': {
+            'type': 'string',
+            'description':
+                'Triathlon only, sizes the bricks: sprint, olympic, half70 '
+                'or full140.',
+          },
         },
       },
       run: (args) => _generatePlan(args),
+    ),
+    _tool(
+      name: 'get_swim_technique',
+      description:
+          'Freestyle technique sets and drills for advanced and specialist '
+          'swimmers: purpose, how, cue, common fault and equipment. Optional '
+          'level (advanced, specialist) and id (a set or drill; a set id also '
+          'returns its steps). Read-only.',
+      schema: const {
+        'type': 'object',
+        'properties': {
+          'level': {'type': 'string'},
+          'id': {'type': 'string'},
+        },
+      },
+      run: (args) => _swimTechnique(args),
     ),
     _tool(
       name: 'get_session_template',

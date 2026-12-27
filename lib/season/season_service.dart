@@ -1,17 +1,37 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/intervals_session.dart';
+import '../data/models/local_activity.dart';
 import '../data/models/local_event.dart';
 import '../data/models/local_wellness.dart';
 import '../data/planned_items.dart';
+import '../data/repositories/activities_repository.dart';
+import '../data/repositories/events_repository.dart';
 import '../data/repositories/wellness_repository.dart';
+import '../diagnostics/error_log.dart';
+import '../evaluation/best_efforts.dart';
 import '../evaluation/performance_curves.dart';
+import '../evaluation/session_evaluator.dart' show sportFamily;
 import '../plan/plan_models.dart';
 import '../util/dates.dart';
 import 'fitness_forecast.dart';
 import 'illness_mode.dart';
+import 'brick_analysis.dart';
 import 'race_predictor.dart';
+import 'run_estimator.dart';
 import 'season_timeline.dart';
 import '../util/clock.dart';
+
+typedef _RunEvidenceData = ({
+  List<RunEffort> races,
+  List<RunEffort> efforts,
+  double? criticalSpeed,
+  double? dPrime,
+  double? thresholdSpeed,
+  double? weeklyKm,
+  RunBacktest? backtest,
+  DateTime today,
+});
 
 /// Everything the Season screen shows, computed from the local cache.
 class SeasonSnapshot {
@@ -53,8 +73,10 @@ class SeasonSnapshot {
   ForecastDay? onRaceDay(SeasonRace race) => forecastOn(forecast, race.date);
 }
 
-typedef PlannedLoader =
-    Future<List<LocalEvent>> Function(String oldest, String newest);
+typedef PlannedLoader = Future<List<LocalEvent>> Function(
+  String oldest,
+  String newest,
+);
 
 /// Reads the cache and runs the season / forecast / illness rules.
 class SeasonService {
@@ -211,12 +233,27 @@ class SeasonService {
 /// Builds [RaceInputs] from the cached curves and fitness for the Race
 /// predictor screen.
 class RaceInputsLoader {
-  RaceInputsLoader({PerformanceCurvesRepository? curves, SeasonService? season})
-    : _curves = curves ?? PerformanceCurvesRepository(),
-      _season = season ?? SeasonService();
+  RaceInputsLoader({
+    PerformanceCurvesRepository? curves,
+    SeasonService? season,
+    ActivitiesRepository? activities,
+    EventsRepository? events,
+    BestEffortsRepository? efforts,
+    this.session,
+  }) : _curves = curves ?? PerformanceCurvesRepository(),
+       _season = season ?? SeasonService(),
+       _activities = activities ?? ActivitiesRepository(),
+       _events = events ?? EventsRepository(),
+       _efforts = efforts ?? BestEffortsRepository();
 
   final PerformanceCurvesRepository _curves;
   final SeasonService _season;
+  final ActivitiesRepository _activities;
+  final EventsRepository _events;
+  final BestEffortsRepository _efforts;
+
+  /// Test seam for the threshold pace; the app's session when null.
+  final IntervalsSession? session;
 
   Future<RaceInputs> load({DateTime? raceDay, bool hot = false}) async {
     Future<PerformanceCurves?> get(CurveSport s, CurveMetric m) async {
@@ -263,6 +300,7 @@ class RaceInputsLoader {
       form = forecastOn(snapshot.forecast, raceDay)?.form;
     }
     final ftp = power?.period('s0')?.model?.ftp ?? powerPeriod?.model?.ftp;
+    final evidence = await _runEvidence(run);
     return RaceInputs(
       runBests: bests(run),
       swimBests: bests(swim),
@@ -274,7 +312,201 @@ class RaceInputsLoader {
       ctl: snapshot.startCtl,
       raceDayForm: form,
       hot: hot,
+      runRaces: evidence.races,
+      runEfforts: evidence.efforts,
+      runCriticalSpeed: evidence.criticalSpeed,
+      runDPrime: evidence.dPrime,
+      runThresholdSpeed: evidence.thresholdSpeed,
+      weeklyRunKm: evidence.weeklyKm,
+      runBacktest: evidence.backtest,
+      today: evidence.today,
     );
+  }
+
+  /// What the 5 / 10 km estimate reads beyond the best curve points: races,
+  /// dated training splits, the pace model, threshold and volume. Every read
+  /// fails on its own, never the prediction.
+  Future<_RunEvidenceData> _runEvidence(PerformanceCurves? curves) async {
+    final today = dateOnly(clockNow());
+    final yearAgo = isoDate(DateTime(today.year, today.month, today.day - 365));
+
+    var runs = const <LocalActivity>[];
+    // Run legs off the bike: efforts, but too slow to stand for a race.
+    var offBike = const <String>{};
+    try {
+      final all = await _activities.getRange(yearAgo, isoDate(today));
+      runs = [
+        for (final a in all)
+          if (sportFamily(a.type) == 'run') a,
+      ];
+      offBike = {
+        for (final b in findBricks(all))
+          if (b.kind == BrickKind.bikeRun) b.second.id,
+      };
+    } catch (e, st) {
+      logCaught('race_inputs', e, st);
+    }
+
+    var raceDays = const <String>{};
+    try {
+      raceDays = {
+        for (final e in await _events.getRange(yearAgo, isoDate(today)))
+          if ((e.category ?? '').startsWith('RACE') &&
+              (e.type == null || e.type == 'Run'))
+            e.date,
+      };
+    } catch (e, st) {
+      logCaught('race_inputs', e, st);
+    }
+
+    final races = <RunEffort>[];
+    try {
+      final longest = <String, LocalActivity>{};
+      for (final a in runs) {
+        final cur = longest[a.date];
+        if (cur == null || (a.distance ?? 0) > (cur.distance ?? 0)) {
+          longest[a.date] = a;
+        }
+      }
+      for (final a in runs) {
+        final flagged =
+            a.raw['race'] == true ||
+            a.raw['sub_type'] == 'RACE' ||
+            (raceDays.contains(a.date) && identical(longest[a.date], a));
+        if (!flagged || offBike.contains(a.id)) continue;
+        final moving = a.movingTime;
+        final elapsed = (a.raw['elapsed_time'] as num?)?.toInt();
+        final distance = a.distance;
+        if (moving == null || moving <= 0 || distance == null) continue;
+        final seconds = elapsed != null && elapsed <= moving * 1.03
+            ? elapsed
+            : moving;
+        races.add(
+          RunEffort(
+            metres: _snapDistance(distance),
+            seconds: seconds.toDouble(),
+            date: DateTime.tryParse(a.date),
+            activityId: a.id,
+            name: a.name,
+            isRace: true,
+          ),
+        );
+      }
+    } catch (e, st) {
+      logCaught('race_inputs', e, st);
+    }
+    final raceIds = {for (final r in races) r.activityId};
+
+    final efforts = <RunEffort>[];
+    final seen = <(double, double, String?)>{};
+    void addEffort(
+      double metres,
+      double seconds,
+      String? id,
+      DateTime? date,
+      String? name,
+    ) {
+      if (id != null && raceIds.contains(id)) return;
+      if (!seen.add((metres, seconds, id))) return;
+      efforts.add(
+        RunEffort(
+          metres: metres,
+          seconds: seconds,
+          date: date,
+          activityId: id,
+          name: name,
+        ),
+      );
+    }
+
+    CurveModel? model;
+    try {
+      var periods = [
+        for (final id in const ['42d', 's0'])
+          if (curves?.period(id) case final p? when !p.isEmpty) p,
+      ];
+      if (periods.isEmpty) {
+        periods = [?curves?.period('s1')];
+      }
+      for (final period in periods) {
+        for (final point in period.points) {
+          final source = curves!.activities[point.activityId];
+          addEffort(
+            point.x,
+            point.value,
+            point.activityId,
+            DateTime.tryParse(source?.date ?? ''),
+            source?.name,
+          );
+        }
+      }
+      model = curves?.period('42d')?.model ?? curves?.period('s0')?.model;
+    } catch (e, st) {
+      logCaught('race_inputs', e, st);
+    }
+
+    try {
+      for (final s in await _efforts.cachedAny(CurveSport.run)) {
+        final date = DateTime.tryParse(s.date);
+        for (var i = 0; i < effortDistances.length; i++) {
+          final v = i < s.values.length ? s.values[i] : null;
+          if (v != null) addEffort(effortDistances[i], v, s.id, date, null);
+        }
+      }
+    } catch (e, st) {
+      logCaught('race_inputs', e, st);
+    }
+
+    double? threshold;
+    try {
+      threshold = (session ?? IntervalsSession.instance)
+          .settingsForSport('Run')
+          ?.thresholdPace;
+    } catch (e, st) {
+      logCaught('race_inputs', e, st);
+    }
+
+    final since = isoDate(DateTime(today.year, today.month, today.day - 41));
+    final weeklyKm = runs.isEmpty
+        ? null
+        : runs
+                  .where((a) => a.date.compareTo(since) >= 0)
+                  .fold(0.0, (s, a) => s + (a.distance ?? 0)) /
+              6000;
+
+    RunBacktest? backtest;
+    try {
+      backtest = backtestRuns(races: races, efforts: efforts);
+    } catch (e, st) {
+      logCaught('race_inputs', e, st);
+    }
+
+    return (
+      races: races,
+      efforts: efforts,
+      criticalSpeed: model?.criticalSpeed,
+      dPrime: model?.dPrime,
+      thresholdSpeed: threshold,
+      weeklyKm: weeklyKm,
+      backtest: backtest,
+      today: today,
+    );
+  }
+
+  /// GPS drifts, so a race within 3 % of a standard distance counts as it.
+  static double _snapDistance(double metres) {
+    for (final d in const [
+      3000.0,
+      5000.0,
+      10000.0,
+      15000.0,
+      16093.0,
+      21097.5,
+      42195.0,
+    ]) {
+      if ((metres - d).abs() <= d * 0.03) return d;
+    }
+    return metres;
   }
 
   /// The best watts per duration across this season and the last 42 days.

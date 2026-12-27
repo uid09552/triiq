@@ -37,6 +37,45 @@ void main() {
       }
     });
 
+    test('ships the swim drills and sets, complete in both languages', () {
+      final knowledge = TrainingKnowledge.parse(shipped);
+
+      expect(knowledge.drills, hasLength(14));
+      expect(knowledge.swimSets, hasLength(10));
+      for (final drill in knowledge.drills.values) {
+        expect(drill.texts.keys, containsAll(['en', 'de']), reason: drill.id);
+        expect(drill.levels, isNotEmpty);
+      }
+      for (final set in knowledge.swimSets) {
+        expect(set.texts.keys, containsAll(['en', 'de']), reason: set.id);
+        for (final id in set.drillIds) {
+          expect(
+            knowledge.drills[id]!.levels,
+            contains(set.level),
+            reason: '${set.id} / $id',
+          );
+        }
+      }
+    });
+
+    test('CRLF still parses, an unknown drill drops the set', () {
+      final crlf = TrainingKnowledge.parse(shipped.replaceAll('\n', '\r\n'));
+      expect(crlf.swimSets, hasLength(10));
+
+      final broken = TrainingKnowledge.parse(
+        shipped.replaceAll('"drill": "band_pull"', '"drill": "nope"'),
+      );
+      expect(broken.swimSets, hasLength(9));
+      expect(broken.warnings.single, contains('nope'));
+
+      final old = TrainingKnowledge.parse(
+        shipped.replaceAll(RegExp('```okf-(drill|swimset)'), '```json'),
+      );
+      expect(old.drills, isEmpty);
+      expect(old.swimSets, isEmpty);
+      expect(old.warnings, isEmpty);
+    });
+
     test('ships the load-curve rules', () {
       final rules = TrainingKnowledge.parse(shipped).rules;
 

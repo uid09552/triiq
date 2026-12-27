@@ -14,6 +14,7 @@ import 'package:triiq/season/brick_analysis.dart';
 import 'package:triiq/season/health_actions.dart';
 import 'package:triiq/season/illness_mode.dart';
 import 'package:triiq/season/race_predictor.dart';
+import 'package:triiq/season/run_estimator.dart';
 import 'package:triiq/season/season_service.dart';
 
 Widget wrap(Widget child) => MaterialApp(
@@ -213,6 +214,66 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('race-missing')), findsOneWidget);
       expect(find.textContaining('Swim, Ride'), findsOneWidget);
+    });
+  });
+
+  group('RacePredictorScreen 10 km basis', () {
+    final inputs = RaceInputs(
+      today: DateTime(2026, 5, 10),
+      runRaces: [
+        RunEffort(
+          metres: 5000,
+          seconds: 1200,
+          date: DateTime(2026, 4, 10),
+          isRace: true,
+        ),
+      ],
+      runBacktest: const RunBacktest(count: 2, meanAbsError: 0.02, bias: 0),
+    );
+
+    Widget screen(RaceSpec spec, {Locale? locale, double scale = 1}) =>
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: RacePredictorScreen(
+            initial: spec,
+            inputs: ({raceDay, hot = false}) async => inputs,
+          ),
+        );
+
+    testWidgets('shows range, evidence and back-test', (t) async {
+      tall(t);
+      await t.pumpWidget(screen(RaceSpec.run10k));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('race-range')), findsOneWidget);
+      expect(find.byKey(const ValueKey('race-evidence')), findsOneWidget);
+      expect(find.byKey(const ValueKey('race-backtest')), findsOneWidget);
+      expect(find.byKey(const ValueKey('race-hint')), findsNothing);
+    });
+
+    testWidgets('no basis block for a half marathon', (t) async {
+      tall(t);
+      await t.pumpWidget(screen(RaceSpec.halfMarathon));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('race-range')), findsNothing);
+    });
+
+    testWidgets('German at 2x text does not overflow', (t) async {
+      t.view.physicalSize = const Size(400, 4000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        screen(RaceSpec.run10k, locale: const Locale('de'), scale: 2),
+      );
+      await t.pumpAndSettle();
+      expect(find.textContaining('Wahrscheinlicher Bereich'), findsOneWidget);
+      expect(t.takeException(), isNull);
     });
   });
 

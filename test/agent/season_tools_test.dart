@@ -98,9 +98,8 @@ void main() {
   });
 
   test('race tool rejects an unknown race and names ids', () async {
-    final out = await SeasonTools(
-      season: service,
-    ).racePrediction({'race': 'x'});
+    final out = await SeasonTools(season: service)
+        .racePrediction({'race': 'x'});
     expect(out['error'], contains('half70'));
   });
 
@@ -112,6 +111,11 @@ void main() {
     ).racePrediction({'race': 'run10k'});
     expect(out['complete'], isTrue);
     expect(out['total_seconds'], closeTo(2500, 5));
+    expect(out['range_seconds'], hasLength(2));
+    expect(out['confidence'], isNotNull);
+    expect(out['run_exponent'], 1.06);
+    expect(out['evidence'], isNotEmpty);
+    expect(out['likely_submaximal'], isFalse);
   });
 }
 

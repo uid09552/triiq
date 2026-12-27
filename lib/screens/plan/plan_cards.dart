@@ -49,6 +49,26 @@ class _GoalCard extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (goal != null && goal.isTriathlon) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      goal.brickEvery <= 0
+                          ? l10n.planGoalBricksOff
+                          : l10n.planGoalBricksOn(
+                              goal.brickEvery == 1
+                                  ? l10n.planGoalBrickWeekly
+                                  : l10n.planGoalBrickSecond,
+                              goal.raceDistance == null
+                                  ? l10n.planGoalRaceDistanceNone
+                                  : raceSpecLabel(
+                                      l10n,
+                                      RaceSpec.byId(goal.raceDistance!)!,
+                                    ),
+                            ),
+                      key: const ValueKey('goal-bricks'),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -318,6 +338,32 @@ class _WeekCard extends StatelessWidget {
                         week.strengthMinutes,
                       ),
                       key: ValueKey('plan-week-strength-${week.index}'),
+                      style: muted,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            for (final brick in week.sessions.where(isBrickRun)) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Icon(
+                    activityTypeIcon('Run'),
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      l10n.planWeekBrick(brick.minutes, switch (brickStageOf(
+                        brick.templateId,
+                      )) {
+                        BrickStage.first => l10n.planBrickStageFirst,
+                        BrickStage.specific => l10n.planBrickStageSpecific,
+                        _ => l10n.planBrickStageBuild,
+                      }),
+                      key: ValueKey('plan-week-brick-${week.index}'),
                       style: muted,
                     ),
                   ),

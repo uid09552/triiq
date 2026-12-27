@@ -1,5 +1,6 @@
 import '../../data/models/local_event.dart';
 import '../../data/repositories/events_repository.dart';
+import '../../plan/brick_plan.dart';
 import '../../plan/load_curve_controller.dart';
 import '../../plan/proposal_safety.dart';
 import '../../season/illness_mode.dart';
@@ -87,6 +88,9 @@ class PlanAssistantTools {
           '(openers the day before, nothing from the event day on). '
           'get_training_guidance("taper") explains why.',
     if (g.isTriathlon) 'sport_mix_percent': g.sportMix,
+    if (g.isTriathlon) 'brick_every': g.brickEvery,
+    if (g.isTriathlon) 'race_distance': g.raceDistance,
+    if (g.isTriathlon) 'swim_technique_level': g.swimLevel ?? 'basic',
     'hold_every_4th': g.holdEvery4th,
     'session_mix_percent': g.slotShares ?? 'goal type default',
     'preferences': {
@@ -188,6 +192,7 @@ class PlanAssistantTools {
                   'name': s.name,
                   'minutes': s.minutes,
                   'tss': s.load,
+                  if (isBrickRun(s)) 'brick': true,
                   'sent_to_intervals': s.status == PlanSessionStatus.created,
                   if (s.date.isBefore(_today)) 'past': true,
                 },
