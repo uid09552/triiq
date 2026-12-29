@@ -303,7 +303,7 @@ class SessionCard extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              DesignSpace.s16,
+              DesignSpace.s12,
               DesignSpace.s8,
               DesignSpace.s4,
               DesignSpace.s12,

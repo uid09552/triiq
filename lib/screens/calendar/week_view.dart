@@ -109,9 +109,9 @@ class _WeekViewState extends State<WeekView> {
       key: const ValueKey('week-list'),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
+        DesignSpace.s8,
         DesignSpace.s12,
-        0,
-        DesignSpace.s12,
+        DesignSpace.s8,
         DesignSpace.s16,
       ),
       child: Column(
@@ -134,7 +134,6 @@ class _WeekViewState extends State<WeekView> {
                 week: week,
               ),
             ),
-          const SizedBox(height: DesignSpace.s16),
           WeekSummaryCard(summary: week, onWeekActions: widget.onWeekActions),
         ],
       ),

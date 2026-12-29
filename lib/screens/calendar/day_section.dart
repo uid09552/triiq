@@ -95,8 +95,9 @@ class _DaySectionState extends State<DaySection> {
         } else if (summary.doneTss > 0) {
           load = l10n.dayCardLoadDone(summary.doneTss);
         }
-        return DecoratedBox(
+        return Container(
           key: ValueKey('day-section-$key'),
+          margin: const EdgeInsets.only(bottom: DesignSpace.s24),
           decoration: BoxDecoration(
             color: hovering != null
                 ? scheme.primary.withValues(alpha: 0.12)
