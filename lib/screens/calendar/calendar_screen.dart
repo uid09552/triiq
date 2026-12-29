@@ -630,7 +630,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               today: widget.today,
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DesignSpace.s12),
+              padding: const EdgeInsets.symmetric(horizontal: DesignSpace.s8),
               child: DaySection(
                 key: ValueKey('month-day-${isoDate(_date)}'),
                 date: _date,
