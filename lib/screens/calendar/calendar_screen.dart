@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,6 +77,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _loading = true;
   String? _error;
   CalendarData _data = const CalendarData();
+
+  /// What the last load asked for.
+  (DateTime, DateTime)? _loadedRange;
+
+  /// The weeks the endless week list has data for; grows as it scrolls.
+  (DateTime, DateTime)? _weekSpan;
   int _loadSeq = 0;
   double _pinchScale = 1;
 
@@ -164,16 +171,40 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.dispose();
   }
 
-  /// What is fetched: the year, or the month's grid, which holds the week
-  /// too (and its neighbours for a move's rule check).
-  static (DateTime, DateTime) _rangeFor(CalendarLevel level, DateTime date) {
-    if (level == CalendarLevel.year) return calendarRange(level, date);
-    final (start, end) = calendarRange(CalendarLevel.month, date);
+  /// What is fetched: the year, the month's grid (which holds the week too),
+  /// or for the week list the weeks around [date], added to those already
+  /// loaded once it comes within two weeks of their end.
+  (DateTime, DateTime) _rangeFor(CalendarLevel level, DateTime date) {
     final (monday, sunday) = calendarRange(CalendarLevel.week, date);
-    return (
-      monday.isBefore(start) ? monday : start,
-      sunday.isAfter(end) ? sunday : end,
-    );
+    DateTime weeks(DateTime from, int n) =>
+        DateTime(from.year, from.month, from.day + 7 * n);
+    switch (level) {
+      case CalendarLevel.year:
+        return calendarRange(level, date);
+      case CalendarLevel.month:
+        final (start, end) = calendarRange(level, date);
+        return (
+          monday.isBefore(start) ? monday : start,
+          sunday.isAfter(end) ? sunday : end,
+        );
+      case CalendarLevel.week:
+        final span = _weekSpan;
+        if (span != null &&
+            !weeks(monday, -2).isBefore(span.$1) &&
+            !weeks(sunday, 2).isAfter(span.$2)) {
+          return span;
+        }
+        final from = weeks(monday, -8);
+        final to = weeks(sunday, 8);
+        // Far from what is loaded: start over rather than fill the gap.
+        if (span == null || from.isAfter(span.$2) || to.isBefore(span.$1)) {
+          return (from, to);
+        }
+        return (
+          from.isBefore(span.$1) ? from : span.$1,
+          to.isAfter(span.$2) ? to : span.$2,
+        );
+    }
   }
 
   Future<void> _load({
@@ -187,6 +218,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
 
     final (oldest, newest) = _rangeFor(_level, _date);
+    _loadedRange = (oldest, newest);
+    if (_level == CalendarLevel.week) _weekSpan = (oldest, newest);
     Object? syncError;
     try {
       await _loader.sync(oldest, newest, freshness);
@@ -214,13 +247,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void _persist() => CalendarPrefs(_level, _date).save();
 
   void _go(CalendarLevel level, DateTime date) {
-    final reload = _rangeFor(level, date) != _rangeFor(_level, _date);
+    final reload = _rangeFor(level, date) != _loadedRange;
     setState(() {
       _level = level;
       _date = dateOnly(date);
     });
     _persist();
     if (reload) _load();
+  }
+
+  /// Scrolling the week list brought [date] to the top: the header follows.
+  void _onVisibleDay(DateTime date) {
+    if (startOfWeek(date) != startOfWeek(_date)) {
+      HapticFeedback.selectionClick();
+    }
+    _go(CalendarLevel.week, date);
   }
 
   void _shift(int amount) => _go(_level, shiftPeriod(_level, _date, amount));
@@ -647,21 +688,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ],
         );
       case CalendarLevel.week:
-        final (monday, _) = calendarRange(CalendarLevel.week, _date);
         return WeekView(
-          weekStart: monday,
           selectedDate: _date,
           data: data,
           today: _today,
           clock: widget.today,
           loading: _loading,
           onSelect: _tapDay,
+          onVisibleDay: _onVisibleDay,
           onDayActions: _dayActions,
           mover: _mover,
           onMove: _moveTo,
           onDrop: _drop,
-          onWeekActions: () => _weekActions(monday),
-          onRefresh: _refresh,
+          onWeekActions: _weekActions,
         );
     }
   }
