@@ -66,7 +66,7 @@ athlete can:
 | Athlete details | ✅ Implemented — profile picture, location/age, body stats and per-sport thresholds (FTP, LTHR, max HR, threshold pace) from the live Intervals.icu athlete record |
 | Activities screen | ✅ Implemented — every cached activity, filterable by sport (from Statistics), tap through to detail with an evaluation against the plan, the streams over time with intervals, "Ask the trainer" and "Open in Intervals.icu"; insights (personal bests, efficiency trend, recovery hint); Weekly review in More |
 | New-training pop-up | ✅ Implemented — after the open-time sync, today's sessions not yet seen pop up once (one page each, **OK** marks them seen); switchable in Settings → App → Notifications |
-| Calendar screen | ✅ Implemented — **week / month / year** views (the week lists its days as session cards under a day strip with one dot per sport; the title dropdown switches view or jumps to a week; view and date remembered; zoom animation off under reduced motion), swipe to change period, swipe down on the header for today; **drag a planned session to another day** (plan rules warn, Undo), swipe a session card (planned left = delete with undo, done right = "How did it feel?"), "Move to…" as the gesture-free path; richer cells (load fill, per-sport minutes bar, readiness dot, key/strength badges, week-number column, compact/comfortable density); filter chips (sport, planned/completed) and the period's TSS / hours / sessions / CTL change in the header (hold the header title for the month's and the year's per-sport statistics) — `lib/screens/calendar/`; of TriIQ plan sessions, Intervals.icu planned events (copying switchable in Settings) and completed activities from the cache, colour-coded, tap-through to detail; completed activities in the day list show a small trending-up/down icon when their efficiency factor (Intervals.icu EF) is ≥2% above/below the mean of the previous ≤8 same-sport sessions in the last 42 days (needs ≥3, ≥20 min; otherwise no icon — `lib/evaluation/performance_trend.dart`) |
+| Calendar screen | ✅ Implemented — **week / month / year** views (the week is an endless, newest-first list of days as session cards under a day strip with one dot per sport; the title dropdown switches view or jumps to a week; view and date remembered; zoom animation off under reduced motion), swipe to change period, swipe down on the header for today; **drag a planned session to another day** (plan rules warn, Undo), swipe a session card (planned left = delete with undo, done right = "How did it feel?"), "Move to…" as the gesture-free path; richer cells (load fill, per-sport minutes bar, readiness dot, key/strength badges, week-number column, compact/comfortable density); filter chips (sport, planned/completed) and the period's TSS / hours / sessions / CTL change in the header (hold the header title for the month's and the year's per-sport statistics) — `lib/screens/calendar/`; of TriIQ plan sessions, Intervals.icu planned events (copying switchable in Settings) and completed activities from the cache, colour-coded, tap-through to detail; completed activities in the day list show a small trending-up/down icon when their efficiency factor (Intervals.icu EF) is ≥2% above/below the mean of the previous ≤8 same-sport sessions in the last 42 days (needs ≥3, ≥20 min; otherwise no icon — `lib/evaluation/performance_trend.dart`) |
 | Insights (was Statistics) | ✅ Implemented — the **Insights hub** (bottom-nav tab, `lib/screens/statistics/`): a compact grid of every analysis view, one tap each and accented by group — *Fitness* (Training analytics, Metric explorer — formerly "Analysis" in More —, Load heatmap), *Performance* (Performance curves, Best efforts, Durability), *Health* (Wellness trends), *Compare* (Compare, Segments), *Review* (Weekly review, Activities) — with the sync status and the range option in one slim row above and the overview charts right below, so the first chart is on the first screen. **Hold a tile** (long press, or hold the mouse button) to peek: a card floats over the dimmed screen — above the tile when there is room, else below — with the destination's name, a line on what it is and a small chart or a few figures from your own cached data (`HoldPreview`, `lib/widgets/hold_preview.dart`; content in `insight_previews.dart`): CTL/ATL and form for Training analytics, weekly load bars for Metric explorer, a 12-week grid for Load heatmap, season or six-week best power for Performance curves and Best efforts, the count of long rides for Durability, the HRV trend with resting HR and sleep for Wellness trends, the last four weeks against the four before for Compare, last week against the week before for Weekly review, and the latest sessions for Activities. Letting go (or a touch that turns into a scroll) hides it again; a quick tap still opens the screen. Peeks read the local cache only, so they are instant and work offline. Then: CTL/ATL trend, completed-vs-planned load per week, week/month/year volume and a per-sport breakdown, all from the cache; **Performance** sub-screen (content centred and capped at 840 px on wide windows; the model card shows FTP / CP / W′ / Pmax and the settings value as tiles across its width, with the model-vs-settings gap beneath) with power/pace/HR curves per sport (season vs season, key efforts, model fit vs settings), fetched on open and cached; **threshold suggestions** (derived ride FTP / run / swim threshold pace, Review/Dismiss, a confirm sheet that writes the one changed field to Intervals.icu on Apply, with Undo) |
 | Fatigue early warning | ✅ Implemented — a Today card (and `get_fatigue_warning`) when HRV, resting HR, sleep, form, CTL ramp or the fatigue/soreness scores stay off on enough of the last 5 days: **watch** (two signals) or **warning** (three, or HRV/resting HR plus a load or feel signal); "Ask the trainer" or "Not now" (hidden for the day unless it worsens) |
 | Morning briefing | ✅ Implemented (Android/iOS) — Settings → App → Notifications: a notification at a chosen time with today's sessions, readiness (only if the watch data is already in), fatigue level, illness note and form/CTL; prepared from the last sync and re-armed after syncs, plan changes and the nightly background sync |
@@ -1776,19 +1776,27 @@ shows the title (`November 2026`), Today, Filter and **+** (day actions,
 including *Add event*, for the selected day). **Tapping the title** opens a
 dropdown (`view_picker.dart`): Week / Month / Year chips, then a month stepper
 with that month's ISO weeks and their training hours (month view: the twelve
-months; year view: recent years), and **Refresh** (pulling the list down does
-the same). Month → week also by the week number, year → month by tapping a
-month, and pinching moves one view in or out. A sideways swipe moves one week,
+months; year view: recent years), and **Refresh** (in Month and Year, pulling
+down does the same). Month → week also by the week number, year → month by tapping a
+month, and pinching moves one view in or out. A sideways swipe moves one week (left = newer),
 month or year; swipe down on the header, or Today, goes back to today. View
 and date are kept across restarts (`CalendarPrefs`, shared_preferences
 `calendar.level` / `calendar.date`; a stored `day` from older versions opens
 the week).
 
-**Week** (`week_view.dart`). A strip of the seven days — weekday, number, one
-dot per session in the sport's colour (up to three); selected day filled,
-today outlined — above the list of all seven days. Tapping a day scrolls to
-it; long-press offers the day actions. The week summary card (planned vs. done
-TSS and hours, a ring per sport, ⋯ week actions) closes the list.
+**Week** (`week_view.dart`). A strip of the shown week's seven days (Monday to
+Sunday) — weekday, number, one dot per session in the sport's colour (up to
+three); selected day filled, today outlined — above an **endless list of days,
+newest first**: scrolling down goes back in time, scrolling up shows the days
+to come. The day at the top is the selected one, so the strip, title and header
+line follow the scroll. Each week opens with its label (`Week 46 · Nov 9 –
+Nov 15`) and summary card (planned vs. done TSS and hours, a ring per sport, ⋯
+week actions). **Where one week meets the next the list brakes**
+(`week_brake_physics.dart`: less travel under the finger within 48 px, and a
+fling keeps 35 % of its speed after crossing), with a light haptic click when
+the shown week changes. The mouse wheel is not braked. The list loads eight
+weeks either side and adds more as it nears the end. Tapping a strip day
+scrolls to it; long-press offers the day actions.
 
 **Day sections** (`day_section.dart`). Header: weekday and date, *Today*,
 readiness dot, risk badge (with its explanation underneath) and done / planned
@@ -1801,8 +1809,8 @@ fatigue/soreness pills and its **statistics card** (hold it for details).
 name, start time and figures (done: duration, distance, pace or speed, load
 when there is no distance; planned: duration, load, distance). Done = green
 check; planned = dashed border and a *Planned* tag (TriIQ plan sessions also
-say whether they were sent). The selected day's outdoor runs and rides show a
-route map. A card's ⋮ menu holds Move to…, Delete, *How did it feel?* and
+say whether they were sent). Outdoor runs and rides of the day opened or picked
+(not merely scrolled past) show a route map. A card's ⋮ menu holds Move to…, Delete, *How did it feel?* and
 Compare with….
 
 - **Year** (`year_calendar_view.dart`): twelve mini-months (1–4 across,

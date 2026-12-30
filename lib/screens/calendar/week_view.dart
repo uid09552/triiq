@@ -1,147 +1,262 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:intl/intl.dart';
 
 import '../../data/models/local_activity.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/design_tokens.dart';
 import '../../util/dates.dart';
 import '../activities/activity_icons.dart';
 import 'calendar_data.dart';
 import 'calendar_drag.dart';
+import 'calendar_level.dart';
 import 'calendar_moves.dart';
 import 'day_cell_parts.dart';
 import 'day_section.dart';
+import 'week_brake_physics.dart';
 import 'week_summary_card.dart';
 
-/// Week and day in one: a strip of the seven days on top, below it the week's
-/// days with their sessions. Tapping a day in the strip scrolls to it.
+/// Week and day in one: a strip of the shown week's days on top, below it an
+/// endless list of days, newest first. Scrolling down goes back in time, week
+/// after week; the strip and the date follow the day at the top.
 class WeekView extends StatefulWidget {
   const WeekView({
     super.key,
-    required this.weekStart,
     required this.selectedDate,
     required this.data,
     required this.onSelect,
+    required this.onVisibleDay,
     required this.onDayActions,
     required this.today,
+    required this.onWeekActions,
     this.clock,
     this.mover,
     this.onMove,
     this.onDrop,
-    this.onWeekActions,
     this.loading = false,
-    this.onRefresh,
   });
 
-  final DateTime weekStart;
   final DateTime selectedDate;
   final CalendarData data;
   final ValueChanged<DateTime> onSelect;
+
+  /// Scrolling brought another day to the top.
+  final ValueChanged<DateTime> onVisibleDay;
   final ValueChanged<DateTime> onDayActions;
   final DateTime today;
+
+  /// The actions of the week starting on the given Monday.
+  final ValueChanged<DateTime> onWeekActions;
 
   /// Test seam handed on to the day statistics.
   final DateTime Function()? clock;
   final CalendarMover? mover;
   final MoveRequest? onMove;
   final PlannedDrop? onDrop;
-  final VoidCallback? onWeekActions;
   final bool loading;
-  final Future<void> Function()? onRefresh;
 
   @override
   State<WeekView> createState() => _WeekViewState();
 }
 
 class _WeekViewState extends State<WeekView> {
-  final _keys = List.generate(7, (_) => GlobalKey());
+  /// The week the list is laid out around: newer ones grow upwards from it,
+  /// older ones downwards.
+  late DateTime _anchor = startOfWeek(widget.selectedDate);
+
+  /// The date last asked for from outside (not by scrolling); its sessions
+  /// show their route maps.
+  late DateTime _chosen = widget.selectedDate;
+
+  ScrollController _controller = ScrollController();
+  final _days = <DateTime, GlobalKey>{};
+  final _weeks = <DateTime, GlobalKey>{};
+  DateTime? _reported;
+  bool _aiming = false;
+  bool _scrolled = false;
+
+  /// Bumped to start the list afresh, at the top of the new anchor week.
+  int _generation = 0;
 
   @override
   void initState() {
     super.initState();
-    _scrollToSelected(animate: false);
+    _scrollTo(_chosen, animate: false);
   }
 
   @override
   void didUpdateWidget(WeekView old) {
     super.didUpdateWidget(old);
-    // Once loaded the days have their real height, so aim again.
-    if (old.selectedDate != widget.selectedDate) {
-      _scrollToSelected(animate: true);
-    } else if (old.loading && !widget.loading) {
-      _scrollToSelected(animate: false);
+    final date = widget.selectedDate;
+    if (date != old.selectedDate && date != _reported) {
+      _chosen = date;
+      _reported = null;
+      _scrolled = false;
+      if (_days[date]?.currentContext == null) {
+        // Not laid out: start the list afresh around that week.
+        _anchor = startOfWeek(date);
+        _generation++;
+        _days.clear();
+        _weeks.clear();
+        final previous = _controller;
+        WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+        _controller = ScrollController();
+        _scrollTo(date, animate: false);
+      } else {
+        _scrollTo(date, animate: true);
+      }
+    } else if (old.loading && !widget.loading && !_scrolled) {
+      // Once loaded the days have their real height, so aim again.
+      _scrollTo(_chosen, animate: false);
     }
   }
 
-  DateTime _day(int i) => DateTime(
-    widget.weekStart.year,
-    widget.weekStart.month,
-    widget.weekStart.day + i,
-  );
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
-  void _scrollToSelected({required bool animate}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+  static DateTime _plus(DateTime date, int days) =>
+      DateTime(date.year, date.month, date.day + days);
+
+  void _scrollTo(DateTime date, {required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      for (var i = 0; i < 7; i++) {
-        final context = _keys[i].currentContext;
-        if (_day(i) != widget.selectedDate || context == null) continue;
-        final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-        Scrollable.ensureVisible(
-          context,
-          duration: animate && !still
-              ? const Duration(milliseconds: 240)
-              : Duration.zero,
-          curve: Curves.easeOutCubic,
-        );
-      }
+      final target = _days[date]?.currentContext;
+      if (target == null) return;
+      final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      _aiming = true;
+      await Scrollable.ensureVisible(
+        target,
+        duration: animate && !still
+            ? const Duration(milliseconds: 240)
+            : Duration.zero,
+        curve: Curves.easeOutCubic,
+      );
+      _aiming = false;
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// The scroll offset at which [key]'s box reaches the top.
+  double? _offsetOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject();
+    if (box == null || !box.attached) return null;
+    return RenderAbstractViewport.maybeOf(box)
+        ?.getOffsetToReveal(box, 0)
+        .offset;
+  }
+
+  Iterable<double> _boundaries() => _weeks.values.map(_offsetOf).nonNulls;
+
+  bool _onScroll(ScrollUpdateNotification notification) {
+    if (notification.depth != 0 || _aiming) return false;
+    _scrolled = true;
+    final top = notification.metrics.pixels + DesignSpace.s48;
+    DateTime? day;
+    var best = double.negativeInfinity;
+    for (final MapEntry(key: date, value: key) in _days.entries) {
+      final offset = _offsetOf(key);
+      if (offset != null && offset <= top && offset > best) {
+        best = offset;
+        day = date;
+      }
+    }
+    if (day != null && day != widget.selectedDate) {
+      _reported = day;
+      widget.onVisibleDay(day);
+    }
+    return false;
+  }
+
+  Widget _week(BuildContext context, DateTime monday) {
     final data = widget.data;
-    final week = PeriodSummary(
+    final summary = PeriodSummary(
       data,
-      widget.weekStart,
-      _day(6),
+      monday,
+      _plus(monday, 6),
       today: widget.today,
     );
-    Widget list = SingleChildScrollView(
-      key: const ValueKey('week-list'),
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        DesignSpace.s8,
-        DesignSpace.s12,
-        DesignSpace.s8,
-        DesignSpace.s16,
-      ),
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    return Padding(
+      key: _weeks.putIfAbsent(monday, GlobalKey.new),
+      padding: const EdgeInsets.symmetric(horizontal: DesignSpace.s8),
       child: Column(
+        key: ValueKey('week-block-${isoDate(monday)}'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < 7; i++)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DesignSpace.s4,
+              DesignSpace.s12,
+              0,
+              DesignSpace.s8,
+            ),
+            child: Text(
+              '${l10n.calBreadcrumbWeek(isoWeekNumber(monday))} · '
+              '${DateFormat.MMMd(locale).format(monday)} – '
+              '${DateFormat.MMMd(locale).format(_plus(monday, 6))}',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          WeekSummaryCard(
+            summary: summary,
+            onWeekActions: () => widget.onWeekActions(monday),
+          ),
+          const SizedBox(height: DesignSpace.s16),
+          for (var i = 6; i >= 0; i--)
             KeyedSubtree(
-              key: _keys[i],
+              key: _days.putIfAbsent(_plus(monday, i), GlobalKey.new),
               child: DaySection(
-                date: _day(i),
+                date: _plus(monday, i),
                 data: data,
                 today: widget.today,
                 clock: widget.clock,
-                selected: _day(i) == widget.selectedDate,
+                selected: _plus(monday, i) == _chosen,
                 onSelect: widget.onSelect,
                 onDayActions: widget.onDayActions,
                 mover: widget.mover,
                 onMove: widget.onMove,
                 onDrop: widget.onDrop,
-                week: week,
+                week: summary,
               ),
             ),
-          WeekSummaryCard(summary: week, onWeekActions: widget.onWeekActions),
         ],
       ),
     );
-    final refresh = widget.onRefresh;
-    if (refresh != null) {
-      list = RefreshIndicator(onRefresh: refresh, child: list);
-    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const center = ValueKey('week-list-center');
+    final list = NotificationListener<ScrollUpdateNotification>(
+      onNotification: _onScroll,
+      child: CustomScrollView(
+        key: ValueKey('week-list-$_generation'),
+        controller: _controller,
+        center: center,
+        physics: WeekBrakePhysics(
+          boundaries: _boundaries,
+          parent: const AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: [
+          // Newer weeks, growing upwards.
+          SliverList.builder(
+            itemBuilder: (context, i) =>
+                _week(context, _plus(_anchor, 7 * (i + 1))),
+          ),
+          // The anchor week and the older ones.
+          SliverList.builder(
+            key: center,
+            itemBuilder: (context, i) => _week(context, _plus(_anchor, -7 * i)),
+          ),
+        ],
+      ),
+    );
     return Column(
       children: [
         _strip(context),
@@ -157,7 +272,12 @@ class _WeekViewState extends State<WeekView> {
       key: const ValueKey('week-strip'),
       children: [
         for (var i = 0; i < 7; i++)
-          Expanded(child: _stripDay(context, _day(i))),
+          Expanded(
+            child: _stripDay(
+              context,
+              _plus(startOfWeek(widget.selectedDate), i),
+            ),
+          ),
       ],
     ),
   );

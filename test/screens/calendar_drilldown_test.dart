@@ -12,6 +12,7 @@ import 'package:triiq/screens/calendar/calendar_level.dart';
 import 'package:triiq/screens/calendar/calendar_moves.dart';
 import 'package:triiq/screens/calendar/calendar_screen.dart';
 import 'package:triiq/screens/calendar/monthly_calendar_view.dart';
+import 'package:triiq/screens/calendar/week_brake_physics.dart';
 
 final today = DateTime(2026, 11, 13, 9); // Friday, ISO week 46
 
@@ -157,7 +158,7 @@ void main() {
     // The week-number column opens the week.
     await t.tap(find.byKey(const ValueKey('week-number-2026-03-02')));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('week-summary')), findsOneWidget);
+    expect(find.byKey(const ValueKey('week-summary')), findsWidgets);
     expect(find.byKey(const ValueKey('strip-day-2026-03-02')), findsOneWidget);
 
     // The view and date are remembered.
@@ -475,6 +476,56 @@ void main() {
       }),
       isEmpty,
     );
+  });
+
+  testWidgets('newest day on top; scrolling down runs into older weeks', (
+    t,
+  ) async {
+    await pumpCalendar(t);
+    double top(String day) =>
+        t.getTopLeft(find.byKey(ValueKey('day-section-$day'))).dy;
+    // Today (Fri 13) is at the top, the older Thursday below it.
+    expect(top('2026-11-13'), lessThan(top('2026-11-12')));
+
+    final list = find.byType(CustomScrollView);
+    for (var i = 0; i < 40; i++) {
+      await t.drag(list, const Offset(0, -500));
+      await t.pumpAndSettle();
+    }
+    // Months back, with the strip and the title along.
+    expect(title(t), isNot('November 2026'));
+    expect(find.byKey(const ValueKey('strip-day-2026-11-13')), findsNothing);
+
+    await t.tap(find.byKey(const ValueKey('calendar-today')));
+    await t.pumpAndSettle();
+    expect(title(t), 'November 2026');
+    expect(
+      find.byKey(const ValueKey('day-section-2026-11-13')),
+      findsOneWidget,
+    );
+
+    // Upwards are the days to come.
+    for (var i = 0; i < 6; i++) {
+      await t.drag(list, const Offset(0, 500));
+      await t.pumpAndSettle();
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final shown = DateTime.parse(prefs.getString(CalendarPrefs.dateKey)!);
+    expect(shown.isAfter(DateTime(2026, 11, 15)), isTrue, reason: '$shown');
+  });
+
+  test('a fling slows where it crosses a week boundary', () {
+    ClampingScrollSimulation fling() =>
+        ClampingScrollSimulation(position: 0, velocity: 3000);
+    final braked = WeekBrakeSimulation(fling(), 0, () => const [200.0]);
+    final free = fling();
+    var t = 0.0;
+    while (braked.x(t) <= 200) {
+      t += 0.008;
+    }
+    expect(braked.dx(t), lessThan(free.dx(t) * 0.5));
+    // And it still moves on past the boundary.
+    expect(braked.x(t + 0.1), greaterThan(braked.x(t)));
   });
 
   testWidgets('the strip has one dot per session', (t) async {
