@@ -2311,5 +2311,12 @@
   "segCardTitle": "Segmente",
   "segPeekOpen": "Einmal öffnen, um deine Segmente zu finden.",
   "segPeekMost": "Meiste Versuche",
-  "insPeekSegments": "Abschnitte, die du oft zurücklegst, und wie schnell du jeweils warst."
+  "insPeekSegments": "Abschnitte, die du oft zurücklegst, und wie schnell du jeweils warst.",
+  "goalThisWeek": "Diese Woche",
+  "goalDone": "Erledigt",
+  "goalPace": "Soll-Verlauf",
+  "goalBySport": "Nach Sportart",
+  "goalHistory": "Letzte {weeks} Wochen",
+  "goalHistoryNote": "Frühere Wochen werden an den aktuellen Zielen gemessen.",
+  "@goalHistory": {"placeholders": {"weeks": {"type": "int"}}}
 }

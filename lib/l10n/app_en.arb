@@ -2887,5 +2887,12 @@
   "segCardTitle": "Segments",
   "segPeekOpen": "Open it once to find your segments.",
   "segPeekMost": "Most efforts",
-  "insPeekSegments": "Stretches you repeat, and how fast you were on each."
+  "insPeekSegments": "Stretches you repeat, and how fast you were on each.",
+  "goalThisWeek": "This week",
+  "goalDone": "Done",
+  "goalPace": "Goal pace",
+  "goalBySport": "By sport",
+  "goalHistory": "Last {weeks} weeks",
+  "goalHistoryNote": "Past weeks are measured against the current targets.",
+  "@goalHistory": {"placeholders": {"weeks": {"type": "int"}}}
 }
