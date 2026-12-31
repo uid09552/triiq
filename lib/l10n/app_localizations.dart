@@ -12827,6 +12827,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stretches you repeat, and how fast you were on each.'**
   String get insPeekSegments;
+
+  /// No description provided for @goalThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get goalThisWeek;
+
+  /// No description provided for @goalDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get goalDone;
+
+  /// No description provided for @goalPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal pace'**
+  String get goalPace;
+
+  /// No description provided for @goalBySport.
+  ///
+  /// In en, this message translates to:
+  /// **'By sport'**
+  String get goalBySport;
+
+  /// No description provided for @goalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {weeks} weeks'**
+  String goalHistory(int weeks);
+
+  /// No description provided for @goalHistoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Past weeks are measured against the current targets.'**
+  String get goalHistoryNote;
 }
 
 class _AppLocalizationsDelegate

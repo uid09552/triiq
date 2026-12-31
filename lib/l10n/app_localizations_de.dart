@@ -7977,4 +7977,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get insPeekSegments =>
       'Abschnitte, die du oft zurücklegst, und wie schnell du jeweils warst.';
+
+  @override
+  String get goalThisWeek => 'Diese Woche';
+
+  @override
+  String get goalDone => 'Erledigt';
+
+  @override
+  String get goalPace => 'Soll-Verlauf';
+
+  @override
+  String get goalBySport => 'Nach Sportart';
+
+  @override
+  String goalHistory(int weeks) {
+    return 'Letzte $weeks Wochen';
+  }
+
+  @override
+  String get goalHistoryNote =>
+      'Frühere Wochen werden an den aktuellen Zielen gemessen.';
 }

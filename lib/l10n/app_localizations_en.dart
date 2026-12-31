@@ -7914,4 +7914,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insPeekSegments =>
       'Stretches you repeat, and how fast you were on each.';
+
+  @override
+  String get goalThisWeek => 'This week';
+
+  @override
+  String get goalDone => 'Done';
+
+  @override
+  String get goalPace => 'Goal pace';
+
+  @override
+  String get goalBySport => 'By sport';
+
+  @override
+  String goalHistory(int weeks) {
+    return 'Last $weeks weeks';
+  }
+
+  @override
+  String get goalHistoryNote =>
+      'Past weeks are measured against the current targets.';
 }

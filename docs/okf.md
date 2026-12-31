@@ -1586,6 +1586,14 @@ has a target, or when **Show on Today** is off in Settings. Achieved time
 comes from this week's already-cached activities (the same ones behind
 the TSS-week tile), so it works offline and needs no training plan.
 
+**Week goal details.** Press and hold the **Weekly goals & progress** home card
+for a sheet (`week_goal_sheet.dart`) with three graphs: this week's hours built
+up day by day against the goal pace (dashed; by the planned sessions, else
+evenly), a bar per sport against its weekly target, and the share of the goal
+reached in each of the last eight weeks (line at 100 %). Past weeks are
+measured against the current targets; without targets against that week's
+planned time. All from the cache.
+
 **Plan adjustments.** When the saved plan and what you did drift apart, a
 **Plan adjustments** card lists suggestions, each with **Apply** and
 **Dismiss**. Nothing changes until you apply one:

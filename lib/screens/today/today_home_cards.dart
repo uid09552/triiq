@@ -13,6 +13,7 @@ import '../activities/activity_icons.dart';
 import '../settings/weekly_targets_settings.dart';
 import 'readiness_card.dart';
 import 'today_hero_card.dart' show describePlanned;
+import 'week_goal_sheet.dart';
 import 'weekly_targets_row.dart';
 
 /// The small capitals title of a home card.
@@ -35,12 +36,25 @@ class HomeOverline extends StatelessWidget {
   }
 }
 
-Card _homeCard({required Key key, required Widget child}) => Card(
-  key: key,
-  margin: EdgeInsets.zero,
-  clipBehavior: Clip.antiAlias,
-  child: Padding(padding: const EdgeInsets.all(DesignSpace.s16), child: child),
-);
+Card _homeCard({
+  required Key key,
+  required Widget child,
+  VoidCallback? onLongPress,
+}) {
+  Widget body = Padding(
+    padding: const EdgeInsets.all(DesignSpace.s16),
+    child: child,
+  );
+  if (onLongPress != null) {
+    body = InkWell(onLongPress: onLongPress, child: body);
+  }
+  return Card(
+    key: key,
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: body,
+  );
+}
 
 String _duration(int seconds) {
   final h = seconds ~/ 3600;
@@ -262,6 +276,14 @@ class WeekGoalsCard extends StatelessWidget {
         final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
         return _homeCard(
           key: const ValueKey('week-goals-card'),
+          // Press and hold: the progress towards the goal as graphs.
+          onLongPress: () => showWeekGoalSheet(
+            context,
+            today: today,
+            weekActivities: weekActivities,
+            weekEvents: weekEvents,
+            targets: settings,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
